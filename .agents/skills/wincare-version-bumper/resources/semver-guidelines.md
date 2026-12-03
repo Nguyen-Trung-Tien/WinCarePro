@@ -17,5 +17,5 @@ $$\mathbf{Version} = \mathbf{MAJOR}.\mathbf{MINOR}.\mathbf{PATCH}$$
 
 ## 2. Codename Taxonomy
 - Codename is held in `AppConstants.Codename` and displayed in `SystemBadgeText`.
-- Current Codename: **Polaris** (WinCare Pro 5.x Suite).
+- Current Codename: **Vega** (WinCare Pro 6.1.x Suite).
 

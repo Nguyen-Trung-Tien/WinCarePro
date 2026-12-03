@@ -5,6 +5,17 @@ All notable changes to **WinCare Pro** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.0] - 2026-12-03 (Vega — Unified Aura UI, GPU Motion & Clean Architecture)
+
+### Added & Upgraded
+- **Unified Aura Component & Theme Parity:** Đồng bộ `AuraPageHeader` cho toàn bộ 8/8 trang chức năng (`Dashboard`, `JunkCleaner`, `Uninstall`, `Updater`, `Network`, `Repair`, `Notifications`, `Settings`), bổ sung bộ semantic `AuraAccent*` & `AuraBadge*` trong `Fluent2DesignTokens.xaml` cho cả `Default` (Dark), `Light` và `HighContrast`, loại bỏ >100 mã màu Hex hardcode trong XAML.
+- **Unified GPU Composition Motion (`FluidAnimationHelper`):** Kích hoạt hiệu ứng nâng thẻ `-3px` (`Translation.Y`, `150ms`), phục hồi lò xo `PointerCanceled`/`PointerExited`, giải phóng sự kiện `Unloaded` chống rò rỉ bộ nhớ, hiện thực hóa GPU Composition cho `ApplyShimmerEffect`, `ApplyPulseGlow`, `ApplySlideAndFadeOut`, `AnimateFloatingDeck`, và phủ đồng bộ lên toàn bộ giao diện.
+- **MVVM & Clean Naming Normalization:** Đổi tên chuẩn hóa `SystemSnapshotService.cs`, `SmartFixService.cs`, `UndoManagerService.cs`; kết nối `SettingsViewModel` vào `SettingsPage` và tách mới `NotificationViewModel` cho `NotificationPage`.
+
+### Security & Resilience
+- **Safety Guards Integration:** Kết nối `SafePreflightGuard` vào `SystemEngine`/`RepairViewModel`, `SafeFileRecycler` vào `JunkCleanerEngine`, `SafeAsyncExtensions` cho các `async void` UI handlers, và chuẩn hóa `ShellLauncher` cho `rstrui.exe`/`mailto:`.
+- **Zero-Silent Catch:** Loại bỏ các khối `catch { }` rỗng tại tầng `Core`, `Engines`, `Infrastructure` và `ViewModels`, chuyển sang ghi log qua `CrashLogger` hoặc typed-catch có chủ đích.
+
 ## [6.0.0] - 2026-11-11 (Polaris Next-Gen Architecture & Unified Dynamic Ecosystem)
 
 ### Changed & Standardized

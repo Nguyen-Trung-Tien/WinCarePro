@@ -15,15 +15,15 @@
 | `ServiceSafetyService` | [src/Infrastructure/Security/ServiceSafetyService.cs](../src/Infrastructure/Security/ServiceSafetyService.cs) | `bool IsProtectedService(string serviceName)`: Shields 45+ critical Windows infrastructure services (`RpcSs`, `WinDefend`, `CryptSvc`, ...). |
 | `ProcessRunner` | [src/Core/Helpers/ProcessRunner.cs](../src/Core/Helpers/ProcessRunner.cs) | `Task<ProcessResult> RunAsync(string exe, IEnumerable<string> args, CancellationToken ct)`: Zero Command Injection runner using `ArgumentList`. |
 | `CryptoHelper` | [src/Infrastructure/Security/CryptoHelper.cs](../src/Infrastructure/Security/CryptoHelper.cs) | `string Protect(string plainText)`, `string Unprotect(string cipherText)`: Secure encryption utilizing Windows DPAPI. |
-| `InputSanitizer` | [src/Core/Helpers/InputSanitizer.cs](../src/Core/Helpers/InputSanitizer.cs) | `string SanitizeFileName(string input)`, `string SanitizeCliArg(string input)`: Input normalization and sanitization. |
+| `InputSanitizer` | [src/Infrastructure/Security/InputSanitizer.cs](../src/Infrastructure/Security/InputSanitizer.cs) | `string SanitizeFileName(string input)`, `string SanitizeCliArg(string input)`: Input normalization and sanitization. |
 
 ### 🧩 Base Models & Helpers
 | Class / Symbol | File Path | Core Responsibilities & Canonical Signatures |
 | :--- | :--- | :--- |
 | `OperationResult`, `OperationResult<T>` | [src/Core/Models/OperationResult.cs](../src/Core/Models/OperationResult.cs) | `Ok()`, `Ok(T data)`, `Fail(string msg)`, `Fail(Exception ex)`: Standardized result wrapper for fallible operations. |
 | `ViewModelBase` | [src/ViewModels/Common/ViewModelBase.cs](../src/ViewModels/Common/ViewModelBase.cs) | Inherits `ObservableObject`. Exposes `RunOnUI(Action)`, `IsBusy`, `OperationState`, `StatusMessage`. Mandatory for all ViewModels. |
-| `AppConstants` | [src/Core/AppConstants.cs](../src/Core/AppConstants.cs) | Single Source of Truth (SSOT) for product identity, version (`6.0.0`), codename (`Polaris`), build date, copyright. |
-| `UndoManagerEngine` | [src/Engines/Repair/UndoManagerEngine.cs](../src/Engines/Repair/UndoManagerEngine.cs) | Manages Undo rollbacks, restores registry hives and quarantined files safely. |
+| `AppConstants` | [src/Core/AppConstants.cs](../src/Core/AppConstants.cs) | Single Source of Truth (SSOT) for product identity, version (`6.1.0`), codename (`Vega`), build date, copyright. |
+| `UndoManagerService` | [src/Engines/Repair/UndoManagerService.cs](../src/Engines/Repair/UndoManagerService.cs) | Manages Undo rollbacks, restores registry hives and quarantined files safely. |
 
 ### 🗄️ Infrastructure & Persistence
 | Class / Symbol | File Path | Core Responsibilities & Canonical Signatures |
@@ -55,25 +55,25 @@ All engines operate completely isolated from WinUI 3, accept `CancellationToken 
 | `UninstallEngine` | [src/Engines/Repair/UninstallEngine.cs](../src/Engines/Repair/UninstallEngine.cs) | App inventory detection, deep clean uninstallation with file/registry residual sweeps. |
 | `NetworkEngine` | [src/Engines/Monitoring/NetworkEngine.cs](../src/Engines/Monitoring/NetworkEngine.cs) | Bandwidth benchmarking, DNS benchmark/repair, TCP/IP stack resets, DoH configurations via `ProcessRunner`. |
 | `ProcessService` | [src/Engines/Monitoring/ProcessService.cs](../src/Engines/Monitoring/ProcessService.cs) | Active process management, memory working set trimming, thread prioritization. |
-| `SmartFixEngine` | [src/Engines/Repair/SmartFixEngine.cs](../src/Engines/Repair/SmartFixEngine.cs) | Unified smart repair orchestrator combining junk purge, network stack fix, SFC/DISM repairs. |
+| `SmartFixService` | [src/Engines/Repair/SmartFixService.cs](../src/Engines/Repair/SmartFixService.cs) | Unified smart repair orchestrator combining junk purge, network stack fix, SFC/DISM repairs. |
 | `SoftwareUpdaterEngine`| [src/Engines/Repair/SoftwareUpdaterEngine.cs](../src/Engines/Repair/SoftwareUpdaterEngine.cs) | Detects and downloads updates for software packages with signature verification. |
 | `SystemEngine` | [src/Engines/Diagnostics/SystemEngine.cs](../src/Engines/Diagnostics/SystemEngine.cs) | OS integrity restoration, automated SFC (`sfc /scannow`), DISM, and Windows Update component resets. |
-| `SystemSnapshotEngine` | [src/Engines/Diagnostics/SystemSnapshotEngine.cs](../src/Engines/Diagnostics/SystemSnapshotEngine.cs) | Diagnostic system snapshots, differential system health audit and rollback tracking. |
+| `SystemSnapshotService` | [src/Engines/Diagnostics/SystemSnapshotService.cs](../src/Engines/Diagnostics/SystemSnapshotService.cs) | Diagnostic system snapshots, differential system health audit and rollback tracking. |
 
 ---
 
-## 🖥️ 3. WinCare Pro v6.0.0 Presentation Modules (ViewModel & View)
+## 🖥️ 3. WinCare Pro v6.1.0 Presentation Modules (ViewModel & View)
 
 | Module | ViewModel | View (XAML) |
 | :--- | :--- | :--- |
 | **Dashboard** | [src/ViewModels/Modules/Dashboard/DashboardViewModel.cs](../src/ViewModels/Modules/Dashboard/DashboardViewModel.cs) | [src/Presentation/Views/Dashboard/DashboardPage.xaml](../src/Presentation/Views/Dashboard/DashboardPage.xaml) |
-| **System Cleaner** | [src/ViewModels/Modules/Cleaner/CleanerViewModel.cs](../src/ViewModels/Modules/Cleaner/CleanerViewModel.cs) | [src/Presentation/Views/Cleaner/CleanerPage.xaml](../src/Presentation/Views/Cleaner/CleanerPage.xaml) |
+| **System Cleaner** | [src/ViewModels/Modules/Cleaner/CleanerViewModel.cs](../src/ViewModels/Modules/Cleaner/CleanerViewModel.cs) | [src/Presentation/Views/Cleaner/JunkPage.xaml](../src/Presentation/Views/Cleaner/JunkPage.xaml) |
 | **Deep Junk Cleaner** | [src/ViewModels/Modules/Cleaner/JunkViewModel.cs](../src/ViewModels/Modules/Cleaner/JunkViewModel.cs) | [src/Presentation/Views/Cleaner/JunkPage.xaml](../src/Presentation/Views/Cleaner/JunkPage.xaml) |
 | **App Manager** | [src/ViewModels/Modules/Uninstall/UninstallViewModel.cs](../src/ViewModels/Modules/Uninstall/UninstallViewModel.cs) | [src/Presentation/Views/Uninstall/UninstallPage.xaml](../src/Presentation/Views/Uninstall/UninstallPage.xaml) |
 | **Software Updater** | [src/ViewModels/Modules/Updates/UpdaterViewModel.cs](../src/ViewModels/Modules/Updates/UpdaterViewModel.cs) | [src/Presentation/Views/Updates/UpdaterPage.xaml](../src/Presentation/Views/Updates/UpdaterPage.xaml) |
 | **Network Center** | [src/ViewModels/Modules/Network/NetworkViewModel.cs](../src/ViewModels/Modules/Network/NetworkViewModel.cs) | [src/Presentation/Views/Network/NetworkPage.xaml](../src/Presentation/Views/Network/NetworkPage.xaml) |
 | **System Repair** | [src/ViewModels/Modules/Repair/RepairViewModel.cs](../src/ViewModels/Modules/Repair/RepairViewModel.cs) | [src/Presentation/Views/Repair/RepairPage.xaml](../src/Presentation/Views/Repair/RepairPage.xaml) |
-| **Notifications** | [src/Presentation/Views/Notifications/NotificationPage.xaml.cs](../src/Presentation/Views/Notifications/NotificationPage.xaml.cs) | [src/Presentation/Views/Notifications/NotificationPage.xaml](../src/Presentation/Views/Notifications/NotificationPage.xaml) |
+| **Notifications** | [src/ViewModels/Modules/Notifications/NotificationViewModel.cs](../src/ViewModels/Modules/Notifications/NotificationViewModel.cs) | [src/Presentation/Views/Notifications/NotificationPage.xaml](../src/Presentation/Views/Notifications/NotificationPage.xaml) |
 | **Settings & Guides**| [src/ViewModels/Modules/Settings/SettingsViewModel.cs](../src/ViewModels/Modules/Settings/SettingsViewModel.cs) | [src/Presentation/Views/Settings/SettingsPage.xaml](../src/Presentation/Views/Settings/SettingsPage.xaml) |
 
 ---

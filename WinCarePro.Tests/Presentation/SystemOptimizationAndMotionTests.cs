@@ -99,7 +99,9 @@ public class SystemOptimizationAndMotionTests
     [Fact]
     public void AnimationHelper_ReducedMotion_CheckDoesNotThrow()
     {
+#pragma warning disable CS0618
         bool animationsEnabled = AnimationHelper.AreAnimationsEnabled();
+#pragma warning restore CS0618
         // Should execute cleanly on any Windows system
         Assert.True(animationsEnabled || !animationsEnabled);
     }

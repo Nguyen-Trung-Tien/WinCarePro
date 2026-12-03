@@ -38,6 +38,7 @@ Write-Host "Initiating WinCare Pro Version Bump to v$NewVersion (Assembly: $asse
 # 1. Update Core/AppConstants.cs
 $appConstantsPath = if (Test-Path (Join-Path $root "src\Core\AppConstants.cs")) { Join-Path $root "src\Core\AppConstants.cs" } else { Join-Path $root "Core\AppConstants.cs" }
 $c1 = Get-Content $appConstantsPath -Raw
+$c1 = [regex]::Replace($c1, 'public const string Codename = "[^"]+";', "public const string Codename = `"$Codename`";")
 $c1 = [regex]::Replace($c1, 'public const string DefaultVersionString = "[^"]+";', "public const string DefaultVersionString = `"$NewVersion`";")
 $c1 = [regex]::Replace($c1, 'public const string DefaultAssemblyVersionString = "[^"]+";', "public const string DefaultAssemblyVersionString = `"$assemblyVersion`";")
 $c1 = [regex]::Replace($c1, 'public const string DefaultBuildDate = "[^"]+";', "public const string DefaultBuildDate = `"$BuildDate`";")
@@ -106,7 +107,25 @@ if (Test-Path $updatePath) {
     Write-Host " [OK] update.json" -ForegroundColor Green
 }
 
-# 7. Update WinCarePro.Tests
+# 7. Update MainWindow.xaml & SettingsPage.xaml version badges
+$mainWinPath = Join-Path $root "src\Presentation\Views\MainWindow.xaml"
+if (Test-Path $mainWinPath) {
+    $cmw = Get-Content $mainWinPath -Raw
+    $cmw = [regex]::Replace($cmw, 'x:Name="AppTitleVersionBadge"\s+Text="v[^"]+"', "x:Name=`"AppTitleVersionBadge`" Text=`"v$NewVersion`"")
+    if (-not $DryRun) { Set-Content -Path $mainWinPath -Value $cmw -NoNewline }
+    Write-Host " [OK] MainWindow.xaml" -ForegroundColor Green
+}
+
+$settingsPagePath = Join-Path $root "src\Presentation\Views\Settings\SettingsPage.xaml"
+if (Test-Path $settingsPagePath) {
+    $csp = Get-Content $settingsPagePath -Raw
+    $csp = [regex]::Replace($csp, 'x:Name="DistributionVersionBadge"\s+Text="v[^"]+"', "x:Name=`"DistributionVersionBadge`" Text=`"v$NewVersion`"")
+    $csp = [regex]::Replace($csp, 'x:Name="AboutVersionBadge"\s+Text="v[^"]+"', "x:Name=`"AboutVersionBadge`" Text=`"v$NewVersion $Codename`"")
+    if (-not $DryRun) { Set-Content -Path $settingsPagePath -Value $csp -NoNewline }
+    Write-Host " [OK] SettingsPage.xaml" -ForegroundColor Green
+}
+
+# 8. Update WinCarePro.Tests
 $testPath = if (Test-Path (Join-Path $root "WinCarePro.Tests\Core\AppVersionManagementTests.cs")) { Join-Path $root "WinCarePro.Tests\Core\AppVersionManagementTests.cs" } else { Join-Path $root "WinCarePro.Tests\AppVersionManagementTests.cs" }
 if (Test-Path $testPath) {
     $c7 = Get-Content $testPath -Raw
@@ -116,10 +135,27 @@ if (Test-Path $testPath) {
     $c7 = [regex]::Replace($c7, 'Assert\.Equal\("[^"]+",\s*AppConstants\.VersionString\);', "Assert.Equal(`"$NewVersion`", AppConstants.VersionString);")
     $c7 = [regex]::Replace($c7, 'Assert\.Equal\("v[^"]+",\s*AppConstants\.DisplayVersion\);', "Assert.Equal(`"v$NewVersion`", AppConstants.DisplayVersion);")
     $c7 = [regex]::Replace($c7, 'Assert\.Equal\("v[^"]+",\s*AppConstants\.DisplayVersionFull\);', "Assert.Equal(`"v$NewVersion`", AppConstants.DisplayVersionFull);")
+    $c7 = [regex]::Replace($c7, 'Assert\.Equal\("[^"]+",\s*AppConstants\.Codename\);', "Assert.Equal(`"$Codename`", AppConstants.Codename);")
     $c7 = [regex]::Replace($c7, 'Assert\.Contains\("WinCare Pro v[^"]+",\s*AppConstants\.TitleWithVersion\);', "Assert.Contains(`"WinCare Pro v$NewVersion`", AppConstants.TitleWithVersion);")
     $c7 = [regex]::Replace($c7, 'Assert\.Contains\("Version [^"]+ \(Codename:\s*[^)]+\)",\s*AppConstants\.SystemBadgeText\);', "Assert.Contains(`"Version $NewVersion (Codename: $Codename)`", AppConstants.SystemBadgeText);")
+    $c7 = [regex]::Replace($c7, 'Assert\.Equal\("v[^"]+",\s*vm\.AppVersion\);', "Assert.Equal(`"v$NewVersion`", vm.AppVersion);")
+    $c7 = [regex]::Replace($c7, 'Assert\.Equal\("v[^"]+",\s*vm\.VersionWithCodename\);', "Assert.Equal(`"v$NewVersion $Codename`", vm.VersionWithCodename);")
     if (-not $DryRun) { Set-Content -Path $testPath -Value $c7 -NoNewline }
     Write-Host " [OK] WinCarePro.Tests/AppVersionManagementTests.cs" -ForegroundColor Green
+}
+
+foreach ($regTest in @("WinCarePro.Tests\Regression\PolarisV6UpgradeTests.cs", "WinCarePro.Tests\Regression\PolarisFullStackHardeningTests.cs")) {
+    $regPath = Join-Path $root $regTest
+    if (Test-Path $regPath) {
+        $cr = Get-Content $regPath -Raw
+        $cr = [regex]::Replace($cr, 'Assert\.Equal\("[^"]+",\s*AppConstants\.DefaultVersionString\);', "Assert.Equal(`"$NewVersion`", AppConstants.DefaultVersionString);")
+        $cr = [regex]::Replace($cr, 'Assert\.Equal\("[^"]+",\s*AppConstants\.VersionString\);', "Assert.Equal(`"$NewVersion`", AppConstants.VersionString);")
+        $cr = [regex]::Replace($cr, 'Assert\.Equal\("v[^"]+",\s*AppConstants\.DisplayVersion\);', "Assert.Equal(`"v$NewVersion`", AppConstants.DisplayVersion);")
+        $cr = [regex]::Replace($cr, 'Assert\.Equal\("[^"]+",\s*AppConstants\.Codename\);', "Assert.Equal(`"$Codename`", AppConstants.Codename);")
+        $cr = [regex]::Replace($cr, 'Assert\.Contains\("[^"]+",\s*AppConstants\.SystemBadgeText\);', "Assert.Contains(`"$Codename`", AppConstants.SystemBadgeText);")
+        if (-not $DryRun) { Set-Content -Path $regPath -Value $cr -NoNewline }
+        Write-Host " [OK] $regTest" -ForegroundColor Green
+    }
 }
 
 Write-Host "`nValidating synchronization with verify-version-sync.ps1..." -ForegroundColor Cyan

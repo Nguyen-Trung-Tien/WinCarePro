@@ -1,6 +1,6 @@
 # 🤖 WinCare Pro Suite — AI Agent Operational Directive
 
-> **Version:** v6.0.0 (Codename: Polaris) | **Target Platform:** Windows 10/11 x64  
+> **Version:** v6.1.0 (Codename: Vega) | **Target Platform:** Windows 10/11 x64  
 > **Core Stack:** .NET 10.0 • C# 13 • Windows App SDK (WinUI 3) • SQLite 3 WAL • CommunityToolkit.Mvvm  
 > **Deep Reference Docs:** [AI Symbol Index & Architecture Map](docs/00_AI_SYMBOL_INDEX.md) • [11 Technical Rulebooks](.agents/rules/README.md) • [11 Technical Architecture Chapters](docs/README.md) • [11 Specialized Skills](.agents/skills/README.md)
 
@@ -25,25 +25,25 @@ Unidirectional dependency branch from exterior to core:
 $$\text{Presentation (Views/XAML)} \longrightarrow \text{ViewModel} \longrightarrow \text{Engines (Business Logic)} \longrightarrow \text{Infrastructure / Core}$$
 
 - **Presentation:** Interacts exclusively with ViewModels via Data Binding & `RelayCommand`. MUST NOT reference Engine or Infrastructure layers directly.
-- **ViewModel:** Inherits [ViewModelBase.cs](Core/Helpers/ViewModelBase.cs). ALWAYS wrap UI updates in `RunOnUI()`. Cross-VM messaging MUST use `WeakReferenceMessenger`. MUST NOT hold direct references to other ViewModels.
+- **ViewModel:** Inherits [ViewModelBase.cs](src/ViewModels/Common/ViewModelBase.cs). ALWAYS wrap UI updates in `RunOnUI()`. Cross-VM messaging MUST use `WeakReferenceMessenger`. MUST NOT hold direct references to other ViewModels.
 - **Engines:** Isolated business logic. MUST NOT reference any WinUI types (`Button`, `Window`, `SolidColorBrush`, etc.).
-- **Infrastructure / Core:** SQLite persistence [DbManager.cs](Infrastructure/Database/DbManager.cs), file/registry guards ([SafePathGuard.cs](Core/Helpers/SafePathGuard.cs), [SafeRegistryGuard.cs](Core/Helpers/SafeRegistryGuard.cs)), P/Invoke (`[LibraryImport]`), DPAPI encryption.
+- **Infrastructure / Core:** SQLite persistence [DbManager.cs](src/Infrastructure/Database/DbManager.cs), file/registry guards ([SafePathGuard.cs](src/Core/Guards/SafePathGuard.cs), [SafeRegistryGuard.cs](src/Core/Guards/SafeRegistryGuard.cs)), P/Invoke (`[LibraryImport]`), DPAPI encryption.
 
 ---
 
 ## 📋 3. Eleven Inviolable Technical Rules
 
-1. **Architecture & DI:** Enforce View $\rightarrow$ ViewModel $\rightarrow$ Engine $\rightarrow$ Core. Register Singletons (`DbManager`, `ThemeManager`, `TranslationManager`) and Transients (`*Engine`, `*ViewModel`) in [App.xaml.cs](App.xaml.cs).
+1. **Architecture & DI:** Enforce View $\rightarrow$ ViewModel $\rightarrow$ Engine $\rightarrow$ Core. Register Singletons (`DbManager`, `ThemeManager`, `TranslationManager`) and Transients (`*Engine`, `*ViewModel`) in [App.xaml.cs](src/App.xaml.cs).
 2. **File & Registry Armor:**
    - File/Directory Deletion: MUST pass `SafePathGuard.IsSafeToDelete(path)`. NEVER delete root directories, system trees, user data, or Reparse Points.
    - Registry Mutation/Deletion: MUST pass `SafeRegistryGuard.IsSafeToDeleteKey(key)` and ALWAYS create a restore point first via `RegistryBackupEngine.BackupKey()`. Root hives are STRICTLY FORBIDDEN; key path depth MUST be $\ge 3$.
-3. **CLI Safety (Zero Command Injection):** NEVER concatenate shell commands via `cmd.exe /c "..."`. ALWAYS execute via [ProcessRunner.cs](Core/Helpers/ProcessRunner.cs) passing parameters through `ArgumentList`. ALWAYS sanitize inputs using [InputSanitizer.cs](Core/Helpers/InputSanitizer.cs).
-4. **Windows Service Protection & DPAPI:** NEVER stop or disable protected core services (`RpcSs`, `DcomLaunch`, `WinDefend`, `CryptSvc`, etc.). ALWAYS verify via `ServiceSafetyService.IsProtectedService()`. ALWAYS encrypt credentials/secrets using [CryptoHelper.cs](Core/Helpers/CryptoHelper.cs) (DPAPI).
+3. **CLI Safety (Zero Command Injection):** NEVER concatenate shell commands via `cmd.exe /c "..."`. ALWAYS execute via [ProcessRunner.cs](src/Core/Helpers/ProcessRunner.cs) passing parameters through `ArgumentList`. ALWAYS sanitize inputs using [InputSanitizer.cs](src/Infrastructure/Security/InputSanitizer.cs).
+4. **Windows Service Protection & DPAPI:** NEVER stop or disable protected core services (`RpcSs`, `DcomLaunch`, `WinDefend`, `CryptSvc`, etc.). ALWAYS verify via `ServiceSafetyService.IsProtectedService()`. ALWAYS encrypt credentials/secrets using [CryptoHelper.cs](src/Infrastructure/Security/CryptoHelper.cs) (DPAPI).
 5. **WinUI 3 Concurrency & Threading:** UI and `ObservableCollection` mutations MUST be dispatched via `RunOnUI(() => { ... })`. NEVER use sync-over-async (`.Result`, `.Wait()`). NEVER declare `async void` except in UI event handlers.
 6. **Task Lifecycle & Cancellation:** Heavy async routines MUST accept `CancellationToken ct = default` and periodically invoke `ThrowIfCancellationRequested()`. ALWAYS ensure state cleanup inside `finally { IsBusy = false; OperationState = OperationState.Idle; }`.
-7. **SQLite WAL Concurrency:** ALL SQLite read/write operations in [DbManager.cs](Infrastructure/Database/DbManager.cs) MUST be guarded with `lock (_dbLock)`. MUST NOT invoke external I/O or long-running logic inside the lock.
-8. **Result Pattern & Zero-Silent Catch:** Fallible methods MUST return `OperationResult` or `OperationResult<T>`. NEVER swallow exceptions with empty `catch { }`. Unexpected errors MUST be recorded to [CrashLogger.cs](Infrastructure/Logging/CrashLogger.cs).
-9. **Mandatory Internationalization (i18n):** Hardcoded UI strings are STRICTLY FORBIDDEN. ALL display text MUST be registered in both `vi-VN` and `en-US` dictionaries in [TranslationManager.Translations.cs](Services/TranslationService/TranslationManager.Translations.cs).
+7. **SQLite WAL Concurrency:** ALL SQLite read/write operations in [DbManager.cs](src/Infrastructure/Database/DbManager.cs) MUST be guarded with `lock (_dbLock)`. MUST NOT invoke external I/O or long-running logic inside the lock.
+8. **Result Pattern & Zero-Silent Catch:** Fallible methods MUST return `OperationResult` or `OperationResult<T>`. NEVER swallow exceptions with empty `catch { }`. Unexpected errors MUST be recorded to [CrashLogger.cs](src/Infrastructure/Logging/CrashLogger.cs).
+9. **Mandatory Internationalization (i18n):** Hardcoded UI strings are STRICTLY FORBIDDEN. ALL display text MUST be registered in both `vi-VN` and `en-US` dictionaries in [TranslationManager.Translations.cs](src/Infrastructure/Localization/TranslationManager.Translations.cs).
 10. **Flagship Visual System & GPU Motion Discipline:** 
     - **Obsidian & Ambient Mesh:** Deep canvas `#0D0F14` with static Ambient Mesh Glow (`Opacity="0.12"` Cyan `#00D2FF` & Indigo `#7B2CBF`).
     - **Precision Glass Cards:** Background `#161922` with Specular Top-Edge Rim `LinearGradientBrush` (`#45FFFFFF` to `#0F1218`).

@@ -80,8 +80,10 @@ public class LifecycleAndStressHardeningTests
     {
         var ex = Record.Exception(() =>
         {
+#pragma warning disable CS0618
             Animation3DHelper.StopAll3DScanEffects();
             Animation3DHelper.StopAll3DScanEffects();
+#pragma warning restore CS0618
         });
 
         Assert.Null(ex);

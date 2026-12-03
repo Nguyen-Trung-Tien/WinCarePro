@@ -15,8 +15,8 @@ public class PolarisV6UpgradeTests
     [Fact]
     public void AppConstants_SSOT_Integrity_V6()
     {
-        Assert.Equal("6.0.0", AppConstants.DefaultVersionString);
-        Assert.Equal("Polaris", AppConstants.Codename);
+        Assert.Equal("6.1.0", AppConstants.DefaultVersionString);
+        Assert.Equal("Vega", AppConstants.Codename);
         Assert.Equal("WinCare Pro", AppConstants.AppName);
     }
 

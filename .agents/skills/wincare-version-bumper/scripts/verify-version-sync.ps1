@@ -90,8 +90,47 @@ if (Test-Path $updatePath) {
     }
 }
 
+# 7. Check Directory.Build.props
+$propsPath = Join-Path $root "Directory.Build.props"
+if (Test-Path $propsPath) {
+    $props = Get-Content $propsPath -Raw
+    if ($props -match '<Version>([^<]+)</Version>') {
+        $pv = $matches[1]
+        if ($pv -ne $ssotVersion) {
+            Write-Warning "Directory.Build.props <Version> ($pv) does not match SSOT ($ssotVersion)"
+            $mismatches++
+        }
+    }
+}
+
+# 8. Check MainWindow.xaml
+$mainWinPath = Join-Path $root "src\Presentation\Views\MainWindow.xaml"
+if (Test-Path $mainWinPath) {
+    $mw = Get-Content $mainWinPath -Raw
+    if ($mw -match 'x:Name="AppTitleVersionBadge"\s+Text="v([^"]+)"') {
+        $mwv = $matches[1]
+        if ($mwv -ne $ssotVersion) {
+            Write-Warning "MainWindow.xaml AppTitleVersionBadge (v$mwv) does not match SSOT (v$ssotVersion)"
+            $mismatches++
+        }
+    }
+}
+
+# 9. Check SettingsPage.xaml
+$settingsPath = Join-Path $root "src\Presentation\Views\Settings\SettingsPage.xaml"
+if (Test-Path $settingsPath) {
+    $sp = Get-Content $settingsPath -Raw
+    if ($sp -match 'x:Name="DistributionVersionBadge"\s+Text="v([^"]+)"') {
+        $spv = $matches[1]
+        if ($spv -ne $ssotVersion) {
+            Write-Warning "SettingsPage.xaml DistributionVersionBadge (v$spv) does not match SSOT (v$ssotVersion)"
+            $mismatches++
+        }
+    }
+}
+
 if ($mismatches -eq 0) {
-    Write-Host "Version Synchronization PASSED: All 6 touchpoints are synchronized to v$ssotVersion." -ForegroundColor Green
+    Write-Host "Version Synchronization PASSED: All 9 touchpoints are synchronized to v$ssotVersion." -ForegroundColor Green
 } else {
     Write-Error "Version Synchronization FAILED: $mismatches mismatch(es) detected."
 }

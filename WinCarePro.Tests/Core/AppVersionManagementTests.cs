@@ -33,15 +33,15 @@ public class AppVersionManagementTests
     public void AppConstants_VersionProperties_AreStandardizedTo600()
     {
         Assert.Equal(6, AppConstants.CurrentVersion.Major);
-        Assert.Equal(0, AppConstants.CurrentVersion.Minor);
+        Assert.Equal(1, AppConstants.CurrentVersion.Minor);
         Assert.Equal(0, AppConstants.CurrentVersion.Build);
-        Assert.Equal("6.0.0", AppConstants.VersionString);
-        Assert.Equal("v6.0.0", AppConstants.DisplayVersion);
-        Assert.Equal("v6.0.0", AppConstants.DisplayVersionFull);
+        Assert.Equal("6.1.0", AppConstants.VersionString);
+        Assert.Equal("v6.1.0", AppConstants.DisplayVersion);
+        Assert.Equal("v6.1.0", AppConstants.DisplayVersionFull);
         Assert.Equal("WinCare Pro", AppConstants.AppName);
-        Assert.Equal("Polaris", AppConstants.Codename);
-        Assert.Contains("WinCare Pro v6.0.0", AppConstants.TitleWithVersion);
-        Assert.Contains("Version 6.0.0 (Codename: Polaris)", AppConstants.SystemBadgeText);
+        Assert.Equal("Vega", AppConstants.Codename);
+        Assert.Contains("WinCare Pro v6.1.0", AppConstants.TitleWithVersion);
+        Assert.Contains("Version 6.1.0 (Codename: Vega)", AppConstants.SystemBadgeText);
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public class AppVersionManagementTests
     {
         var vm = new WinCarePro.ViewModels.SettingsViewModel();
         Assert.Equal(AppConstants.DisplayVersion, vm.AppVersion);
-        Assert.Equal("v6.0.0", vm.AppVersion);
-        Assert.Equal("v6.0.0 Polaris", vm.VersionWithCodename);
+        Assert.Equal("v6.1.0", vm.AppVersion);
+        Assert.Equal("v6.1.0 Vega", vm.VersionWithCodename);
     }
 }

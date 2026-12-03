@@ -158,6 +158,20 @@ foreach ($regTest in @("WinCarePro.Tests\Regression\PolarisV6UpgradeTests.cs", "
     }
 }
 
+# 9. Scaffold dedicated per-version release note (via wincare-release-notes)
+$releaseNoteScript = Join-Path $root ".agents\skills\wincare-release-notes\scripts\new-release-note.ps1"
+$releaseNoteFile = Join-Path $root "docs\releases\v$NewVersion.md"
+if ((Test-Path $releaseNoteScript) -and (-not (Test-Path $releaseNoteFile))) {
+    $displayDate = try { ([datetime]::ParseExact($BuildDate, "yyyy-MM-dd", $null)).ToString("dd/MM/yyyy") } catch { $BuildDate }
+    $rnArgs = @{
+        Version     = $NewVersion
+        Codename    = $Codename
+        ReleaseDate = $displayDate
+    }
+    if ($DryRun) { $rnArgs["DryRun"] = $true }
+    & $releaseNoteScript @rnArgs
+}
+
 Write-Host "`nValidating synchronization with verify-version-sync.ps1..." -ForegroundColor Cyan
 & powershell -ExecutionPolicy Bypass -File "$PSScriptRoot\verify-version-sync.ps1"
 Write-Host "Version bump to v$NewVersion completed successfully." -ForegroundColor Green

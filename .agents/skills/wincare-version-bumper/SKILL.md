@@ -6,7 +6,7 @@ description: >-
 
 # 🔢 WinCare Pro — Software Version Bumping & Release Lifecycle (Version Bumper)
 
-WinCare Pro mandates strict version synchronization across the desktop application, MSIX package manifests, Inno Setup installer scripts, automated update JSON feeds, and regression unit tests. 
+WinCare Pro mandates strict version synchronization across the desktop application, MSIX package manifests, Inno Setup installer scripts, automated update JSON feeds, per-version release notes (`docs/releases/vX.Y.Z.md`), and regression unit tests. 
 
 Desynchronized version numbers trigger immediate xUnit test failures in `AppVersionManagementTests` and corrupt update checks.
 
@@ -38,8 +38,9 @@ graph TD
     SSOT --> C4["setup.iss<br/>(#define MyAppVersion)"]:::client
     SSOT --> C5["update.json<br/>(Auto-Updater feed)"]:::client
     SSOT --> C6["TranslationManager.Translations.cs<br/>(i18n Version Badges)"]:::client
+    SSOT --> C7["docs/releases/vX.Y.Z.md<br/>(Per-Version Release Note + Index)"]:::client
 
-    C1 & C2 & C3 & C4 & C5 --> T1["WinCarePro.Tests/AppVersionManagementTests.cs<br/>(Automated Guard Gate)"]:::test
+    C1 & C2 & C3 & C4 & C5 & C7 --> T1["WinCarePro.Tests/AppVersionManagementTests.cs<br/>(Automated Guard Gate)"]:::test
 ```
 
 ---
@@ -50,20 +51,18 @@ To upgrade the version cleanly and atomically without human error, execute:
 
 ```powershell
 # Preview changes (Dry Run):
-powershell -ExecutionPolicy Bypass -File .agents/skills/wincare-version-bumper/scripts/bump-version.ps1 -NewVersion "6.0.0" -DryRun
+powershell -ExecutionPolicy Bypass -File .agents/skills/wincare-version-bumper/scripts/bump-version.ps1 -NewVersion "6.1.0" -Codename "Vega" -DryRun
 
 # Execute atomic version bump:
-powershell -ExecutionPolicy Bypass -File .agents/skills/wincare-version-bumper/scripts/bump-version.ps1 -NewVersion "6.0.0"
+powershell -ExecutionPolicy Bypass -File .agents/skills/wincare-version-bumper/scripts/bump-version.ps1 -NewVersion "6.1.0" -Codename "Vega"
 ```
 
 The script automatically updates:
-1. `Core/AppConstants.cs` (`DefaultVersionString`, `DefaultAssemblyVersionString`, `DefaultBuildDate`, `new Version(...)`)
-2. `WinCarePro.csproj` (`<Version>`, `<AssemblyVersion>`, `<FileVersion>`, `<InformationalVersion>`, `<Product>`)
-3. `app.manifest` (`<assemblyIdentity version="..."/>`)
-4. `Package.appxmanifest` (`<Identity Version="..."/>`)
-5. `setup.iss` (`#define MyAppVersion "..."`)
-6. `update.json` (`"version"`, download URL)
-7. `WinCarePro.Tests/AppVersionManagementTests.cs` (Synchronizes all assertions)
+1. `Core/AppConstants.cs` (`Codename`, `DefaultVersionString`, `DefaultAssemblyVersionString`, `DefaultBuildDate`, `new Version(...)`)
+2. `WinCarePro.csproj`, `Directory.Build.props`, `app.manifest`, `Package.appxmanifest`, `build/setup.iss`, `build/update.json`
+3. `MainWindow.xaml` & `SettingsPage.xaml` version badges
+4. `WinCarePro.Tests` (`AppVersionManagementTests.cs`, `PolarisV6UpgradeTests.cs`, `PolarisFullStackHardeningTests.cs`)
+5. Invokes [`wincare-release-notes`](../wincare-release-notes/SKILL.md) (`new-release-note.ps1`) to scaffold `docs/releases/v<NewVersion>.md` and prepend its index row in `RELEASE_NOTES.md`
 
 ---
 
@@ -79,8 +78,8 @@ After bumping the version:
    ```powershell
    dotnet test WinCarePro.Tests/WinCarePro.Tests.csproj --filter "FullyQualifiedName~AppVersionManagementTests" --logger "console;verbosity=minimal"
    ```
-3. **Update Release Documentation:**
-   - Add new version header and highlights to [CHANGELOG.md](../../CHANGELOG.md).
-   - Author [RELEASE_NOTES.md](../../RELEASE_NOTES.md).
-   - Update header badges in [AGENTS.md](../../AGENTS.md) and [README.md](../../README.md).
+3. **Author Per-Version Release Documentation:**
+   - Populate the newly generated `docs/releases/v<NewVersion>.md` via `wincare-release-notes` — **NEVER** write multi-paragraph release notes directly into root [`RELEASE_NOTES.md`](../../RELEASE_NOTES.md) (keep it as an index table only).
+   - Add a concise version section to [`CHANGELOG.md`](../../CHANGELOG.md).
+   - Update header badges in [`AGENTS.md`](../../AGENTS.md) and [`README.md`](../../README.md).
 

@@ -129,8 +129,23 @@ if (Test-Path $settingsPath) {
     }
 }
 
+# 10. Check dedicated per-version release note & RELEASE_NOTES.md index
+$releaseNotePath = Join-Path $root "docs\releases\v$ssotVersion.md"
+if (-not (Test-Path $releaseNotePath)) {
+    Write-Warning "Missing dedicated release note file: docs/releases/v$ssotVersion.md (run .agents/skills/wincare-release-notes/scripts/new-release-note.ps1)"
+    $mismatches++
+}
+$releaseIndexPath = Join-Path $root "RELEASE_NOTES.md"
+if (Test-Path $releaseIndexPath) {
+    $ri = [System.IO.File]::ReadAllText($releaseIndexPath, [System.Text.Encoding]::UTF8)
+    if ($ri -notmatch [regex]::Escape("docs/releases/v$ssotVersion.md")) {
+        Write-Warning "RELEASE_NOTES.md index does not reference docs/releases/v$ssotVersion.md"
+        $mismatches++
+    }
+}
+
 if ($mismatches -eq 0) {
-    Write-Host "Version Synchronization PASSED: All 9 touchpoints are synchronized to v$ssotVersion." -ForegroundColor Green
+    Write-Host "Version Synchronization PASSED: All 10 touchpoints are synchronized to v$ssotVersion." -ForegroundColor Green
 } else {
     Write-Error "Version Synchronization FAILED: $mismatches mismatch(es) detected."
 }

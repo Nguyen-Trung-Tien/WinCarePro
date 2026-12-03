@@ -2,7 +2,7 @@
 
 > **Version:** v6.1.0 (Codename: Vega) | **Target Platform:** Windows 10/11 x64  
 > **Core Stack:** .NET 10.0 • C# 13 • Windows App SDK (WinUI 3) • SQLite 3 WAL • CommunityToolkit.Mvvm  
-> **Deep Reference Docs:** [AI Symbol Index & Architecture Map](docs/00_AI_SYMBOL_INDEX.md) • [11 Technical Rulebooks](.agents/rules/README.md) • [11 Technical Architecture Chapters](docs/README.md) • [11 Specialized Skills](.agents/skills/README.md)
+> **Deep Reference Docs:** [AI Symbol Index & Architecture Map](docs/00_AI_SYMBOL_INDEX.md) • [11 Technical Rulebooks](.agents/rules/README.md) • [11 Technical Architecture Chapters](docs/README.md) • [12 Specialized Skills](.agents/skills/README.md)
 
 ---
 
@@ -90,6 +90,7 @@ $$\text{Presentation (Views/XAML)} \longrightarrow \text{ViewModel} \longrightar
 | **Iconography** | Monochromatic plain font icons | Themed `IconBadge` (CornerRadius 10, themed gradient) |
 | **Card Motion** | Static, non-responsive cards | `FluidAnimationHelper.ApplyCardHoverElevation` (-3px) |
 | **Button Clicks** | Instant, jumpy button clicks | `FluidAnimationHelper.ApplyButtonPressPhysics` (SpringVector3) |
+| **Release Notes** | Appending full release notes into monolithic `RELEASE_NOTES.md` | Create dedicated `docs/releases/vX.Y.Z.md` (`wincare-release-notes`) + 1 index row in `RELEASE_NOTES.md` |
 
 ---
 
@@ -112,6 +113,13 @@ $$\text{Presentation (Views/XAML)} \longrightarrow \text{ViewModel} \longrightar
 3. Execute regression test: `dotnet test WinCarePro.Tests/WinCarePro.Tests.csproj --filter "FullyQualifiedName~..."`.
 4. Add at least one regression test to guarantee zero recurrence.
 
+### C. Version Release & Per-Version Release Notes SOP
+
+1. Run `bump-version.ps1 -NewVersion "X.Y.Z" -Codename "<Codename>"`.
+2. Create dedicated per-version release note `docs/releases/vX.Y.Z.md` via `wincare-release-notes` (`new-release-note.ps1`); **NEVER** bundle full release notes into `RELEASE_NOTES.md`.
+3. Keep `RELEASE_NOTES.md` strictly as a lightweight index table linking to `docs/releases/vX.Y.Z.md`, and record concise technical entries in `CHANGELOG.md`.
+4. Validate all 10 touchpoints via `verify-version-sync.ps1` and run full xUnit tests (`-p:Platform=x64`).
+
 ---
 
 ## 🧰 6. Technical Playbooks Directory (Workspace Skills)
@@ -131,6 +139,7 @@ Quick lookup before implementation at [.agents/skills/README.md](.agents/skills/
 | `wincare-token-guard` | [wincare-token-guard/SKILL.md](.agents/skills/wincare-token-guard/SKILL.md) | Token optimization: `grep_search` targeted lookups, narrow 30-60 line slicing, in-place patching, quiet logs. |
 | `wincare-ci-packaging` | [wincare-ci-packaging/SKILL.md](.agents/skills/wincare-ci-packaging/SKILL.md) | CI & packaging: `publish.bat` (Self-Contained x64 .NET 10), `publish_installer.bat` (Inno Setup), SSOT `AppConstants`. |
 | `wincare-version-bumper` | [wincare-version-bumper/SKILL.md](.agents/skills/wincare-version-bumper/SKILL.md) | Software version upgrade & release management: atomic SemVer synchronization across AppConstants, manifests, installer, update feed & xUnit tests. |
+| `wincare-release-notes` | [wincare-release-notes/SKILL.md](.agents/skills/wincare-release-notes/SKILL.md) | Isolated per-version release notes at `docs/releases/vX.Y.Z.md` + `RELEASE_NOTES.md` index maintenance (never bundle notes in one file). |
 
 ---
 
@@ -160,3 +169,4 @@ dotnet test --logger "console;verbosity=minimal"               # Run full test s
 - [ ] **12. Native Interop:** MUST NOT use `[DllImport]`; all Win32 APIs MUST use source-generated `[LibraryImport]`.
 - [ ] **13. Test Suite Integrity:** NEVER weaken, mock away, or delete existing test cases in `WinCarePro.Tests/`.
 - [ ] **14. Clean Source Tree:** Clean `git status`; zero orphaned `.tmp`, `.orig`, or scratch files.
+- [ ] **15. Per-Version Release Notes:** Separate file at `docs/releases/vX.Y.Z.md` + 1 index row in `RELEASE_NOTES.md`; never bundle full notes into one file.

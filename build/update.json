@@ -1,12 +1,12 @@
 {
-  "version": "6.1.0",
-  "url": "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0/WinCareProSetup.exe",
-  "downloadUrl": "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0/WinCareProSetup.exe",
-  "sha256": "ce7a9f2221b1f9ff1daa8f73472828a61672d3768092f854e9daaf74060079b6",
-  "changelog": "Cập nhật v6.1.0 (Vega — Unified Aura UI, GPU Motion & Clean Architecture): Đồng bộ AuraPageHeader trên 8/8 trang, hoàn thiện Dark/Light Theme tokens, nâng cấp GPU Composition FluidAnimationHelper, nối SafePreflightGuard/SafeFileRecycler/SafeAsyncExtensions và tách NotificationViewModel.",
-  "beta_version": "6.1.0-beta",
-  "beta_url": "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0-beta/WinCareProSetup_Beta.exe",
-  "beta_downloadUrl": "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0-beta/WinCareProSetup_Beta.exe",
-  "beta_sha256": "ce7a9f2221b1f9ff1daa8f73472828a61672d3768092f854e9daaf74060079b6",
-  "beta_changelog": "WinCare Pro v6.1.0 (Vega Release)"
+    "version":  "6.1.0",
+    "url":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0/WinCareProSetup.exe",
+    "downloadUrl":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0/WinCareProSetup.exe",
+    "sha256":  "b789094ea5c89e51a16e75ca3821b96d35f5a3c951bba5dcbbf782da3e2715a1",
+    "changelog":  "Cập nhật v6.1.0 (Vega — Unified Aura UI, GPU Motion \u0026 Clean Architecture): Đồng bộ AuraPageHeader trên 8/8 trang, hoàn thiện Dark/Light Theme tokens, nâng cấp GPU Composition FluidAnimationHelper, nối SafePreflightGuard/SafeFileRecycler/SafeAsyncExtensions và tách NotificationViewModel.",
+    "beta_version":  "6.1.0-beta",
+    "beta_url":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0-beta/WinCareProSetup_Beta.exe",
+    "beta_downloadUrl":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0-beta/WinCareProSetup_Beta.exe",
+    "beta_sha256":  "b789094ea5c89e51a16e75ca3821b96d35f5a3c951bba5dcbbf782da3e2715a1",
+    "beta_changelog":  "WinCare Pro v6.1.0 (Vega Release)"
 }

@@ -21,15 +21,15 @@ RestartApplications=yes
 DirExistsWarning=no
 DisableWelcomePage=yes
 DisableFinishedPage=yes
-OutputDir=PublishOutput
+OutputDir=..\PublishOutput
 OutputBaseFilename=WinCareProSetup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=src\Assets\AppIcon.ico
+SetupIconFile=..\src\Assets\AppIcon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
-WizardSmallImageFile=src\Assets\Square44x44Logo.scale-200.png
-WizardImageFile=src\Assets\Wide310x150Logo.scale-200.png
+WizardSmallImageFile=..\src\Assets\Square44x44Logo.scale-200.png
+WizardImageFile=..\src\Assets\Wide310x150Logo.scale-200.png
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -38,7 +38,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "PublishOutputFolder\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "..\PublishOutputFolder\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; IconIndex: 0

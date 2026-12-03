@@ -38,16 +38,22 @@ $hashResult = Get-FileHash -Path $InstallerPath -Algorithm SHA256
 $computedHash = $hashResult.Hash.ToLowerInvariant()
 Write-Host "  Computed SHA-256: $computedHash" -ForegroundColor Green
 
+$utf8Read = [System.Text.Encoding]::UTF8
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+
 Write-Host "[2/3] Updating '$ManifestPath'..." -ForegroundColor Yellow
-$json = Get-Content -Path $ManifestPath -Raw -Encoding utf8 | ConvertFrom-Json
+$rawJson = [System.IO.File]::ReadAllText((Resolve-Path $ManifestPath).Path, $utf8Read)
+$json = $rawJson | ConvertFrom-Json
 $json.sha256 = $computedHash
 $json.beta_sha256 = $computedHash
-$json | ConvertTo-Json -Depth 10 | Set-Content -Path $ManifestPath -Encoding utf8
+$updatedJson = $json | ConvertTo-Json -Depth 10
+[System.IO.File]::WriteAllText((Resolve-Path $ManifestPath).Path, $updatedJson, $utf8NoBom)
 Write-Host "  Successfully synced SHA-256 into $ManifestPath" -ForegroundColor Green
 
 Write-Host "[3/3] Exporting standalone checksum file..." -ForegroundColor Yellow
 $checksumPath = "$InstallerPath.sha256"
-"$computedHash *$([System.IO.Path]::GetFileName($InstallerPath))" | Set-Content -Path $checksumPath -Encoding utf8
+$checksumLine = "$computedHash *$([System.IO.Path]::GetFileName($InstallerPath))"
+[System.IO.File]::WriteAllText($checksumPath, $checksumLine, $utf8NoBom)
 Write-Host "  Checksum file written to: $checksumPath" -ForegroundColor Green
 
 Write-Host "===================================================" -ForegroundColor Cyan

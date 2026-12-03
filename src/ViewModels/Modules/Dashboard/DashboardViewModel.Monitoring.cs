@@ -56,7 +56,8 @@ public partial class DashboardViewModel
                 }
                 else
                 {
-                    cpu = 2.0;
+                    // First sample has no prior baseline delta yet; report 0% honestly instead of a hardcoded placeholder.
+                    cpu = 0.0;
                     cpuReadSuccess = true;
                 }
 
@@ -217,33 +218,7 @@ public partial class DashboardViewModel
                         UpdateHealthScoreBreakdown();
                     });
 
-                    // Periodic snapshot recording for Resource History & Insights (Every ~30 ticks)
-                    if (tickCount % 30 == 0 || (HasBottleneck && tickCount % 10 == 0))
-                    {
-                        string? reason = HasBottleneck ? BottleneckStatus : null;
-                        double curCpu = cpu;
-                        double curRam = ram;
-                        double curDisk = disk;
-                        double curGpu = gpu;
-                        _ = Task.Run(() =>
-                        {
-                            try
-                            {
-                                Database.DbManager.SaveResourceSnapshot(curCpu, curRam, curDisk, curGpu, reason);
-                                var insights = Database.DbManager.GetResourceInsights();
-                                _dispatcherQueue?.TryEnqueue(() =>
-                                {
-                                    ResourceInsightsText = insights.HealthInsight.T();
-                                    ResourceDominantBottleneck = insights.DominantBottleneck.T();
-                                    ResourceAverageLoadText = string.Format("Avg CPU: {0}% | RAM: {1}%".T(), insights.AverageCpu, insights.AverageRam);
-                                });
-                            }
-                            catch (Exception ex)
-                            {
-                                CrashLogger.LogException("DashboardViewModel.SaveResourceSnapshot", ex);
-                            }
-                        });
-                    }
+                    // Zero-Bloat Mode: Background telemetry snapshots to SQLite are disabled to prevent unnecessary I/O.
 
                     try
                     {
@@ -268,6 +243,7 @@ public partial class DashboardViewModel
 
     public void StartMonitoring()
     {
+        ActiveInstance = this;
         _isDisposed = false;
         if (_languageChangedHandler != null)
         {
@@ -289,6 +265,7 @@ public partial class DashboardViewModel
 
     public void StopMonitoring()
     {
+        if (ActiveInstance == this) ActiveInstance = null;
         _monitorCts?.Cancel();
         _isHistoricalDataLoaded = false;
         CancelScanIfRunning();
@@ -304,8 +281,8 @@ public partial class DashboardViewModel
         if (_scanCts != null && !_scanCts.IsCancellationRequested)
         {
             SetOperationState(OperationState.Cancelling);
-            try { _scanCts.Cancel(); } catch { }
-            SetOperationState(OperationState.Idle);
+            try { _scanCts.Cancel(); }
+            catch (ObjectDisposedException) { }
         }
     }
 
@@ -325,22 +302,13 @@ public partial class DashboardViewModel
                 return Math.Clamp(val, 0, 100);
             }
         }
-        catch { }
-
-        // Fallback using P/Invoke GetDiskFreeSpaceEx
-        try
+        catch (Exception ex)
         {
-            if (NativeApi.GetDiskFreeSpaceEx("C:\\", out ulong freeBytes, out ulong totalBytes, out _))
-            {
-                if (totalBytes > 0)
-                {
-                    double usedPercent = ((double)(totalBytes - freeBytes) / totalBytes) * 100.0;
-                    return Math.Clamp(usedPercent, 0, 100);
-                }
-            }
+            CrashLogger.LogException("DashboardViewModel.GetDiskUsageMetric", ex);
+            _diskTimeCounter = null;
         }
-        catch { }
 
+        // Do not mix Disk Capacity % with Disk I/O % when PerformanceCounter is unavailable.
         return 0.0;
     }
 

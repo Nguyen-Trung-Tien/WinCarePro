@@ -119,7 +119,10 @@ public partial class ProcessService
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                // Protected or exited system process image path unavailable
+            }
             finally
             {
                 CloseHandle(hProcess);
@@ -158,7 +161,10 @@ public partial class ProcessService
 
     public async Task<List<ProcessInfo>> GetRunningProcessesAsync()
     {
-        await _querySemaphore.WaitAsync();
+        if (!await _querySemaphore.WaitAsync(2000))
+        {
+            return new List<ProcessInfo>();
+        }
         var rawProcesses = Process.GetProcesses();
         try
         {
@@ -345,7 +351,10 @@ public partial class ProcessService
                             currentIoSamples[p.Id] = (totalBytes, sampleTime);
                         }
                     }
-                    catch { }
+                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+                    {
+                        // Process exited during I/O counter sampling
+                    }
                     finally
                     {
                         CloseHandle(hProcess);
@@ -506,7 +515,10 @@ public partial class ProcessService
                     return true;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("ProcessService.SuspendProcess", ex);
+            }
             finally
             {
                 CloseHandle(hProcess);
@@ -536,7 +548,10 @@ public partial class ProcessService
                     return true;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("ProcessService.ResumeProcess", ex);
+            }
             finally
             {
                 CloseHandle(hProcess);
@@ -596,7 +611,10 @@ public partial class ProcessService
                 using var fallbackProc = Process.GetProcessById(pid);
                 fallbackProc.Kill();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("ProcessService.KillProcessTree", ex);
+            }
         }
     }
 }

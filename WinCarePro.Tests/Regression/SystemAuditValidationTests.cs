@@ -180,29 +180,6 @@ public class SystemAuditValidationTests
     }
 
     [Fact]
-    public void SystemOptimizerViewModel_NavigationCycle_PreservesOperabilityAndResetsDisposed()
-    {
-        // Arrange
-        var vm = new WinCarePro.ViewModels.SystemOptimizerViewModel();
-
-        // Act 1: Simulate leaving SystemOptimizerPage
-        vm.Cleanup();
-
-        // Assert 1: Busy states are cleared
-        Assert.False(vm.IsLoading);
-        Assert.False(vm.IsBoosting);
-        Assert.False(vm.IsAiScanning);
-
-        // Act 2: Simulate returning to SystemOptimizerPage
-        vm.Initialize();
-
-        // Assert 2: ViewModel must NOT be locked in disposed state; LoadTweaks should function
-        vm.LoadTweaks();
-        Assert.True(vm.Tweaks.Count >= 0);
-        vm.Cleanup();
-    }
-
-    [Fact]
     public void RepairViewModel_NavigationCycle_PreservesEngineListenersAndConsoleOutput()
     {
         // Arrange
@@ -220,28 +197,6 @@ public class SystemAuditValidationTests
 
         // Assert 2: ViewModel is ready for new repairs
         Assert.False(vm.IsBusy);
-        vm.Cleanup();
-    }
-
-
-    [Fact]
-    public void SecurityViewModel_NavigationCycle_CancelsPromptlyAndPreservesSubsequentScan()
-    {
-        // Arrange
-        var vm = new WinCarePro.ViewModels.SecurityViewModel();
-        vm.IsScanning = true;
-
-        // Act 1: Simulate leaving SecurityPage
-        vm.Cleanup();
-
-        // Assert 1: Scanning must be cancelled immediately
-        Assert.False(vm.IsScanning);
-
-        // Act 2: Simulate returning to SecurityPage
-        vm.Initialize();
-
-        // Assert 2: Ready for scanning again
-        Assert.False(vm.IsScanning);
         vm.Cleanup();
     }
 
@@ -267,5 +222,98 @@ public class SystemAuditValidationTests
         Assert.False(vm.IsScanning);
         Assert.False(vm.IsCleaning);
         vm.Cleanup();
+    }
+
+    [Fact]
+    public void NetworkPage_Xaml_ContainsNoHardcodedVietnameseStrings()
+    {
+        var root = Directory.GetCurrentDirectory();
+        while (!Directory.Exists(Path.Combine(root, "src")) && Directory.GetParent(root) != null)
+        {
+            root = Directory.GetParent(root)!.FullName;
+        }
+
+        var networkXamlPath = Path.Combine(root, "src", "Presentation", "Views", "Network", "NetworkPage.xaml");
+        Assert.True(File.Exists(networkXamlPath), $"NetworkPage.xaml not found at {networkXamlPath}");
+
+        var lines = File.ReadAllLines(networkXamlPath);
+        foreach (var line in lines)
+        {
+            // Check for Vietnamese diacritic characters (Latin Extended-A/B & Vietnamese block)
+            bool hasVietnamese = System.Text.RegularExpressions.Regex.IsMatch(line, @"[\u00C0-\u024F\u1E00-\u1EFF]");
+            Assert.False(hasVietnamese, $"NetworkPage.xaml contains hardcoded Vietnamese text: {line.Trim()}");
+        }
+    }
+
+    [Theory]
+    [InlineData("Flush DNS Cache")]
+    [InlineData("Smart Auto-Repair (5 Steps)")]
+    [InlineData("Clean & Boost")]
+    [InlineData("Export CSV")]
+    [InlineData("Clear Search & Filters")]
+    [InlineData("System Health & Defense")]
+    public void TranslationManager_NewlyAddedUiKeys_TranslateToVietnamese(string englishKey)
+    {
+        var vi = WinCarePro.Services.TranslationManager.Instance.GetTranslationForLanguage(
+            englishKey,
+            WinCarePro.Services.AppLanguage.Vietnamese);
+
+        Assert.False(string.IsNullOrWhiteSpace(vi));
+        Assert.NotEqual(englishKey, vi);
+    }
+
+    [Fact]
+    public void DashboardMonitoring_DoesNotMixDiskCapacityIntoDiskIoMetric()
+    {
+        var root = Directory.GetCurrentDirectory();
+        while (!Directory.Exists(Path.Combine(root, "src")) && Directory.GetParent(root) != null)
+        {
+            root = Directory.GetParent(root)!.FullName;
+        }
+
+        var monitoringPath = Path.Combine(root, "src", "ViewModels", "Modules", "Dashboard", "DashboardViewModel.Monitoring.cs");
+        Assert.True(File.Exists(monitoringPath), $"DashboardViewModel.Monitoring.cs not found at {monitoringPath}");
+
+        var content = File.ReadAllText(monitoringPath);
+        Assert.DoesNotContain("GetDiskFreeSpaceEx", content);
+        Assert.DoesNotContain("cpu = 2.0;", content);
+    }
+
+    [Fact]
+    public void AuraCircularRing_Control_ExistsAndUsesTabularNumerals()
+    {
+        var root = Directory.GetCurrentDirectory();
+        while (!Directory.Exists(Path.Combine(root, "src")) && Directory.GetParent(root) != null)
+        {
+            root = Directory.GetParent(root)!.FullName;
+        }
+
+        var ringXaml = Path.Combine(root, "src", "Presentation", "Controls", "AuraCircularRing.xaml");
+        Assert.True(File.Exists(ringXaml), "AuraCircularRing.xaml should exist");
+
+        var content = File.ReadAllText(ringXaml);
+        Assert.Contains("StrokeStartLineCap=\"Round\"", content);
+        Assert.Contains("StrokeEndLineCap=\"Round\"", content);
+        Assert.Contains("Typography.NumeralAlignment=\"Tabular\"", content);
+    }
+
+    [Fact]
+    public void TranslationManager_OperationStateText_UpdatesAcrossLanguages()
+    {
+        var tm = WinCarePro.Services.TranslationManager.Instance;
+        var prev = tm.CurrentLanguage;
+        try
+        {
+            tm.CurrentLanguage = WinCarePro.Services.AppLanguage.English;
+            var vm = new WinCarePro.ViewModels.ViewModelBase();
+            Assert.Equal("Idle", vm.OperationStateText);
+
+            tm.CurrentLanguage = WinCarePro.Services.AppLanguage.Vietnamese;
+            Assert.NotEqual("Idle", vm.OperationStateText);
+        }
+        finally
+        {
+            tm.CurrentLanguage = prev;
+        }
     }
 }

@@ -24,7 +24,7 @@ public sealed partial class MainPage : Page
     public MainPage()
     {
         InitializeComponent();
-        
+
         // Populate user chip with system info
         NavUserName.Text = Environment.UserName;
         NavMachineName.Text = Environment.MachineName;
@@ -33,6 +33,7 @@ public sealed partial class MainPage : Page
         // Register to theme changes to force update RequestedTheme for this page, children, and navigated content
         ThemeManager.Instance.RegisterPage(this);
         TranslationManager.Instance.RegisterPage(this);
+        this.Unloaded += (s, e) => Cleanup();
 
         _themeChangedHandler = (s, e) =>
         {
@@ -53,7 +54,7 @@ public sealed partial class MainPage : Page
         };
         ThemeManager.Instance.AccentChanged += _accentChangedHandler;
         UpdateUserAvatarAccent();
-        
+
         // Register to language changes to force translation for this page and current navigated page
         _languageChangedHandler = (s, e) =>
         {
@@ -79,7 +80,7 @@ public sealed partial class MainPage : Page
             }
         };
         WinCarePro.Services.Implementations.SettingsService.Instance.SettingsChanged += _settingsChangedHandler;
-        
+
         // Auto-translate and synchronize theme for navigated pages
         ContentFrame.Navigated += (s, e) =>
         {
@@ -131,6 +132,10 @@ public sealed partial class MainPage : Page
         {
             ApplyNavTheme(ThemeManager.Instance.CurrentTheme);
             TranslationManager.Instance.Translate(this);
+            if (UserProfileButton != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(UserProfileButton);
+            }
         };
     }
 
@@ -209,9 +214,9 @@ public sealed partial class MainPage : Page
         var cur = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings;
         UpdateNavTransparencyAndBackdrop(cur.TransparencyLevel, cur.BackdropType);
 
-        var itemFg = isDark ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 248, 250, 252)) 
+        var itemFg = isDark ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 248, 250, 252))
                             : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 15, 23, 42));
-        var headerFg = isDark ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 148, 163, 184)) 
+        var headerFg = isDark ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 148, 163, 184))
                               : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 51, 65, 85));
 
         NavUserName.Foreground = itemFg;
@@ -264,31 +269,31 @@ public sealed partial class MainPage : Page
         {
             if (curType == typeof(SettingsPage))
             {
-                NavView.SelectedItem = NavView.SettingsItem;
-                UpdateHubSubNavBar(null);
+                try
+                {
+                    NavView.SelectedItem = NavSettings;
+                }
+                catch
+                {
+                    NavView.SelectedItem = null;
+                }
                 return;
             }
             if (curType == typeof(NotificationPage))
             {
                 NavView.SelectedItem = null;
-                UpdateHubSubNavBar(null);
                 return;
             }
 
             string? activeSubTag = curType.Name switch
             {
                 nameof(DashboardPage) => "Dashboard",
-                "AiWinCareEnginePage" => "AiWinCareEngine",
-                nameof(JunkPage) => "Junk",
-                nameof(RegistryPage) => "Registry",
+                nameof(JunkPage) => "Cleaner",
                 nameof(UninstallPage) => "Uninstall",
                 nameof(UpdaterPage) => "Updater",
-                nameof(SystemOptimizerPage) => "Optimizer",
-                nameof(StartupPage) => "Startup",
-                nameof(ContextMenuPage) => "ContextMenu",
-                nameof(RepairPage) => "Repair",
                 nameof(NetworkPage) => "Network",
-                nameof(SecurityPage) => "Security",
+                nameof(RepairPage) => "Repair",
+                nameof(SettingsPage) => "Settings",
                 _ => null
             };
 
@@ -302,27 +307,10 @@ public sealed partial class MainPage : Page
                     NavView.SelectedItem = match;
                 }
             }
-
-            UpdateHubSubNavBar(activeSubTag);
         }
         finally
         {
             _isUpdatingNavSelection = false;
-        }
-    }
-
-    private void UpdateHubSubNavBar(string? activeSubTag)
-    {
-        if (HubSubNavBar == null) return;
-        // Keep collapsed to eliminate layout overlap and ensure full vertical viewport for active page
-        HubSubNavBar.Visibility = Visibility.Collapsed;
-    }
-
-    private void OnHubSubTabClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.Tag is string tag)
-        {
-            NavigateToPageExternal(tag);
         }
     }
 
@@ -351,7 +339,14 @@ public sealed partial class MainPage : Page
                 sectionIndex = idx;
             }
 
-            NavView.SelectedItem = NavView.SettingsItem;
+            try
+            {
+                NavView.SelectedItem = NavSettings;
+            }
+            catch
+            {
+                NavView.SelectedItem = null;
+            }
             NavigateToPage("Settings");
 
             if (ContentFrame.Content is SettingsPage settingsPage)
@@ -376,16 +371,11 @@ public sealed partial class MainPage : Page
         Type? pageType = tag.ToLower() switch
         {
             "dashboard" => typeof(DashboardPage),
-            "aiwincareengine" => typeof(WinCarePro.Modules.AiAssistant.AiWinCareEnginePage),
+            "cleaner" => typeof(JunkPage),
             "junk" => typeof(JunkPage),
             "uninstall" => typeof(UninstallPage),
             "network" => typeof(NetworkPage),
             "repair" => typeof(RepairPage),
-            "security" => typeof(SecurityPage),
-            "optimizer" => typeof(SystemOptimizerPage),
-            "contextmenu" => typeof(ContextMenuPage),
-            "startup" => typeof(StartupPage),
-            "registry" => typeof(RegistryPage),
             "updater" => typeof(UpdaterPage),
             "settings" => typeof(SettingsPage),
             "notification" => typeof(NotificationPage),
@@ -403,17 +393,14 @@ public sealed partial class MainPage : Page
             {
                 if (_animationsEnabled)
                 {
-                    var transition = new Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionInfo
-                    {
-                        Effect = Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionEffect.FromBottom
-                    };
+                    var transition = new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo();
                     ContentFrame.Navigate(pageType, null, transition);
                 }
                 else
                 {
                     ContentFrame.Navigate(pageType, null, new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
                 }
-                
+
                 // Set header text using the centralized UpdateHeader method
                 UpdateHeader();
             }
@@ -499,8 +486,7 @@ public sealed partial class MainPage : Page
     {
         try
         {
-            // Halt any running 3D holographic composition scan effects globally on navigation
-            WinCarePro.Core.Helpers.Animation3DHelper.StopAll3DScanEffects();
+            // Halt any running scan effects globally on navigation
 
             if (ContentFrame.Content is Page oldPage)
             {
@@ -545,27 +531,14 @@ public sealed partial class MainPage : Page
 
     public void UpdateExperienceMode(bool isPro)
     {
-        // Unified 4-Group Sidebar Architecture: All core modules directly accessible on the Nav Bar
+        // WinCare Pro v6.0.0 Streamlined Navigation Architecture
         if (NavDashboard != null) NavDashboard.Visibility = Visibility.Visible;
-        if (NavAi != null) NavAi.Visibility = Visibility.Collapsed;
-        if (NavJunk != null) NavJunk.Visibility = Visibility.Visible;
-        if (NavRegistry != null) NavRegistry.Visibility = Visibility.Visible;
+        if (NavCleaner != null) NavCleaner.Visibility = Visibility.Visible;
         if (NavUninstall != null) NavUninstall.Visibility = Visibility.Visible;
         if (NavUpdater != null) NavUpdater.Visibility = Visibility.Visible;
-        if (NavOptimizer != null) NavOptimizer.Visibility = Visibility.Visible;
-        if (NavStartup != null) NavStartup.Visibility = Visibility.Visible;
-        if (NavContextMenu != null) NavContextMenu.Visibility = Visibility.Visible;
-        if (NavRepair != null) NavRepair.Visibility = Visibility.Visible;
         if (NavNetwork != null) NavNetwork.Visibility = Visibility.Visible;
-        if (NavSecurity != null) NavSecurity.Visibility = Visibility.Visible;
-
-        if (NavHeaderOverview != null) NavHeaderOverview.Visibility = Visibility.Visible;
-        if (NavSepApps != null) NavSepApps.Visibility = Visibility.Visible;
-        if (NavHeaderApps != null) NavHeaderApps.Visibility = Visibility.Visible;
-        if (NavSepClean != null) NavSepClean.Visibility = Visibility.Visible;
-        if (NavHeaderClean != null) NavHeaderClean.Visibility = Visibility.Visible;
-        if (NavSepTweaks != null) NavSepTweaks.Visibility = Visibility.Visible;
-        if (NavHeaderTweaks != null) NavHeaderTweaks.Visibility = Visibility.Visible;
+        if (NavRepair != null) NavRepair.Visibility = Visibility.Visible;
+        if (NavSettings != null) NavSettings.Visibility = Visibility.Visible;
 
         if (ContentFrame.Content is DashboardPage dbPage)
         {

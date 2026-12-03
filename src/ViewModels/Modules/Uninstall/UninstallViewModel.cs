@@ -39,6 +39,27 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private bool _isSafetyNoticeVisible = true;
+    public bool IsSafetyNoticeVisible
+    {
+        get => _isSafetyNoticeVisible;
+        set => SetPropertyOnUI(() => _isSafetyNoticeVisible, v => _isSafetyNoticeVisible = v, value);
+    }
+
+    private bool _isSummaryCardVisible;
+    public bool IsSummaryCardVisible
+    {
+        get => _isSummaryCardVisible;
+        set => SetPropertyOnUI(() => _isSummaryCardVisible, v => _isSummaryCardVisible = v, value);
+    }
+
+    private string _summaryUninstallText = string.Empty;
+    public string SummaryUninstallText
+    {
+        get => _summaryUninstallText;
+        set => SetPropertyOnUI(() => _summaryUninstallText, v => _summaryUninstallText = v, value);
+    }
+
     public bool IsEmptyState => FilteredApps.Count == 0 && !IsBusy;
 
     private string _progressMessage = "Ready".T();
@@ -320,7 +341,11 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         };
         TranslationManager.Instance.LanguageChanged += _languageChangedHandler;
 
-        _ = ScanAppsAsync();
+        // Lazy initialization: apps are loaded once or on manual click, preventing repeated registry thrashing
+        if (_allApps.Count == 0 && !IsBusy)
+        {
+            _ = ScanAppsAsync();
+        }
     }
 
     public void CancelScan()
@@ -340,6 +365,8 @@ public class UninstallViewModel : ViewModelBase, IDisposable
     public async Task ScanAppsAsync()
     {
         if (IsBusy) return;
+        int reqVersion = NextRequestVersion();
+
         _scanCts?.Cancel();
         _scanCts?.Dispose();
         _scanCts = new CancellationTokenSource();
@@ -350,23 +377,22 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         ProgressPercent = 10;
         ProgressMessage = "Scanning registry for installed applications...".T();
 
-        FilteredApps.Clear();
-        _allApps.Clear();
-
         try
         {
             var apps = await Task.Run(() => _uninstallEngine.ScanInstalledApps(token), token);
-            if (token.IsCancellationRequested || _isDisposed) return;
+            if (token.IsCancellationRequested || _isDisposed || !IsCurrentRequestVersion(reqVersion)) return;
             ProgressPercent = 80;
 
             RunOnUI(() =>
             {
-                if (token.IsCancellationRequested || _isDisposed)
+                if (token.IsCancellationRequested || _isDisposed || !IsCurrentRequestVersion(reqVersion))
                 {
                     IsBusy = false;
                     SetOperationState(OperationState.Idle);
                     return;
                 }
+                FilteredApps.Clear();
+                _allApps.Clear();
                 _allApps = apps;
                 UpdateStatistics();
                 ApplyAppFilter();
@@ -804,6 +830,8 @@ public class UninstallViewModel : ViewModelBase, IDisposable
                 }
                 ProgressPercent = 100;
                 ProgressMessage = string.Format("Cleaned {0} leftover files and registry entries.".T(), deleted);
+                SummaryUninstallText = string.Format("Leftovers Purged: Cleaned {0} remnant files and registry keys safely.".T(), deleted);
+                IsSummaryCardVisible = true;
                 IsBusy = false;
                 UninstallStep = 0;
                 _ = ScanAppsAsync();
@@ -894,12 +922,7 @@ public class UninstallViewModel : ViewModelBase, IDisposable
                 key.SetValue("LastKey", fullPath);
             }
             
-            string regeditPath = WinCarePro.Core.Helpers.ProcessRunner.ResolveSafeExecutablePath("regedit.exe") ?? "regedit.exe";
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(regeditPath)
-            {
-                UseShellExecute = true,
-                WorkingDirectory = Environment.SystemDirectory
-            });
+            WinCarePro.Core.Helpers.ShellLauncher.OpenRegedit("UninstallViewModel.OpenInRegistry");
         }
         catch (Exception ex)
         {
@@ -914,14 +937,7 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         {
             string query = Uri.EscapeDataString($"{SelectedApp.DisplayName} {SelectedApp.Publisher}");
             string url = $"https://www.google.com/search?q={query}";
-            if (WinCarePro.Infrastructure.Security.InputSanitizer.IsSafeUri(url))
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = url,
-                    UseShellExecute = true
-                });
-            }
+            WinCarePro.Core.Helpers.ShellLauncher.OpenUrl(url, "UninstallViewModel.SearchSelectedAppOnline");
         }
         catch (Exception ex)
         {

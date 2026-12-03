@@ -11,6 +11,7 @@ namespace WinCarePro.Views;
 public sealed partial class UserGuideView : UserControl
 {
     private long _visibilityToken;
+    private bool _entrancePlayed;
     private string _currentCategory = "All";
     private string _currentSearchText = string.Empty;
 
@@ -19,6 +20,25 @@ public sealed partial class UserGuideView : UserControl
         this.InitializeComponent();
         this.Loaded += UserGuideView_Loaded;
         this.Unloaded += UserGuideView_Unloaded;
+        this.SizeChanged += UserGuideView_SizeChanged;
+    }
+
+    private void UserGuideView_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (FaqCol2 == null || FaqRightCard == null) return;
+        bool isNarrow = e.NewSize.Width > 0 && e.NewSize.Width < 680;
+        if (isNarrow)
+        {
+            FaqCol2.Width = new GridLength(0, GridUnitType.Pixel);
+            Grid.SetRow(FaqRightCard, 1);
+            Grid.SetColumn(FaqRightCard, 0);
+        }
+        else
+        {
+            FaqCol2.Width = new GridLength(1, GridUnitType.Star);
+            Grid.SetRow(FaqRightCard, 0);
+            Grid.SetColumn(FaqRightCard, 1);
+        }
     }
 
     private void UserGuideView_Loaded(object sender, RoutedEventArgs e)
@@ -32,6 +52,7 @@ public sealed partial class UserGuideView : UserControl
     private void UserGuideView_Unloaded(object sender, RoutedEventArgs e)
     {
         TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
+        this.SizeChanged -= UserGuideView_SizeChanged;
         if (_visibilityToken != 0)
         {
             this.UnregisterPropertyChangedCallback(VisibilityProperty, _visibilityToken);
@@ -62,7 +83,10 @@ public sealed partial class UserGuideView : UserControl
         {
             TranslationManager.Instance.Translate(this);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("UserGuideView.UpdateTranslations", ex);
+        }
     }
 
     private void ApplyStaggeredEntranceAnimation()
@@ -79,12 +103,16 @@ public sealed partial class UserGuideView : UserControl
                 }
             }
 
-            if (visibleCards.Count > 0)
+            if (!_entrancePlayed && visibleCards.Count > 0)
             {
+                _entrancePlayed = true;
                 FluidAnimationHelper.ApplyStaggeredEntrance(visibleCards, 35);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("UserGuideView.ApplyStaggeredEntranceAnimation", ex);
+        }
     }
 
     private void OnGuideSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
@@ -160,7 +188,10 @@ public sealed partial class UserGuideView : UserControl
                 return ContainsQueryInElement(sp, query);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("UserGuideView.SearchCardContent", ex);
+        }
         return false;
     }
 
@@ -190,25 +221,12 @@ public sealed partial class UserGuideView : UserControl
     {
         if (sender is Button btn && btn.Tag is string moduleTag)
         {
-            FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.1f, 300);
+            FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.06f, 260);
             var mainPage = GetMainPage();
             if (mainPage != null)
             {
                 mainPage.NavigateToPageExternal(moduleTag);
             }
-        }
-    }
-
-    private void OnLaunchWidgetClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn)
-        {
-            FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.1f, 300);
-            try
-            {
-                WinCarePro.Modules.DesktopWidget.DesktopWidgetWindow.ShowWindow();
-            }
-            catch { }
         }
     }
 

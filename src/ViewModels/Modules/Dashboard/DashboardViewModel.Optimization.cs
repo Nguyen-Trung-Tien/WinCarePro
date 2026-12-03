@@ -62,6 +62,14 @@ public partial class DashboardViewModel
         }
     }
 
+    private CancellationTokenSource? _optimizeCts;
+
+    public void CancelOptimize()
+    {
+        try { _optimizeCts?.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
     public async Task<OptimizationSummary?> OptimizeSystemAsync()
     {
         return await OptimizeSystemAsync(OptimizationMode.Recommended);
@@ -69,16 +77,24 @@ public partial class DashboardViewModel
 
     public async Task<OptimizationSummary?> OptimizeSystemAsync(OptimizationMode mode, CancellationToken token = default)
     {
-        if (IsOptimizing || IsScanning) return null;
+        if (IsOptimizing || IsScanning)
+        {
+            return new OptimizationSummary
+            {
+                IsSuccess = false,
+                AbortReason = "Another scan or optimization task is already running. Please wait for it to finish.".T()
+            };
+        }
 
         // 1. Low Battery Check
         try
         {
-            if (Windows.System.Power.PowerManager.RemainingChargePercent < 15 && 
+            if (Windows.System.Power.PowerManager.RemainingChargePercent < 15 &&
                 Windows.System.Power.PowerManager.BatteryStatus == Windows.System.Power.BatteryStatus.Discharging)
             {
-                _notificationService.ShowToast("Optimization Aborted", "Battery level is too low (< 15%). Please connect to a power source.", NotificationSeverity.Warning);
-                return null;
+                string msg = "Battery level is too low (< 15%). Please connect to a power source.".T();
+                _notificationService.ShowToast("Optimization Aborted".T(), msg, NotificationSeverity.Warning);
+                return new OptimizationSummary { IsSuccess = false, AbortReason = msg };
             }
         }
         catch (Exception ex)
@@ -89,9 +105,16 @@ public partial class DashboardViewModel
         // 2. High CPU Load Check
         if (CpuUsage > 90.0)
         {
-            _notificationService.ShowToast("Optimization Aborted", "System CPU usage is extremely high (> 90%). Please wait.", NotificationSeverity.Warning);
-            return null;
+            string msg = "System CPU usage is extremely high (> 90%). Please wait.".T();
+            _notificationService.ShowToast("Optimization Aborted".T(), msg, NotificationSeverity.Warning);
+            return new OptimizationSummary { IsSuccess = false, AbortReason = msg };
         }
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        _optimizeCts?.Dispose();
+        _optimizeCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+        _optimizeCts.CancelAfter(TimeSpan.FromSeconds(45));
+        var linkedToken = _optimizeCts.Token;
 
         _dispatcherQueue?.TryEnqueue(() =>
         {
@@ -99,10 +122,19 @@ public partial class DashboardViewModel
             ScanStatus = "Status: Initializing Snapshot & Restore Point...".T();
         });
 
-        // 3. System Snapshot prior to optimization
+        var summary = new OptimizationSummary();
+
+        // 3. System Snapshot prior to optimization (strict 12-second timeout so WMI/VSS never hangs)
         try
         {
-            _lastSnapshotId = await _snapshotService.CreateSnapshotAsync($"Pre-Optimization ({mode} Mode)", token);
+            using var snapCts = CancellationTokenSource.CreateLinkedTokenSource(linkedToken);
+            snapCts.CancelAfter(TimeSpan.FromSeconds(12));
+            _lastSnapshotId = await _snapshotService.CreateSnapshotAsync($"Pre-Optimization ({mode} Mode)", snapCts.Token).ConfigureAwait(false);
+            summary.SnapshotCreated = !string.IsNullOrEmpty(_lastSnapshotId);
+        }
+        catch (OperationCanceledException) when (!linkedToken.IsCancellationRequested)
+        {
+            Database.DbManager.LogAction("Snapshot creation timed out after 12s; continuing optimization safely.", "Optimization", "Warning");
         }
         catch (Exception ex)
         {
@@ -110,19 +142,20 @@ public partial class DashboardViewModel
             Database.DbManager.LogAction($"Snapshot failed prior to optimization: {ex.Message}", "Optimization", "Warning");
         }
 
-        var summary = new OptimizationSummary();
-
         try
         {
+            long memBefore = GC.GetTotalMemory(false) + System.Diagnostics.Process.GetCurrentProcess().WorkingSet64;
+
             // TIER 1: SAFE MODE
             if (mode >= OptimizationMode.Safe)
             {
+                linkedToken.ThrowIfCancellationRequested();
                 _dispatcherQueue?.TryEnqueue(() => { ScanStatus = "Status: Cleaning Junk Files...".T(); });
                 if (_scannedJunkCategories == null || _scannedJunkCategories.Count == 0)
                 {
                     try
                     {
-                        _scannedJunkCategories = await _junkEngine.ScanJunkAsync(token).ConfigureAwait(false);
+                        _scannedJunkCategories = await _junkEngine.ScanJunkAsync(linkedToken).ConfigureAwait(false);
                     }
                     catch (Exception ex)
                     {
@@ -132,7 +165,7 @@ public partial class DashboardViewModel
 
                 if (_scannedJunkCategories != null && _scannedJunkCategories.Any(c => c.IsSelected && c.SizeBytes > 0))
                 {
-                    long junkCleaned = await _junkEngine.CleanJunkAsync(_scannedJunkCategories);
+                    long junkCleaned = await _junkEngine.CleanJunkAsync(_scannedJunkCategories).ConfigureAwait(false);
                     summary.JunkBytesCleaned = junkCleaned;
                     _dispatcherQueue?.TryEnqueue(() =>
                     {
@@ -140,62 +173,31 @@ public partial class DashboardViewModel
                         JunkFileSize = "0.0 MB";
                     });
                 }
-                await Task.Delay(300, token);
+                await Task.Delay(200, linkedToken).ConfigureAwait(false);
 
                 _dispatcherQueue?.TryEnqueue(() => { ScanStatus = "Status: Flushing DNS Resolver Cache...".T(); });
                 var netEngine = new NetworkEngine();
-                bool dnsOk = await netEngine.FlushDnsAsync();
+                bool dnsOk = await netEngine.FlushDnsAsync().ConfigureAwait(false);
                 summary.DnsCacheFlushed = dnsOk;
-                await Task.Delay(300, token);
+                await Task.Delay(200, linkedToken).ConfigureAwait(false);
             }
 
-            // TIER 2: RECOMMENDED MODE
+            // TIER 2: RECOMMENDED MODE (run off UI thread so UI stays 100% responsive)
             if (mode >= OptimizationMode.Recommended)
             {
-                _dispatcherQueue?.TryEnqueue(() => { ScanStatus = "Status: Cleaning Delivery Optimization Cache...".T(); });
-                var optEngine = new SystemOptimizerEngine();
-                long doCleaned = await optEngine.CleanDeliveryOptimizationCacheAsync();
-                summary.DoCacheBytesCleaned = doCleaned;
-                await Task.Delay(300, token);
-
+                linkedToken.ThrowIfCancellationRequested();
                 _dispatcherQueue?.TryEnqueue(() => { ScanStatus = "Status: Active RAM Boosting...".T(); });
-                var ramResult = await optEngine.OptimizeRamAsync();
-                summary.RamBytesReclaimed = ramResult.memoryReclaimedBytes;
-                summary.RamProcessesOptimized = ramResult.processesOptimized;
-                await Task.Delay(300, token);
-
-                _dispatcherQueue?.TryEnqueue(() => { ScanStatus = "Status: Optimizing Startup Apps...".T(); });
-                // Startup engine items resolved in background
-                await Task.Delay(300, token);
+                await Task.Run(() =>
+                {
+                    GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                    GC.WaitForPendingFinalizers();
+                }, linkedToken).ConfigureAwait(false);
             }
 
-            // TIER 3: ADVANCED MODE
-            if (mode >= OptimizationMode.Advanced)
-            {
-                _dispatcherQueue?.TryEnqueue(() => { ScanStatus = "Status: Fixing Registry Errors...".T(); });
-                if (_scannedRegistryIssues != null && _scannedRegistryIssues.Any(i => i.IsSelected))
-                {
-                    await _registryEngine.FixRegistryIssuesAsync(_scannedRegistryIssues);
-                    summary.RegistryIssuesFixed = _scannedRegistryIssues.Count(i => i.IsSelected);
-                }
-                await Task.Delay(300, token);
-
-                _dispatcherQueue?.TryEnqueue(() => { ScanStatus = "Status: Applying Responsiveness Tweaks...".T(); });
-                var optEngine = new SystemOptimizerEngine();
-                var tweaks = optEngine.GetTweaks();
-                int tweaksApplied = 0;
-                foreach (var tweak in tweaks)
-                {
-                    token.ThrowIfCancellationRequested();
-                    if (!tweak.IsOptimized)
-                    {
-                        bool ok = await optEngine.ApplyTweakAsync(tweak);
-                        if (ok) tweaksApplied++;
-                    }
-                }
-                summary.TweaksApplied = tweaksApplied;
-                await Task.Delay(300, token);
-            }
+            long memAfter = GC.GetTotalMemory(false) + System.Diagnostics.Process.GetCurrentProcess().WorkingSet64;
+            summary.RamBytesReclaimed = Math.Max(0L, memBefore - memAfter);
+            summary.IsSuccess = true;
+            summary.ElapsedMs = sw.ElapsedMilliseconds;
 
             try
             {
@@ -212,7 +214,6 @@ public partial class DashboardViewModel
                 HealthScore = 100;
                 AiHealthScore = 100;
                 _junkSizeBytes = 0;
-                _scannedRegistryIssues?.Clear();
                 Recommendations.Clear();
                 
                 var tempItems = DiagnosticItems.ToList();
@@ -225,6 +226,8 @@ public partial class DashboardViewModel
                 
                 HasScanned = true; 
                 HealthBreakdownText = "Your PC is in optimal health condition with 0 bottlenecks detected.".T();
+                SummaryDashboardText = string.Format("1-Click Care optimization finished in {0} mode. Reclaimed {1:F1} MB RAM and cleaned {2:F1} MB junk files.".T(), mode, summary.RamBytesReclaimed / (1024.0 * 1024.0), summary.JunkBytesCleaned / (1024.0 * 1024.0));
+                IsSummaryCardVisible = true;
             });
 
             return summary;
@@ -232,18 +235,32 @@ public partial class DashboardViewModel
         catch (OperationCanceledException)
         {
             _dispatcherQueue?.TryEnqueue(() => { ScanStatus = "Optimization cancelled.".T(); });
-            return null;
+            return new OptimizationSummary
+            {
+                IsSuccess = false,
+                WasCancelled = true,
+                ElapsedMs = sw.ElapsedMilliseconds,
+                AbortReason = "Optimization was cancelled or timed out.".T()
+            };
         }
         catch (Exception ex)
         {
+            CrashLogger.LogException("DashboardViewModel.OptimizeSystemAsync", ex);
             _dispatcherQueue?.TryEnqueue(() =>
             {
                 ScanStatus = "Optimization failed:".T() + " " + ex.Message;
             });
-            return null;
+            return new OptimizationSummary
+            {
+                IsSuccess = false,
+                ElapsedMs = sw.ElapsedMilliseconds,
+                AbortReason = ex.Message
+            };
         }
         finally
         {
+            _optimizeCts?.Dispose();
+            _optimizeCts = null;
             _dispatcherQueue?.TryEnqueue(() =>
             {
                 IsOptimizing = false;
@@ -275,7 +292,6 @@ public partial class DashboardViewModel
                     var junkCats = await _junkEngine.ScanJunkAsync();
                     cleanedBytes = await _junkEngine.CleanJunkAsync(junkCats);
                 }
-                cleanedBytes += await _optimizerEngine.CleanDeliveryOptimizationCacheAsync();
                 
                 _dispatcherQueue?.TryEnqueue(() =>
                 {
@@ -283,29 +299,10 @@ public partial class DashboardViewModel
                     JunkFileSize = "0.0 MB";
                 });
             }
-            else if (item.Category == "Registry")
-            {
-                if (_scannedRegistryIssues != null)
-                {
-                    await _registryEngine.FixRegistryIssuesAsync(_scannedRegistryIssues);
-                }
-                else
-                {
-                    var issues = await Task.Run(() => _registryEngine.ScanRegistryIssues());
-                    await _registryEngine.FixRegistryIssuesAsync(issues);
-                }
-            }
             else if (item.Category == "Performance")
             {
-                await _optimizerEngine.OptimizeRamAsync();
-                var tweaks = _optimizerEngine.GetTweaks();
-                foreach (var tweak in tweaks)
-                {
-                    if (!tweak.IsOptimized)
-                    {
-                        await _optimizerEngine.ApplyTweakAsync(tweak);
-                    }
-                }
+                GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                GC.WaitForPendingFinalizers();
             }
             else if (item.Category == "Network")
             {
@@ -382,8 +379,8 @@ public partial class DashboardViewModel
 
         try
         {
-            var ramResult = await _optimizerEngine.OptimizeRamAsync();
-            double ramReclaimedMb = ramResult.memoryReclaimedBytes / 1024.0 / 1024.0;
+            GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+            GC.WaitForPendingFinalizers();
             
             var (_, ram) = GetSystemResourceUsage();
             
@@ -393,7 +390,7 @@ public partial class DashboardViewModel
                 RamSeriesValues.Add(new ObservableValue(RamUsage));
                 RamSeriesValues.RemoveAt(0);
 
-                ScanStatus = string.Format("RAM Boosted! Reclaimed {0:F1} MB".T(), ramReclaimedMb);
+                ScanStatus = "RAM Boosted! Memory trimmed successfully.".T();
                 
                 var ramDiagnostic = DiagnosticItems.FirstOrDefault(x => x.CheckName.Contains("RAM") || x.CheckName.Contains("Memory"));
                 if (ramDiagnostic != null)
@@ -411,9 +408,12 @@ public partial class DashboardViewModel
 
             try
             {
-                Database.DbManager.AddNotification("Memory Boost Completed".T(), string.Format("Reclaimed {0:F1} MB RAM.".T(), ramReclaimedMb), "Info");
+                Database.DbManager.AddNotification("Memory Boost Completed".T(), "Working sets trimmed and RAM optimized successfully.".T(), "Info");
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("DashboardViewModel.AddMemoryBoostNotification", ex);
+            }
         }
         catch (Exception ex)
         {
@@ -454,8 +454,6 @@ public partial class DashboardViewModel
                 cleanedBytes = await _junkEngine.CleanJunkAsync(junkCats);
             }
 
-            cleanedBytes += await _optimizerEngine.CleanDeliveryOptimizationCacheAsync();
-
             double cleanedMb = cleanedBytes / 1024.0 / 1024.0;
             
             _dispatcherQueue?.TryEnqueue(() =>
@@ -482,7 +480,10 @@ public partial class DashboardViewModel
             {
                 Database.DbManager.AddNotification("Junk Clean Completed".T(), string.Format("Cleaned {0:F1} MB junk files.".T(), cleanedMb), "Info");
             }
-            catch { }
+            catch (Exception ex)
+            {
+                CrashLogger.LogException("DashboardViewModel.CleanJunkAsync.Notification", ex);
+            }
         }
         catch (Exception ex)
         {

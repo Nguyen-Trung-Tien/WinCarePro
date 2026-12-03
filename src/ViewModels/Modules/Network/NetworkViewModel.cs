@@ -11,6 +11,7 @@ using WinCarePro.Services.Contracts;
 using WinCarePro.Services.Implementations;
 using WinCarePro.Services;
 using WinCarePro.Models;
+using WinCarePro.Infrastructure.Logging;
 
 namespace WinCarePro.ViewModels;
 
@@ -28,7 +29,7 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
     private string _gatewayReachability = "Checking...";
     private string _dnsStatus = "Checking...";
     private string _ipStatus = "Checking...";
-    
+
     private string _testHost = "8.8.8.8";
     private string _consoleOutput = "";
     private string _portScannerHost = "localhost";
@@ -118,7 +119,8 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         get => _internetStatus.T();
         set
         {
-            SetPropertyOnUI(() => _internetStatus, v => {
+            SetPropertyOnUI(() => _internetStatus, v =>
+            {
                 _internetStatus = v;
                 RecalculateHealthScore();
             }, value);
@@ -190,7 +192,8 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         get => _latencyMs;
         set
         {
-            SetPropertyOnUI(() => _latencyMs, v => {
+            SetPropertyOnUI(() => _latencyMs, v =>
+            {
                 _latencyMs = v;
                 RecalculateHealthScore();
             }, value);
@@ -202,7 +205,8 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         get => _packetLossPercent;
         set
         {
-            SetPropertyOnUI(() => _packetLossPercent, v => {
+            SetPropertyOnUI(() => _packetLossPercent, v =>
+            {
                 _packetLossPercent = v;
                 RecalculateHealthScore();
             }, value);
@@ -214,7 +218,8 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         get => _jitterMs;
         set
         {
-            SetPropertyOnUI(() => _jitterMs, v => {
+            SetPropertyOnUI(() => _jitterMs, v =>
+            {
                 _jitterMs = v;
                 RecalculateHealthScore();
             }, value);
@@ -245,6 +250,9 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
     public bool IsConnectionsEmpty => Connections.Count == 0 && !_isLoadingConnections;
     public bool IsDnsServersEmpty => DnsServers.Count == 0 && !IsBusy;
     public bool IsAdaptersEmpty => Adapters.Count == 0 && !IsBusy;
+    public bool IsSpeedTesting => IsBusy && SpeedTestPhase != "Ready" && SpeedTestPhase != "Completed";
+    public bool IsBenchmarkingDns => IsBusy && _dnsCts != null && !_dnsCts.IsCancellationRequested;
+    public int ActiveConnectionsCount => Connections.Count;
 
     public void RecalculateHealthScore()
     {
@@ -311,7 +319,8 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         get => _downloadSpeedMbps;
         set
         {
-            SetPropertyOnUI(() => _downloadSpeedMbps, v => {
+            SetPropertyOnUI(() => _downloadSpeedMbps, v =>
+            {
                 _downloadSpeedMbps = v;
                 OnPropertyChanged(nameof(DownloadSpeed));
                 OnPropertyChanged(nameof(DisplaySpeed));
@@ -325,7 +334,8 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         get => _uploadSpeedMbps;
         set
         {
-            SetPropertyOnUI(() => _uploadSpeedMbps, v => {
+            SetPropertyOnUI(() => _uploadSpeedMbps, v =>
+            {
                 _uploadSpeedMbps = v;
                 OnPropertyChanged(nameof(UploadSpeed));
                 OnPropertyChanged(nameof(DisplaySpeed));
@@ -469,6 +479,8 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         }
         DispatcherQueueInstance = _dispatcherQueue;
         _cts = new System.Threading.CancellationTokenSource();
+
+        InitializeFluentCore();
     }
 
     public NetworkViewModel() : this(
@@ -494,22 +506,26 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
             _cts?.Cancel();
             _cts?.Dispose();
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("NetworkViewModel.Initialize.Cancel", ex);
+        }
         _cts = new System.Threading.CancellationTokenSource();
 
         // Unsubscribe first to prevent double-registration when page is re-navigated
         _engine.OutputReceived -= OnOutputReceived;
         _engine.OutputReceived += OnOutputReceived;
-        
+
         TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
         TranslationManager.Instance.LanguageChanged += OnLanguageChanged;
 
         LoadAdapters();
+        InitializeFluentCore();
         _ = LoadActiveConnectionsAsync();
         _ = RunDiagnosticsAsync();
         _ = LoadHistoryAsync();
         _ = InitializeDohAsync();
-        
+
         IsBusy = false;
         if (SpeedTestPhase != "Completed")
         {
@@ -520,7 +536,7 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(SpeedPhaseAccentBrush));
         OnPropertyChanged(nameof(SpeedPhaseBadgeBgBrush));
 
-        StartMonitoringLoops(_cts.Token);
+        // Zero-Bloat On-Demand: Background polling loops eliminated in favor of strictly on-demand telemetry.
     }
 
     public void Cleanup()
@@ -532,7 +548,10 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
             _cts?.Cancel();
             _cts?.Dispose();
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("NetworkViewModel.Cleanup.Cancel", ex);
+        }
         finally
         {
             _cts = null;
@@ -619,7 +638,10 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
             _dnsCts?.Cancel();
             _dnsCts?.Dispose();
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("NetworkViewModel.CancelDnsBenchmark", ex);
+        }
         finally
         {
             _dnsCts = null;
@@ -646,114 +668,37 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
                 {
                     ConsoleOutput += msg + "\n";
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    CrashLogger.LogException("NetworkViewModel.LogText.Enqueue", ex);
+                }
             });
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("NetworkViewModel.LogText", ex);
+        }
     }
 
-    private void StartMonitoringLoops(System.Threading.CancellationToken token)
+    /// <summary>
+    /// Zero-Bloat On-Demand Telemetry:
+    /// Bandwidth, adapter, port, and diagnostic checks are executed strictly on-demand
+    /// when the user opens the page or explicitly clicks refresh, eliminating all background loops.
+    /// </summary>
+    public void RefreshTelemetryOnDemand()
     {
-        // 1. Download/Upload Bandwidth Utilization Polling (1 sec)
-        _ = Task.Run(async () =>
+        try
         {
-            long lastRx = GetTotalBytesReceived();
-            long lastTx = GetTotalBytesSent();
-
-            while (!token.IsCancellationRequested)
+            LoadAdapters();
+            if (ActiveTab == "ports")
             {
-                try
-                {
-                    await Task.Delay(1000, token);
-                    long currentRx = GetTotalBytesReceived();
-                    long currentTx = GetTotalBytesSent();
-
-                    long rxDiff = currentRx - lastRx;
-                    long txDiff = currentTx - lastTx;
-
-                    lastRx = currentRx;
-                    lastTx = currentTx;
-
-                    double dlSpeed = (rxDiff * 8.0) / 1_000_000.0;
-                    double ulSpeed = (txDiff * 8.0) / 1_000_000.0;
-
-                    if (!IsBusy)
-                    {
-                        DownloadSpeed = Math.Round(dlSpeed, 2);
-                        UploadSpeed = Math.Round(ulSpeed, 2);
-                        
-                        AddHistoryPoint(DownloadSpeedHistory, DownloadSpeed);
-                        AddHistoryPoint(UploadSpeedHistory, UploadSpeed);
-                    }
-                }
-                catch (TaskCanceledException) { break; }
-                catch { }
+                _ = LoadActiveConnectionsAsync(forceRefresh: true);
             }
-        }, token);
-
-        // 2. Active Connections Polling (5 sec, only when 'ports' tab is active)
-        _ = Task.Run(async () =>
+        }
+        catch (Exception ex)
         {
-            while (!token.IsCancellationRequested)
-            {
-                try
-                {
-                    await Task.Delay(5000, token);
-                    if (ActiveTab == "ports")
-                    {
-                        await LoadActiveConnectionsAsync(forceRefresh: true);
-                    }
-                }
-                catch (TaskCanceledException) { break; }
-                catch { }
-            }
-        }, token);
-
-        // 3. Adapter Statistics Polling (10 sec)
-        _ = Task.Run(async () =>
-        {
-            while (!token.IsCancellationRequested)
-            {
-                try
-                {
-                    await Task.Delay(10000, token);
-                    LoadAdapters();
-                }
-                catch (TaskCanceledException) { break; }
-                catch { }
-            }
-        }, token);
-
-        // 4. Public IP Polling (120 sec)
-        _ = Task.Run(async () =>
-        {
-            while (!token.IsCancellationRequested)
-            {
-                try
-                {
-                    string ip = await FetchPublicIpAddressAsync();
-                    PublicIpAddress = ip;
-                    await Task.Delay(120000, token);
-                }
-                catch (TaskCanceledException) { break; }
-                catch { }
-            }
-        }, token);
-
-        // 5. DNS / Diagnostics Polling (120 sec)
-        _ = Task.Run(async () =>
-        {
-            while (!token.IsCancellationRequested)
-            {
-                try
-                {
-                    await RunDiagnosticsAsync(userTriggered: false);
-                    await Task.Delay(120000, token);
-                }
-                catch (TaskCanceledException) { break; }
-                catch { }
-            }
-        }, token);
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("NetworkViewModel.RefreshTelemetryOnDemand", ex);
+        }
     }
 
     private void AddHistoryPoint(ObservableCollection<double> collection, double val)
@@ -782,11 +727,17 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
                         var stats = ni.GetIPStatistics();
                         total += stats.BytesReceived;
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        CrashLogger.LogException("NetworkViewModel.GetTotalBytesReceived.Stats", ex);
+                    }
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("NetworkViewModel.GetTotalBytesReceived", ex);
+        }
         return total;
     }
 
@@ -804,11 +755,17 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
                         var stats = ni.GetIPStatistics();
                         total += stats.BytesSent;
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        CrashLogger.LogException("NetworkViewModel.GetTotalBytesSent.Stats", ex);
+                    }
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("NetworkViewModel.GetTotalBytesSent", ex);
+        }
         return total;
     }
 

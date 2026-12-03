@@ -10,6 +10,7 @@ using WinCarePro.ViewModels;
 using WinCarePro.Models;
 using WinCarePro.Services;
 using WinCarePro.Shared.Animations;
+using WinCarePro.Infrastructure.Logging;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,8 +18,10 @@ namespace WinCarePro.Views;
 
 public sealed partial class DashboardPage : Page
 {
-    public DashboardViewModel ViewModel { get; }
+    public DashboardViewModel ViewModel { get; set; } = null!;
     private readonly EventHandler<WinCarePro.Services.Contracts.SettingsChangedEventArgs> _settingsChangedHandler;
+    private readonly System.ComponentModel.PropertyChangedEventHandler? _vmPropertyChangedHandler;
+    private readonly EventHandler? _themeChangedHandler;
 
     public DashboardPage()
     {
@@ -27,6 +30,22 @@ public sealed partial class DashboardPage : Page
         
         ViewModel = App.Services?.GetService<DashboardViewModel>() ?? new DashboardViewModel(this.DispatcherQueue);
         ViewModel.DispatcherQueue = this.DispatcherQueue;
+        ViewModel.IsExtendedLayerLoaded = true;
+        ThemeManager.Instance.RegisterPage(this);
+
+        _themeChangedHandler = (s, e) =>
+        {
+            this.DispatcherQueue?.TryEnqueue(() =>
+            {
+                this.RequestedTheme = ThemeManager.Instance.CurrentTheme;
+                if (AmbientMeshGlowGrid != null)
+                {
+                    AmbientMeshGlowGrid.Visibility = ThemeManager.Instance.CurrentTheme == ElementTheme.Dark ? Visibility.Visible : Visibility.Collapsed;
+                }
+                Bindings.Update();
+            });
+        };
+        ThemeManager.Instance.ThemeChanged += _themeChangedHandler;
 
         _settingsChangedHandler = (s, e) =>
         {
@@ -38,14 +57,55 @@ public sealed partial class DashboardPage : Page
         };
         WinCarePro.Services.Implementations.SettingsService.Instance.SettingsChanged += _settingsChangedHandler;
 
+        _vmPropertyChangedHandler = (s, e) =>
+        {
+            if (string.IsNullOrEmpty(e.PropertyName)) return;
+            this.DispatcherQueue?.TryEnqueue(() =>
+            {
+                switch (e.PropertyName)
+                {
+                    case nameof(DashboardViewModel.CpuUsage):
+                        UpdateCircularGauge(CpuPathFigure, CpuArcSegment, CpuGlowBorder, ViewModel.CpuUsage);
+                        break;
+                    case nameof(DashboardViewModel.RamUsage):
+                        UpdateCircularGauge(RamPathFigure, RamArcSegment, RamGlowBorder, ViewModel.RamUsage);
+                        break;
+                    case nameof(DashboardViewModel.GpuUsage):
+                        UpdateCircularGauge(GpuPathFigure, GpuArcSegment, GpuGlowBorder, ViewModel.GpuUsage);
+                        break;
+                    case nameof(DashboardViewModel.DiskUsage):
+                        UpdateCircularGauge(DiskPathFigure, DiskArcSegment, DiskGlowBorder, ViewModel.DiskUsage);
+                        break;
+                    case nameof(DashboardViewModel.HealthScore):
+                        UpdateCircularGauge(HealthPathFigure, HealthArcSegment, HealthGlowBorder, ViewModel.HealthScore);
+                        break;
+                }
+            });
+        };
+        if (ViewModel != null)
+        {
+            ViewModel.PropertyChanged += _vmPropertyChangedHandler;
+        }
+
         this.Loaded += async (s, e) => 
         {
-            ViewModel.DispatcherQueue = this.DispatcherQueue;
-            DataContext = ViewModel;
+            if (ViewModel != null)
+            {
+                ViewModel.DispatcherQueue = this.DispatcherQueue;
+                DataContext = ViewModel;
+            }
 
             // Sync current experience mode
             var curMode = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings;
             UpdateExperienceMode(curMode.IsProMode);
+
+            if (AmbientMeshGlowGrid != null)
+            {
+                AmbientMeshGlowGrid.Visibility = ThemeManager.Instance.CurrentTheme == ElementTheme.Dark ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            // Setup GPU Visual Effects (Hover Lift & Button Spring Physics) and Circular Gauges
+            SetupVisualEffectsAndGauges();
 
             // Ensure GaugeRingGrid has full 100% crisp opacity
             if (GaugeRingGrid != null)
@@ -60,25 +120,13 @@ public sealed partial class DashboardPage : Page
 
             // Lazy load the extended layer after initial UI renders to prevent lag
             await Task.Delay(100);
-            ViewModel.IsExtendedLayerLoaded = true;
+            if (ViewModel != null)
+            {
+                ViewModel.IsExtendedLayerLoaded = true;
+            }
             
             // Force responsive update after extended layer is fully initialized
             UpdateResponsiveLayout(this.ActualWidth);
-
-            // v4.0.0 — Auto-trigger embedded AI WinCare Engine scan
-            _ = ViewModel.RunEmbeddedAiScanAsync().ContinueWith(_ =>
-            {
-                DispatcherQueue.TryEnqueue(() =>
-                {
-                    // Animate the AI score count-up after scan completes
-                    if (ViewModel.HasAiScanned && ViewModel.AiRecommendations.Count > 0)
-                    {
-                        var topRec = ViewModel.AiRecommendations[0];
-                        TopRecommendationTitle.Text = topRec.Title;
-                        TopRecommendationDesc.Text = topRec.Description;
-                    }
-                });
-            }, TaskScheduler.Default);
 
             // Translate page content
             TranslationManager.Instance.Translate(this);
@@ -93,8 +141,17 @@ public sealed partial class DashboardPage : Page
         this.Unloaded += (s, e) =>
         {
             try { ViewModel?.StopMonitoring(); } catch { }
+            ThemeManager.Instance.UnregisterPage(this);
+            if (_themeChangedHandler != null)
+            {
+                ThemeManager.Instance.ThemeChanged -= _themeChangedHandler;
+            }
             TranslationManager.Instance.LanguageChanged -= langHandler;
             WinCarePro.Services.Implementations.SettingsService.Instance.SettingsChanged -= _settingsChangedHandler;
+            if (ViewModel != null && _vmPropertyChangedHandler != null)
+            {
+                ViewModel.PropertyChanged -= _vmPropertyChangedHandler;
+            }
         };
 
         this.SizeChanged += (s, e) =>
@@ -141,31 +198,8 @@ public sealed partial class DashboardPage : Page
         }
     }
 
-    private void OnLaunchAiWinCareEngineClick(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            if (App.MainWindowInstance is MainWindow mw && mw.MainFrame.Content is MainPage mp)
-            {
-                mp.NavigateToPageExternal("aiwincareengine");
-            }
-        }
-        catch (Exception ex)
-        {
-            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("DashboardPage.OnLaunchAiWinCareEngineClick", ex);
-        }
-    }
-
     private void OnLaunchDesktopWidgetClick(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            WinCarePro.Modules.DesktopWidget.DesktopWidgetWindow.ShowWindow();
-        }
-        catch (Exception ex)
-        {
-            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("DashboardPage.OnLaunchDesktopWidgetClick", ex);
-        }
     }
 
     private void OnLaunchOptimizerClick(object sender, RoutedEventArgs e)
@@ -176,241 +210,13 @@ public sealed partial class DashboardPage : Page
             {
                 if (mw.MainFrame.Content is MainPage mp)
                 {
-                    mp.NavigateToPageExternal("optimizer");
+                    mp.NavigateToPageExternal("repair");
                 }
             }
         }
         catch (Exception ex)
         {
             WinCarePro.Infrastructure.Logging.CrashLogger.LogException("DashboardPage.OnLaunchOptimizerClick", ex);
-        }
-    }
-
-    /// <summary>
-    /// v4.0.0 — Handles the embedded AI WinCare Engine scan button click on Dashboard.
-    /// </summary>
-    private async void OnEmbeddedAiScanClick(object sender, RoutedEventArgs e)
-    {
-        await ViewModel.RunEmbeddedAiScanAsync();
-
-        // Update top recommendation card after scan
-        if (ViewModel.HasAiScanned && ViewModel.AiRecommendations.Count > 0)
-        {
-            var topRec = ViewModel.AiRecommendations[0];
-            TopRecommendationTitle.Text = topRec.Title;
-            TopRecommendationDesc.Text = topRec.Description;
-
-            // Animate the recommendation card entrance
-            FluidAnimationHelper.ApplySpringEntranceAnimation(TopAiRecommendationCard, 100);
-        }
-    }
-
-    private void UpdateResponsiveLayout(double width)
-    {
-        bool isWide = width >= 768;
-        
-        if (LeftCol != null && RightCol != null)
-        {
-            if (isWide)
-            {
-                // Wide layout: 2 equal 50/50 columns
-                LeftCol.Width = new GridLength(1, GridUnitType.Star);
-                RightCol.Width = new GridLength(1, GridUnitType.Star);
-                
-                // Row 0: System Health Overview spanning full width
-                if (HealthGaugeCard != null)
-                {
-                    Grid.SetRow(HealthGaugeCard, 0);
-                    Grid.SetColumn(HealthGaugeCard, 0);
-                    Grid.SetColumnSpan(HealthGaugeCard, 2);
-                }
-                if (AiWinCareEngineEmbeddedPanel != null)
-                {
-                    AiWinCareEngineEmbeddedPanel.Visibility = Visibility.Collapsed;
-                }
-
-                // Row 1: 4-Pillar Quick Vital Capsules spanning both columns
-                if (QuickStatsGrid != null)
-                {
-                    Grid.SetRow(QuickStatsGrid, 1);
-                    Grid.SetColumn(QuickStatsGrid, 0);
-                    Grid.SetColumnSpan(QuickStatsGrid, 2);
-                }
-
-                // Row 2: CPU/RAM (Left Col 0) & GPU/Disk (Right Col 1) — UNIFIED 4-SENSOR HARDWARE STRIP
-                if (CpuRamGrid != null)
-                {
-                    Grid.SetRow(CpuRamGrid, 2);
-                    Grid.SetColumn(CpuRamGrid, 0);
-                    Grid.SetColumnSpan(CpuRamGrid, 1);
-                }
-                if (CpuCard != null)
-                {
-                    Grid.SetRow(CpuCard, 0);
-                    Grid.SetColumn(CpuCard, 0);
-                    Grid.SetColumnSpan(CpuCard, 1);
-                }
-                if (RamCard != null)
-                {
-                    Grid.SetRow(RamCard, 0);
-                    Grid.SetColumn(RamCard, 1);
-                    Grid.SetColumnSpan(RamCard, 1);
-                }
-                if (GpuDiskGrid != null)
-                {
-                    Grid.SetRow(GpuDiskGrid, 2);
-                    Grid.SetColumn(GpuDiskGrid, 1);
-                    Grid.SetColumnSpan(GpuDiskGrid, 1);
-                }
-                if (GpuCard != null)
-                {
-                    Grid.SetRow(GpuCard, 0);
-                    Grid.SetColumn(GpuCard, 0);
-                    Grid.SetColumnSpan(GpuCard, 1);
-                }
-                if (DiskCard != null)
-                {
-                    Grid.SetRow(DiskCard, 0);
-                    Grid.SetColumn(DiskCard, 1);
-                    Grid.SetColumnSpan(DiskCard, 1);
-                }
-
-                // Row 3: Smart AI Advice (Left Col 0) & Performance Trend Chart (Right Col 1)
-                if (RecommendationsCard != null)
-                {
-                    Grid.SetRow(RecommendationsCard, 3);
-                    Grid.SetColumn(RecommendationsCard, 0);
-                    Grid.SetColumnSpan(RecommendationsCard, 1);
-                    Grid.SetRowSpan(RecommendationsCard, 1);
-                }
-
-                if (PerformanceChartCard != null)
-                {
-                    Grid.SetRow(PerformanceChartCard, 3);
-                    Grid.SetColumn(PerformanceChartCard, 1);
-                    Grid.SetColumnSpan(PerformanceChartCard, 1);
-                }
-            }
-            else
-            {
-                // Narrow layout: 1 column
-                LeftCol.Width = new GridLength(1, GridUnitType.Star);
-                RightCol.Width = new GridLength(0, GridUnitType.Pixel);
-                
-                if (HealthGaugeCard != null)
-                {
-                    Grid.SetRow(HealthGaugeCard, 0);
-                    Grid.SetColumn(HealthGaugeCard, 0);
-                    Grid.SetColumnSpan(HealthGaugeCard, 2);
-                }
-                if (AiWinCareEngineEmbeddedPanel != null)
-                {
-                    AiWinCareEngineEmbeddedPanel.Visibility = Visibility.Collapsed;
-                }
-                if (QuickStatsGrid != null)
-                {
-                    Grid.SetRow(QuickStatsGrid, 2);
-                    Grid.SetColumn(QuickStatsGrid, 0);
-                    Grid.SetColumnSpan(QuickStatsGrid, 2);
-                }
-                if (CpuRamGrid != null)
-                {
-                    Grid.SetRow(CpuRamGrid, 3);
-                    Grid.SetColumn(CpuRamGrid, 0);
-                    Grid.SetColumnSpan(CpuRamGrid, 2);
-                }
-                if (CpuCard != null)
-                {
-                    Grid.SetRow(CpuCard, 0);
-                    Grid.SetColumn(CpuCard, 0);
-                    Grid.SetColumnSpan(CpuCard, 2);
-                }
-                if (RamCard != null)
-                {
-                    Grid.SetRow(RamCard, 1);
-                    Grid.SetColumn(RamCard, 0);
-                    Grid.SetColumnSpan(RamCard, 2);
-                }
-                if (GpuDiskGrid != null)
-                {
-                    Grid.SetRow(GpuDiskGrid, 4);
-                    Grid.SetColumn(GpuDiskGrid, 0);
-                    Grid.SetColumnSpan(GpuDiskGrid, 2);
-                }
-                if (GpuCard != null)
-                {
-                    Grid.SetRow(GpuCard, 0);
-                    Grid.SetColumn(GpuCard, 0);
-                    Grid.SetColumnSpan(GpuCard, 2);
-                }
-                if (DiskCard != null)
-                {
-                    Grid.SetRow(DiskCard, 1);
-                    Grid.SetColumn(DiskCard, 0);
-                    Grid.SetColumnSpan(DiskCard, 2);
-                }
-                if (RecommendationsCard != null)
-                {
-                    Grid.SetRow(RecommendationsCard, 5);
-                    Grid.SetColumn(RecommendationsCard, 0);
-                    Grid.SetColumnSpan(RecommendationsCard, 2);
-                    Grid.SetRowSpan(RecommendationsCard, 1);
-                }
-                if (PerformanceChartCard != null)
-                {
-                    Grid.SetRow(PerformanceChartCard, 6);
-                    Grid.SetColumn(PerformanceChartCard, 0);
-                    Grid.SetColumnSpan(PerformanceChartCard, 2);
-                }
-            }
-
-            // Dynamically adapt QuickStatsGrid columns based on container width
-            // Under 900px: 2 columns x 2 rows for maximum legibility and zero truncation
-            // 900px and above: 4 columns x 1 row
-            if (QuickStatsGrid != null && QuickStatsCardDisk != null && QuickStatsCardStartup != null && 
-                QuickStatsCardSecurity != null && QuickStatsCardRegistry != null)
-            {
-                if (width < 900)
-                {
-                    // 2x2 Layout
-                    QuickStatsGrid.ColumnDefinitions.Clear();
-                    QuickStatsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    QuickStatsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-                    Grid.SetRow(QuickStatsCardDisk, 0);
-                    Grid.SetColumn(QuickStatsCardDisk, 0);
-
-                    Grid.SetRow(QuickStatsCardStartup, 0);
-                    Grid.SetColumn(QuickStatsCardStartup, 1);
-
-                    Grid.SetRow(QuickStatsCardSecurity, 1);
-                    Grid.SetColumn(QuickStatsCardSecurity, 0);
-
-                    Grid.SetRow(QuickStatsCardRegistry, 1);
-                    Grid.SetColumn(QuickStatsCardRegistry, 1);
-                }
-                else
-                {
-                    // 4x1 Layout
-                    QuickStatsGrid.ColumnDefinitions.Clear();
-                    QuickStatsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    QuickStatsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    QuickStatsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    QuickStatsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-                    Grid.SetRow(QuickStatsCardDisk, 0);
-                    Grid.SetColumn(QuickStatsCardDisk, 0);
-
-                    Grid.SetRow(QuickStatsCardStartup, 0);
-                    Grid.SetColumn(QuickStatsCardStartup, 1);
-
-                    Grid.SetRow(QuickStatsCardSecurity, 0);
-                    Grid.SetColumn(QuickStatsCardSecurity, 2);
-
-                    Grid.SetRow(QuickStatsCardRegistry, 0);
-                    Grid.SetColumn(QuickStatsCardRegistry, 3);
-                }
-            }
         }
     }
 
@@ -457,14 +263,6 @@ public sealed partial class DashboardPage : Page
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
-        try
-        {
-            if (HealthGaugeCard != null)
-            {
-                WinCarePro.Core.Helpers.Animation3DHelper.Stop3DScanEffect(HealthGaugeCard);
-            }
-        }
-        catch { }
         ViewModel.StopMonitoring();
     }
 
@@ -648,24 +446,40 @@ public sealed partial class DashboardPage : Page
         }
         finally
         {
-            try
-            {
-                // Cascade 3D Quantum Ripple Wave through telemetry cards
-                var rippleCards = new System.Collections.Generic.List<FrameworkElement>();
-                if (CpuCard != null) rippleCards.Add(CpuCard);
-                if (RamCard != null) rippleCards.Add(RamCard);
-                if (GpuCard != null) rippleCards.Add(GpuCard);
-                if (DiskCard != null) rippleCards.Add(DiskCard);
-                if (TopAiRecommendationCard != null) rippleCards.Add(TopAiRecommendationCard);
+            var rippleCards = new System.Collections.Generic.List<UIElement>();
+            if (CpuCard != null) rippleCards.Add(CpuCard);
+            if (RamCard != null) rippleCards.Add(RamCard);
+            if (GpuCard != null) rippleCards.Add(GpuCard);
+            if (DiskCard != null) rippleCards.Add(DiskCard);
 
-                WinCarePro.Core.Helpers.Animation3DHelper.Trigger3DCascadeWave(rippleCards, 70);
-            }
-            catch { }
+            FluidAnimationHelper.ApplyStaggeredEntrance(rippleCards, 55f, 10f);
         }
 
-        if (summary != null)
+        if (summary != null && summary.IsSuccess)
         {
             await ShowOptimizationSummaryDialogAsync(summary);
+            string toastMsg = string.Format(
+                "Optimized in {0:F1}s • Freed {1:F1} MB junk".T(),
+                summary.ElapsedMs / 1000.0,
+                (summary.JunkBytesCleaned + summary.DoCacheBytesCleaned) / (1024.0 * 1024.0));
+            App.MainWindowInstance?.ShowToastNotification("Optimization Completed".T(), toastMsg, "Success");
+        }
+        else
+        {
+            string title = (summary?.WasCancelled == true ? "Optimization Cancelled" : "Optimization Notice").T();
+            string reason = summary?.AbortReason ?? "Optimization could not be completed.".T();
+            var dialog = WinCarePro.Presentation.Controls.Dialogs.AuraModalHelper.CreateThemedDialog(
+                this.XamlRoot,
+                new TextBlock
+                {
+                    Text = reason,
+                    TextWrapping = TextWrapping.Wrap,
+                    FontSize = 13.5
+                },
+                title: title,
+                closeButtonText: "Close".T());
+            await WinCarePro.Presentation.Controls.Dialogs.AuraModalHelper.ShowSafeAsync(dialog, "DashboardPage.OptimizationNotice");
+            App.MainWindowInstance?.ShowToastNotification(title, reason, "Warning");
         }
         ViewModel.RefreshActionLogs();
     }
@@ -681,7 +495,7 @@ public sealed partial class DashboardPage : Page
 
         // Core dynamic palette for optimal contrast in Dark Mode & Light Mode
         var dialogBg = isDark
-            ? new SolidColorBrush(Windows.UI.Color.FromArgb(248, 18, 20, 29))
+            ? new SolidColorBrush(Windows.UI.Color.FromArgb(248, 22, 25, 34))
             : new SolidColorBrush(Windows.UI.Color.FromArgb(254, 255, 255, 255));
         var dialogBorder = isDark
             ? new SolidColorBrush(Windows.UI.Color.FromArgb(38, 255, 255, 255))
@@ -747,7 +561,7 @@ public sealed partial class DashboardPage : Page
         {
             Width = 54,
             Height = 54,
-            CornerRadius = new CornerRadius(16),
+            CornerRadius = new CornerRadius(12),
             Background = isDark 
                 ? new SolidColorBrush(Windows.UI.Color.FromArgb(36, 16, 185, 129)) 
                 : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 236, 253, 245)),
@@ -1020,29 +834,25 @@ public sealed partial class DashboardPage : Page
             }
         }
 
-        AddDetailItem("\uE7F1", 
+        AddDetailItem("\uE7F1",
             Windows.UI.Color.FromArgb(255, 245, 158, 11), Windows.UI.Color.FromArgb(255, 254, 243, 199), Windows.UI.Color.FromArgb(255, 253, 230, 138), Windows.UI.Color.FromArgb(255, 217, 119, 6),
             "Disk Junk Cleaned".T(), "Temporary & cache storage".T(), $"{totalDiskCleanedMb:F1} MB", totalDiskCleanedBytes > 0);
 
-        AddDetailItem("\uE949", 
-            Windows.UI.Color.FromArgb(255, 168, 85, 247), Windows.UI.Color.FromArgb(255, 245, 243, 255), Windows.UI.Color.FromArgb(255, 221, 214, 254), Windows.UI.Color.FromArgb(255, 124, 58, 237),
-            "Registry Errors Fixed".T(), "Invalid keys & orphaned entries".T(), summary.RegistryIssuesFixed > 0 ? $"{summary.RegistryIssuesFixed} " + "resolved".T() : "0 resolved".T(), summary.RegistryIssuesFixed > 0);
-
-        AddDetailItem("\uE950", 
+        AddDetailItem("\uE950",
             Windows.UI.Color.FromArgb(255, 59, 130, 246), Windows.UI.Color.FromArgb(255, 239, 246, 255), Windows.UI.Color.FromArgb(255, 191, 219, 254), Windows.UI.Color.FromArgb(255, 37, 99, 235),
-            "RAM Reclaimed (Boost)".T(), "Working set memory freed".T(), ramReclaimedMb > 0 ? $"{ramReclaimedMb:F1} MB" : "0.0 MB", ramReclaimedMb > 0);
+            "RAM Reclaimed (Boost)".T(), "Working set memory freed".T(), ramReclaimedMb > 0 ? $"{ramReclaimedMb:F1} MB" : "Peak Ready".T(), ramReclaimedMb > 0);
 
-        AddDetailItem("\uE8F1", 
-            Windows.UI.Color.FromArgb(255, 20, 184, 166), Windows.UI.Color.FromArgb(255, 240, 253, 250), Windows.UI.Color.FromArgb(255, 153, 246, 228), Windows.UI.Color.FromArgb(255, 13, 148, 136),
-            "Active Apps Boosted".T(), "Background processes tuned".T(), summary.RamProcessesOptimized > 0 ? $"{summary.RamProcessesOptimized} " + "processes".T() : "0 processes".T(), summary.RamProcessesOptimized > 0);
-
-        AddDetailItem("\uE774", 
+        AddDetailItem("\uE774",
             Windows.UI.Color.FromArgb(255, 6, 182, 212), Windows.UI.Color.FromArgb(255, 236, 254, 255), Windows.UI.Color.FromArgb(255, 165, 243, 252), Windows.UI.Color.FromArgb(255, 8, 145, 178),
             "DNS Resolver Cache".T(), "Network socket & cache reset".T(), summary.DnsCacheFlushed ? "Flushed".T() : "Done".T(), summary.DnsCacheFlushed);
 
-        AddDetailItem("\uE945", 
-            Windows.UI.Color.FromArgb(255, 236, 72, 153), Windows.UI.Color.FromArgb(255, 253, 242, 248), Windows.UI.Color.FromArgb(255, 251, 207, 232), Windows.UI.Color.FromArgb(255, 219, 39, 119),
-            "Performance Tweaks".T(), "System responsiveness applied".T(), summary.TweaksApplied > 0 ? $"{summary.TweaksApplied} " + "activated".T() : "0 activated".T(), summary.TweaksApplied > 0, isLast: true);
+        AddDetailItem("\uE83D",
+            Windows.UI.Color.FromArgb(255, 16, 185, 129), Windows.UI.Color.FromArgb(255, 236, 253, 245), Windows.UI.Color.FromArgb(255, 167, 243, 208), Windows.UI.Color.FromArgb(255, 5, 150, 105),
+            "Snapshot Protection".T(), "Pre-optimization safety checkpoint".T(), summary.SnapshotCreated ? "Protected".T() : "Skipped".T(), summary.SnapshotCreated);
+
+        AddDetailItem("\uE916",
+            Windows.UI.Color.FromArgb(255, 168, 85, 247), Windows.UI.Color.FromArgb(255, 245, 243, 255), Windows.UI.Color.FromArgb(255, 221, 214, 254), Windows.UI.Color.FromArgb(255, 124, 58, 237),
+            "Completion Time".T(), "Total optimization duration".T(), $"{summary.ElapsedMs / 1000.0:F1}s", true, isLast: true);
 
         breakdownContainer.Child = breakdownStack;
         mainPanel.Children.Add(breakdownContainer);
@@ -1091,29 +901,11 @@ public sealed partial class DashboardPage : Page
             mainPanel.Children.Add(restartWarningBorder);
         }
 
-        ContentDialog dialog = new ContentDialog
-        {
-            Content = mainPanel,
-            CloseButtonText = "Done".T(),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot,
-            RequestedTheme = currentTheme,
-            Background = dialogBg,
-            BorderBrush = dialogBorder,
-            CornerRadius = new CornerRadius(16),
-            BorderThickness = new Thickness(1)
-        };
-
-        if (Application.Current.Resources.TryGetValue("AccentButtonStyle", out var styleObj) && styleObj is Style accentStyle)
-        {
-            dialog.CloseButtonStyle = accentStyle;
-        }
-
-        try
-        {
-            await dialog.ShowAsync();
-        }
-        catch { }
+        ContentDialog dialog = WinCarePro.Presentation.Controls.Dialogs.AuraModalHelper.CreateThemedDialog(
+            this.XamlRoot,
+            mainPanel,
+            closeButtonText: "Done".T());
+        await WinCarePro.Presentation.Controls.Dialogs.AuraModalHelper.ShowSafeAsync(dialog, "DashboardPage.ShowDiagnosticSummary");
     }
 
     public string GetStatusText(int score)
@@ -1208,7 +1000,7 @@ public sealed partial class DashboardPage : Page
         }
         if (RamCard != null)
         {
-            WinCarePro.Core.Helpers.AnimationHelper.StartSuccessPopAnimation(RamCard, 1.05f, 350);
+            FluidAnimationHelper.ApplyGlowSparkBurst(RamCard, 1.04f, 320);
         }
         await ViewModel.BoostRamAsync();
     }
@@ -1221,7 +1013,7 @@ public sealed partial class DashboardPage : Page
         }
         if (DiskCard != null)
         {
-            WinCarePro.Core.Helpers.AnimationHelper.StartSuccessPopAnimation(DiskCard, 1.05f, 350);
+            FluidAnimationHelper.ApplyGlowSparkBurst(DiskCard, 1.05f, 320);
         }
         await ViewModel.CleanDiskJunkAsync();
     }

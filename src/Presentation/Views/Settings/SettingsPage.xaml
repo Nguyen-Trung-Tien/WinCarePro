@@ -8,6 +8,7 @@
     xmlns:local="using:WinCarePro.Views"
     xmlns:components="using:WinCarePro.Shared.Components"
     xmlns:helpers="using:WinCarePro.Core.Helpers"
+    xmlns:controls="using:WinCarePro.Presentation.Controls"
     mc:Ignorable="d">
 
     <Page.Resources>
@@ -20,7 +21,34 @@
         </Storyboard>
     </Page.Resources>
 
-    <Grid Padding="24,20" HorizontalAlignment="Stretch" x:Name="SettingsRootGrid">
+    <Page.Transitions>
+        <TransitionCollection>
+            <NavigationThemeTransition>
+                <NavigationThemeTransition.DefaultNavigationTransitionInfo>
+                    <EntranceNavigationTransitionInfo />
+                </NavigationThemeTransition.DefaultNavigationTransitionInfo>
+            </NavigationThemeTransition>
+            <EntranceThemeTransition FromVerticalOffset="24" />
+        </TransitionCollection>
+    </Page.Transitions>
+
+    <Grid Background="{ThemeResource AppDeepObsidianBackground}">
+        <!-- Ambient Mesh Glow (Deep Obsidian Canvas with Cyan/Indigo Luminous Atmosphere in Dark Mode) -->
+        <Grid x:Name="AmbientMeshGlowGrid" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <!-- Top-Left Radial Mesh Glow (Cyan #00D2FF &amp; Indigo #7B2CBF) -->
+            <Rectangle HorizontalAlignment="Left" VerticalAlignment="Top"
+                       Width="720" Height="540" Margin="-100,-100,0,0"
+                       Opacity="0.12"
+                       Fill="{StaticResource AppAmbientMeshGlowBrush}" />
+
+            <!-- Bottom-Right Subtle Accent Glow -->
+            <Rectangle HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Width="560" Height="440" Margin="0,0,-80,-80"
+                       Opacity="0.08"
+                       Fill="{StaticResource AppSecondaryMeshGlowBrush}" />
+        </Grid>
+
+        <Grid Padding="24" HorizontalAlignment="Stretch" x:Name="SettingsRootGrid">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutVisualStates">
                 <!-- Wide Layout: Viewport Width >= 840px -->
@@ -35,18 +63,18 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarBorder.(Grid.Row)" Value="0" />
+                        <Setter Target="SidebarBorder.(Grid.Row)" Value="1" />
                         <Setter Target="SidebarBorder.(Grid.Column)" Value="0" />
                         <Setter Target="SidebarBorder.(Grid.RowSpan)" Value="1" />
                         <Setter Target="SidebarBorder.(Grid.ColumnSpan)" Value="2" />
                         <Setter Target="SidebarBorder.BorderThickness" Value="0,0,0,1" />
                         <Setter Target="SidebarBorder.Padding" Value="0,0,0,12" />
-                        
+
                         <Setter Target="SettingsNavStackPanel.Orientation" Value="Horizontal" />
                         <Setter Target="SettingsNavList.ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
                         <Setter Target="SettingsNavList.ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
-                        
-                        <Setter Target="ContentScrollViewer.(Grid.Row)" Value="1" />
+
+                        <Setter Target="ContentScrollViewer.(Grid.Row)" Value="2" />
                         <Setter Target="ContentScrollViewer.(Grid.Column)" Value="0" />
                         <Setter Target="ContentScrollViewer.(Grid.RowSpan)" Value="1" />
                         <Setter Target="ContentScrollViewer.(Grid.ColumnSpan)" Value="2" />
@@ -57,6 +85,7 @@
         </VisualStateManager.VisualStateGroups>
 
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" x:Name="HeaderRow" />
             <RowDefinition Height="Auto" x:Name="Row0" />
             <RowDefinition Height="*" x:Name="Row1" />
         </Grid.RowDefinitions>
@@ -65,8 +94,19 @@
             <ColumnDefinition Width="*" x:Name="Col1" />   <!-- Content Area -->
         </Grid.ColumnDefinitions>
 
+        <!-- Top-Level Unified Aura Page Header -->
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            IconGlyph="&#xE713;"
+            IconBackground="{StaticResource PrimaryAccentGradient}"
+            IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+            Title="{Binding Source='Settings &amp; Configuration', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='Application preferences, visual themes, maintenance &amp; system info.', Converter={StaticResource TranslationConverter}}" />
+
         <!-- Vertical Navigation Panel (Secondary Sidebar) -->
-        <Border x:Name="SidebarBorder" Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+        <Border x:Name="SidebarBorder" Grid.Column="0" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
             <Grid RowSpacing="6">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -86,7 +126,7 @@
                             <ItemsStackPanel x:Name="SettingsNavStackPanel" Orientation="Vertical" />
                         </ItemsPanelTemplate>
                     </ListView.ItemsPanel>
-                        
+
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
@@ -98,7 +138,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE790;" FontSize="13" Foreground="#FF06B6D4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE790;" FontSize="13" Foreground="{ThemeResource AuraAccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Appearance &amp; Theme" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -106,7 +146,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE812;" FontSize="13" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE812;" FontSize="13" Foreground="{ThemeResource AuraAccentGoodBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Auto Maintenance" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -114,7 +154,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xEA8F;" FontSize="13" Foreground="#FFF59E0B" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xEA8F;" FontSize="13" Foreground="{ThemeResource AuraAccentWarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Telemetry &amp; Alert Policy" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -122,7 +162,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE727;" FontSize="13" Foreground="#FF3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE727;" FontSize="13" Foreground="{ThemeResource AuraAccentInfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Safety &amp; Rollback" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -130,7 +170,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE7F1;" FontSize="13" Foreground="#FF8B5CF6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE7F1;" FontSize="13" Foreground="{ThemeResource AuraAccentPurpleBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Database &amp; Storage" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -138,7 +178,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE75C;" FontSize="13" Foreground="#FFEC4899" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE75C;" FontSize="13" Foreground="{ThemeResource AuraAccentPinkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Software Updates" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -146,7 +186,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE7B4;" FontSize="13" Foreground="#FF6366F1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE7B4;" FontSize="13" Foreground="{ThemeResource AuraAccentIndigoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Advanced &amp; Sandbox" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -154,7 +194,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE8AC;" FontSize="13" Foreground="#FFE81123" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE8AC;" FontSize="13" Foreground="{ThemeResource AuraAccentCriticalBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Backup &amp; Reset" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -170,7 +210,7 @@
                     <ListViewItem Height="38" Padding="8,0" CornerRadius="8" Margin="0,1">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                             <Border Width="26" Height="26" CornerRadius="7" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE897;" FontSize="13" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE897;" FontSize="13" Foreground="{ThemeResource AuraAccentGoodBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="Feature Guide &amp; Manual" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
@@ -180,15 +220,16 @@
         </Border>
 
         <!-- Content Area with Symmetrical Fluid Layout -->
-        <ScrollViewer x:Name="ContentScrollViewer" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" Grid.ColumnSpan="1" Padding="24,0,4,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="ContentScrollViewer" Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="1" Padding="24,0,4,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <Grid HorizontalAlignment="Stretch">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/> <!-- Row 0: Device Identity -->
+                    <RowDefinition Height="Auto"/> <!-- Row 1: Contextual Status Banners -->
+                    <RowDefinition Height="*"/>    <!-- Row 2: Modular Settings Content Sections -->
                 </Grid.RowDefinitions>
 
                 <!-- Row 0: Device Identity & Master Control Glass Banner -->
-                <Border Grid.Row="0" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="16" Padding="20,16" Margin="0,0,0,20">
+                <Border Grid.Row="0" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="16" Padding="20,16" Margin="0,0,0,14">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -204,13 +245,13 @@
                         </StackPanel>
                         <!-- Quick Presets Actions in Header -->
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button Click="OnResetDefaultsClick" Style="{StaticResource StandardSecondaryButtonStyle}" Height="34" Padding="14,0" CornerRadius="10">
+                            <Button Click="OnResetDefaultsClick" Style="{StaticResource SecondaryGlassButtonStyle}" Height="34" Padding="14,0" CornerRadius="8">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE777;" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                     <TextBlock Text="Reset Defaults" FontSize="11.5" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
-                            <Button Click="OnExportSettingsClick" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="34" Padding="16,0" CornerRadius="10">
+                            <Button Click="OnExportSettingsClick" Style="{StaticResource PrimaryGradientButtonStyle}" Foreground="White" Height="34" Padding="16,0" CornerRadius="8">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE898;" FontSize="11.5" Foreground="White"/>
                                     <TextBlock Text="Export Backup" FontSize="11.5" FontWeight="SemiBold"/>
@@ -220,8 +261,8 @@
                     </Grid>
                 </Border>
 
-                <!-- Row 1: Modular Settings Content Sections Container -->
-                <Grid Grid.Row="1">
+                <!-- Row 2: Modular Settings Content Sections Container -->
+                <Grid Grid.Row="2">
                     <!-- Section 0: General Configuration -->
                     <StackPanel Spacing="20" Visibility="{x:Bind GetSectionVisibility(SettingsNavList.SelectedIndex, 0), Mode=OneWay}">
                     <!-- Section Header Banner -->
@@ -243,7 +284,7 @@
                             <TextBlock Text="Core System" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource PrimaryAccentBrush}"/>
                         </Border>
                     </Grid>
-                    
+
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <!-- Language Selection Row -->
@@ -291,24 +332,23 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="Aura Studio" FontSize="10.5" FontWeight="Bold" Foreground="#FF06B6D4"/>
+                            <TextBlock Text="Aura Studio" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeCyanFg}"/>
                         </Border>
                     </Grid>
-                    
+
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <TextBlock Text="Application Color Theme Mode" FontSize="13.5" FontWeight="Bold" />
-                            
+
                             <!-- Segmented cards for theme selection -->
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                
+
                                 <Button x:Name="LightThemeCard" Grid.Column="0" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1.5" CornerRadius="12" Padding="16" Click="OnLightModeCardClick" Style="{StaticResource StandardSecondaryButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                        AutomationProperties.Name="Light Theme" AutomationProperties.HelpText="Switch to clean and bright light interface mode."
-                                        helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="5.0" helpers:Animation3DHelper.DepthZ="12">
+                                        AutomationProperties.Name="Light Theme" AutomationProperties.HelpText="Switch to clean and bright light interface mode.">
                                     <Grid HorizontalAlignment="Stretch">
                                         <StackPanel Orientation="Horizontal" Spacing="12">
                                             <Border Width="38" Height="38" CornerRadius="19" Background="{ThemeResource AppStatusWarningBackground}" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -322,10 +362,9 @@
                                         <FontIcon x:Name="LightThemeCheck" Glyph="&#xE73E;" FontSize="13" Foreground="{ThemeResource PrimaryAccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0" Visibility="Collapsed"/>
                                     </Grid>
                                 </Button>
-                                
+
                                 <Button x:Name="DarkThemeCard" Grid.Column="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1.5" CornerRadius="12" Padding="16" Click="OnDarkModeCardClick" Style="{StaticResource StandardSecondaryButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                        AutomationProperties.Name="Dark Theme" AutomationProperties.HelpText="Switch to deep space and neon dark interface mode."
-                                        helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="5.0" helpers:Animation3DHelper.DepthZ="12">
+                                        AutomationProperties.Name="Dark Theme" AutomationProperties.HelpText="Switch to deep space and neon dark interface mode.">
                                     <Grid HorizontalAlignment="Stretch">
                                         <StackPanel Orientation="Horizontal" Spacing="12">
                                             <Border Width="38" Height="38" CornerRadius="19" Background="{ThemeResource AppStatusPurpleBackground}" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -346,7 +385,7 @@
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Window Accent Colors Palette" FontSize="13.5" FontWeight="Bold" />
                                 <TextBlock Text="Choose system-wide brand gradient and highlight color tone." FontSize="12" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-                                
+
                                 <StackPanel Orientation="Horizontal" Spacing="14" x:Name="AccentSelectorPanel" Margin="0,6,0,0">
                                     <!-- Default Radiant Azure -->
                                     <Button Click="OnAccentClick" Tag="Default" Style="{StaticResource DateTimeFlyoutCalendarButtonStyle}" Width="36" Height="36" Padding="0" CornerRadius="18" ToolTipService.ToolTip="Radiant Azure (Default)" AutomationProperties.Name="Accent Color: Radiant Azure (Default)">
@@ -462,10 +501,10 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="Automation" FontSize="10.5" FontWeight="Bold" Foreground="#FF10B981"/>
+                            <TextBlock Text="Automation" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}"/>
                         </Border>
                     </Grid>
-                    
+
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <StackPanel Spacing="8">
@@ -482,7 +521,7 @@
                             <MenuFlyoutSeparator />
 
                             <components:LoadingToggleSwitch x:Name="TriggerSmartBoostToggle" Toggled="OnSettingsChanged" IsOn="True" HeaderText="Trigger Smart Boost optimization automatically if free RAM falls below 10%" />
-                            
+
                             <MenuFlyoutSeparator />
 
                             <Grid ColumnSpacing="16">
@@ -522,15 +561,15 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="Monitoring" FontSize="10.5" FontWeight="Bold" Foreground="#FFF59E0B"/>
+                            <TextBlock Text="Monitoring" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeWarningFg}"/>
                         </Border>
                     </Grid>
-                    
+
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <TextBlock Text="Notification Center Policy" FontSize="13.5" FontWeight="Bold" />
                             <components:LoadingToggleSwitch x:Name="ShowNotificationsToggle" Toggled="OnSettingsChanged" IsOn="True" HeaderText="Show dynamic in-app Toast Notifications" />
-                            
+
                             <StackPanel Spacing="8" MaxWidth="480" HorizontalAlignment="Left">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
@@ -555,7 +594,7 @@
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <TextBlock Text="Hardware Sensors Telemetry" FontSize="13.5" FontWeight="Bold" />
-                            
+
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -604,7 +643,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <Border Width="40" Height="40" CornerRadius="10" Background="{ThemeResource PrimaryAccentLightBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE727;" FontSize="18" Foreground="#FF3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <FontIcon Glyph="&#xE727;" FontSize="18" Foreground="{ThemeResource AuraAccentInfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="Rollback &amp; Safety Registries" FontSize="20" FontWeight="Bold" FontFamily="Segoe UI Variable Display" />
@@ -612,15 +651,15 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="Safety Shield" FontSize="10.5" FontWeight="Bold" Foreground="#FF3B82F6"/>
+                            <TextBlock Text="Safety Shield" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeInfoFg}"/>
                         </Border>
                     </Grid>
-                    
+
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <components:LoadingToggleSwitch x:Name="CreateRestorePointToggle" Toggled="OnSettingsChanged" IsOn="True" HeaderText="Automatically create a System Restore Point before major updates" ToolTipService.ToolTip="Saves a system restore point so you can roll back changes if optimizing causes issues." />
                             <components:LoadingToggleSwitch x:Name="BackupRegistryToggle" Toggled="OnSettingsChanged" IsOn="True" HeaderText="Automatically backup system registry hive partitions before repair" ToolTipService.ToolTip="Automatically backs up HKCU and modified HKLM keys before tweaking registry settings." />
-                            
+
                             <MenuFlyoutSeparator />
 
                             <StackPanel Spacing="8">
@@ -646,7 +685,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <Border Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AppStatusPurpleBackground}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE7F1;" FontSize="18" Foreground="#FF8B5CF6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <FontIcon Glyph="&#xE7F1;" FontSize="18" Foreground="{ThemeResource AuraAccentPurpleBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="Database &amp; Storage Footprint Manager" FontSize="20" FontWeight="Bold" FontFamily="Segoe UI Variable Display" />
@@ -654,10 +693,10 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="Storage Engine" FontSize="10.5" FontWeight="Bold" Foreground="#FF8B5CF6"/>
+                            <TextBlock Text="Storage Engine" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgePurpleFg}"/>
                         </Border>
                     </Grid>
-                    
+
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <Grid>
@@ -672,7 +711,7 @@
                                     </StackPanel>
                                 </Button>
                             </Grid>
-                            
+
                             <!-- DB statistics cards -->
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
@@ -692,7 +731,7 @@
                                 <Border Grid.Column="1" Style="{StaticResource QuickStatCardStyle}" Padding="14">
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE8A5;" FontSize="13" Foreground="#FF10B981"/>
+                                            <FontIcon Glyph="&#xE8A5;" FontSize="13" Foreground="{ThemeResource AuraAccentGoodBrush}"/>
                                             <TextBlock Text="Reports Files" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         </StackPanel>
                                         <TextBlock x:Name="ReportsDbSizeLabel" Text="Calculating..." FontSize="13.5" FontWeight="Bold"/>
@@ -701,7 +740,7 @@
                                 <Border Grid.Column="2" Style="{StaticResource QuickStatCardStyle}" Padding="14">
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE8B7;" FontSize="13" Foreground="#FFEC4899"/>
+                                            <FontIcon Glyph="&#xE8B7;" FontSize="13" Foreground="{ThemeResource AuraAccentPinkBrush}"/>
                                             <TextBlock Text="Updates Cache" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         </StackPanel>
                                         <TextBlock x:Name="CacheDbSizeLabel" Text="Calculating..." FontSize="13.5" FontWeight="Bold"/>
@@ -713,9 +752,9 @@
 
                             <StackPanel Spacing="10">
                                 <TextBlock Text="Selective Purge Targets" FontSize="13" FontWeight="SemiBold"/>
-                                <CheckBox x:Name="PurgeLogsCheckbox" Content="Purge SQLite Activity History Logs" IsChecked="True" FontSize="12.5"/>
-                                <CheckBox x:Name="PurgeReportsCheckbox" Content="Wipe Saved Diagnostic Assessment Report Files" IsChecked="True" FontSize="12.5"/>
-                                <CheckBox x:Name="PurgeCacheCheckbox" Content="Clear Temporary Updates Installation Packages" IsChecked="True" FontSize="12.5"/>
+                                <CheckBox x:Name="PurgeLogsCheckbox" Content="{Binding Source='Purge SQLite Activity History Logs', Converter={StaticResource TranslationConverter}}" IsChecked="True" FontSize="12.5"/>
+                                <CheckBox x:Name="PurgeReportsCheckbox" Content="{Binding Source='Wipe Saved Diagnostic Assessment Report Files', Converter={StaticResource TranslationConverter}}" IsChecked="True" FontSize="12.5"/>
+                                <CheckBox x:Name="PurgeCacheCheckbox" Content="{Binding Source='Clear Temporary Updates Installation Packages', Converter={StaticResource TranslationConverter}}" IsChecked="True" FontSize="12.5"/>
                             </StackPanel>
 
                             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0">
@@ -741,7 +780,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <Border Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AppStatusPurpleBackground}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE75C;" FontSize="18" Foreground="#FFEC4899" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <FontIcon Glyph="&#xE75C;" FontSize="18" Foreground="{ThemeResource AuraAccentPinkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="Software Update Policies &amp; CDN Stream" FontSize="20" FontWeight="Bold" FontFamily="Segoe UI Variable Display" />
@@ -749,13 +788,12 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="Release CDN" FontSize="10.5" FontWeight="Bold" Foreground="#FFEC4899"/>
+                            <TextBlock Text="Release CDN" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgePinkFg}"/>
                         </Border>
                     </Grid>
-                    
+
                     <!-- 1. Live Update Data Progress & Status Card -->
-                    <Border Style="{StaticResource Holographic3DCardStyle}" Padding="22"
-                            helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="4.5" helpers:Animation3DHelper.DepthZ="14">
+                    <Border x:Name="UpdateStatusCard" Style="{StaticResource Holographic3DCardStyle}" Padding="22">
                         <Grid>
                             <!-- Ambient Pulsing Glow Reactor -->
                             <Ellipse x:Name="UpdateCardGlow" HorizontalAlignment="Right" VerticalAlignment="Top" Width="280" Height="180" Margin="0,-40,-40,0" IsHitTestVisible="False" Opacity="0.18">
@@ -782,7 +820,7 @@
                                     <!-- Top Left: Version & Title -->
                                     <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                         <Border Background="{StaticResource PrimaryAccentGradient}" CornerRadius="6" Padding="6,2">
-                                            <TextBlock Text="v5.2.0" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                                            <TextBlock x:Name="DistributionVersionBadge" Text="v6.1.0" FontSize="11" FontWeight="Bold" Foreground="White"/>
                                         </Border>
                                         <TextBlock Text="WinCare Pro Distribution Channel" FontSize="13.5" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                                     </StackPanel>
@@ -797,8 +835,8 @@
                                         </Button>
                                         <Button x:Name="CancelUpdatesBtn" Click="OnCancelUpdateClick" Style="{StaticResource StandardSecondaryButtonStyle}" Height="34" Padding="10,0" CornerRadius="6" ToolTipService.ToolTip="Cancel current update operation" Visibility="Collapsed">
                                             <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                <FontIcon Glyph="&#xE711;" FontSize="11" Foreground="#FFEF4444"/>
-                                                <TextBlock Text="Cancel" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFEF4444"/>
+                                                <FontIcon Glyph="&#xE711;" FontSize="11" Foreground="{ThemeResource AuraBadgeCriticalFg}"/>
+                                                <TextBlock Text="Cancel" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource AuraBadgeCriticalFg}"/>
                                             </StackPanel>
                                         </Button>
                                         <Button x:Name="CheckUpdatesBtn" Click="OnCheckUpdatesClick" Style="{StaticResource StandardSecondaryButtonStyle}" Height="34" Padding="14,0" CornerRadius="8">
@@ -857,7 +895,7 @@
                             </StackPanel>
                         </Grid>
                     </Border>
-                    
+
                     <!-- 2. Update Configuration Settings -->
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
@@ -878,7 +916,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <Border Width="40" Height="40" CornerRadius="10" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE7B4;" FontSize="18" Foreground="#FF6366F1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <FontIcon Glyph="&#xE7B4;" FontSize="18" Foreground="{ThemeResource AuraAccentIndigoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="Advanced &amp; Developer Workbench" FontSize="20" FontWeight="Bold" FontFamily="Segoe UI Variable Display" />
@@ -886,15 +924,15 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="Workbench" FontSize="10.5" FontWeight="Bold" Foreground="#FF6366F1"/>
+                            <TextBlock Text="Workbench" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeIndigoFg}"/>
                         </Border>
                     </Grid>
-                    
+
                     <!-- Diagnostic Traces & Sandbox Switches -->
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <components:LoadingToggleSwitch x:Name="EnableVerboseLogsToggle" Toggled="OnSettingsChanged" HeaderText="Enable verbose debug log trace files" />
-                            
+
                             <MenuFlyoutSeparator />
 
                             <Grid ColumnSpacing="16">
@@ -912,7 +950,7 @@
                             <MenuFlyoutSeparator />
 
                             <components:LoadingToggleSwitch x:Name="EnableExperimentalAiToggle" Toggled="OnSettingsChanged" HeaderText="Enable experimental AI diagnostics auto-remediations (Pre-release)" ToolTipService.ToolTip="Uses heuristic rules to automatically attempt fixing found system issues without user confirmation." />
-                            
+
                             <!-- Heuristic Auto-Remediation Risk Advisory Callout -->
                             <Border Background="{ThemeResource AppBadgeWarningBg}" BorderBrush="{ThemeResource AppBadgeWarningBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,4,0,0">
                                 <Grid ColumnSpacing="10">
@@ -969,7 +1007,7 @@
                                 <Button Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" Padding="14,10" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="8" Click="OnTrimWorkingSetClick">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <Border Width="30" Height="30" CornerRadius="6" Background="{ThemeResource AppStatusGoodBackground}">
-                                            <FontIcon Glyph="&#xE74D;" FontSize="13" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <FontIcon Glyph="&#xE74D;" FontSize="13" Foreground="{ThemeResource AuraAccentGoodBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Spacing="1" VerticalAlignment="Center">
                                             <TextBlock Text="Trim RAM &amp; Force GC" FontWeight="SemiBold" FontSize="12"/>
@@ -982,7 +1020,7 @@
                                 <Button Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch" Padding="14,10" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="8" Click="OnViewAuditLogsClick">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <Border Width="30" Height="30" CornerRadius="6" Background="{ThemeResource AppStatusPurpleBackground}">
-                                            <FontIcon Glyph="&#xE81C;" FontSize="13" Foreground="#FF6366F1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <FontIcon Glyph="&#xE81C;" FontSize="13" Foreground="{ThemeResource AuraAccentIndigoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Spacing="1" VerticalAlignment="Center">
                                             <TextBlock Text="View SQLite Audit Logs" FontWeight="SemiBold" FontSize="12"/>
@@ -995,7 +1033,7 @@
                                 <Button Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Padding="14,10" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="8" Click="OnExportDiagnosticsClick">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <Border Width="30" Height="30" CornerRadius="6" Background="{ThemeResource AppStatusWarningBackground}">
-                                            <FontIcon Glyph="&#xE898;" FontSize="13" Foreground="#FFF59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <FontIcon Glyph="&#xE898;" FontSize="13" Foreground="{ThemeResource AuraAccentWarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Spacing="1" VerticalAlignment="Center">
                                             <TextBlock Text="Export Diagnostics (JSON)" FontWeight="SemiBold" FontSize="12"/>
@@ -1018,7 +1056,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                             <Border Width="40" Height="40" CornerRadius="10" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE8AC;" FontSize="18" Foreground="#FFE81123" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <FontIcon Glyph="&#xE8AC;" FontSize="18" Foreground="{ThemeResource AuraAccentCriticalBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="Backup &amp; Reset Configurations" FontSize="20" FontWeight="Bold" FontFamily="Segoe UI Variable Display" />
@@ -1026,16 +1064,16 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="Profiles" FontSize="10.5" FontWeight="Bold" Foreground="#FFE81123"/>
+                            <TextBlock Text="Profiles" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeCriticalFg}"/>
                         </Border>
                     </Grid>
-                    
+
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="18">
                             <StackPanel Spacing="6">
                                 <TextBlock Text="Configuration Profiles Backup &amp; Restore" FontSize="13.5" FontWeight="Bold" />
                                 <TextBlock Text="Save your entire personalization, scheduler, and security preferences to a portable JSON file." FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-                                
+
                                 <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
                                     <Button Click="OnExportSettingsClick" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="8" Padding="14,8">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -1055,9 +1093,9 @@
                             <MenuFlyoutSeparator />
 
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Factory Reset Preferences" FontSize="13.5" FontWeight="Bold" Foreground="#FFE81123"/>
+                                <TextBlock Text="Factory Reset Preferences" FontSize="13.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeCriticalFg}"/>
                                 <TextBlock Text="Reset all settings, theme customizations, schedulers, and thresholds to pristine factory defaults." FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-                                
+
                                 <Button Click="OnResetDefaultsClick" Style="{StaticResource DangerButtonStyle}" CornerRadius="8" Padding="16,8" Margin="0,8,0,0" FontWeight="Bold">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xE777;" FontSize="13"/>
@@ -1087,13 +1125,12 @@
                             </StackPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                            <TextBlock Text="v5.2.0 Polaris" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource PrimaryAccentBrush}"/>
+                            <TextBlock x:Name="AboutVersionBadge" Text="v6.1.0 Vega" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource PrimaryAccentBrush}"/>
                         </Border>
                     </Grid>
-                    
+
                     <!-- 1. Hero Identity & Live Telemetry Card -->
-                    <Border Style="{StaticResource Holographic3DCardStyle}" Padding="24"
-                            helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="4.5" helpers:Animation3DHelper.DepthZ="14">
+                    <Border x:Name="AboutHeroCard" Style="{StaticResource Holographic3DCardStyle}" Padding="24">
                         <Grid>
                             <Ellipse Fill="{StaticResource PrimaryAccentGradient}" Opacity="0.16" HorizontalAlignment="Right" VerticalAlignment="Top" Width="280" Height="180" Margin="0,-40,-40,0" IsHitTestVisible="False"/>
 
@@ -1125,7 +1162,7 @@
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="Next-Generation System Optimizer, Security Shield &amp; Care Suite" FontSize="12.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
-                                            <TextBlock Text="Version 5.2.0 (Codename: Polaris) • 64-bit Native System Suite" FontSize="11.5" Foreground="{ThemeResource PrimaryAccentBrush}" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="AboutSystemBadge" Text="Version 6.0.0 (Codename: Polaris) • 64-bit Native System Suite" FontSize="11.5" Foreground="{ThemeResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                         </StackPanel>
                                     </StackPanel>
 
@@ -1133,7 +1170,7 @@
                                     <Button Grid.Column="1" Click="OnViewChangelogClick" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="8" Padding="14,8" VerticalAlignment="Center" ToolTipService.ToolTip="View official release notes &amp; new features changelog">
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE789;" FontSize="13" Foreground="{ThemeResource PrimaryAccentBrush}"/>
-                                            <TextBlock Text="What's New in v5.2.0" FontSize="12" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="WhatsNewBadgeText" Text="What's New in v6.0.0" FontSize="12" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </Button>
                                 </Grid>
@@ -1162,7 +1199,7 @@
                                         <!-- Metric 3: DB Status -->
                                         <StackPanel Grid.Column="2" Spacing="2">
                                             <TextBlock Text="LOCAL STORAGE ENGINE" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-                                            <TextBlock x:Name="AboutDbStatusText" Text="Encrypted WAL • Healthy" FontSize="13" FontWeight="Bold" Foreground="#FF10B981"/>
+                                            <TextBlock x:Name="AboutDbStatusText" Text="Encrypted WAL • Healthy" FontSize="13" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -1171,8 +1208,7 @@
                     </Border>
 
                     <!-- 2. Lead Systems Architect & Developer Portfolio Card -->
-                    <Border Style="{StaticResource Tilt3DCardStyle}" Padding="24"
-                            helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="4.0" helpers:Animation3DHelper.DepthZ="10">
+                    <Border x:Name="DeveloperPortfolioCard" Style="{StaticResource Tilt3DCardStyle}" Padding="24">
                         <StackPanel Spacing="18">
                             <!-- Developer Header with Avatar & Title -->
                             <Grid ColumnSpacing="16">
@@ -1223,7 +1259,7 @@
                                     <!-- Copy Contact Email -->
                                     <Button Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" Click="OnCopyEmailClick" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="8" Padding="12,8">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE8C8;" FontSize="12.5" Foreground="#FF10B981"/>
+                                            <FontIcon Glyph="&#xE8C8;" FontSize="12.5" Foreground="{ThemeResource AuraAccentGoodBrush}"/>
                                             <TextBlock Text="Copy Contact Email" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </Button>
@@ -1231,7 +1267,7 @@
                                     <!-- GitHub Repository -->
                                     <Button Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch" Click="OnOpenGitHubClick" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="8" Padding="12,8">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE8A7;" FontSize="12.5" Foreground="#FF6366F1"/>
+                                            <FontIcon Glyph="&#xE8A7;" FontSize="12.5" Foreground="{ThemeResource AuraAccentIndigoBrush}"/>
                                             <TextBlock Text="GitHub Repository" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </Button>
@@ -1239,7 +1275,7 @@
                                     <!-- Report Bug / Issue -->
                                     <Button Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Click="OnReportIssueClick" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="8" Padding="12,8">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE7BA;" FontSize="12.5" Foreground="#FFF59E0B"/>
+                                            <FontIcon Glyph="&#xE7BA;" FontSize="12.5" Foreground="{ThemeResource AuraAccentWarningBrush}"/>
                                             <TextBlock Text="Report Bug / Issue" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </Button>
@@ -1252,10 +1288,10 @@
                     <Border Style="{StaticResource GlassmorphismCardStyle}" Padding="22">
                         <StackPanel Spacing="14">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE727;" FontSize="16" Foreground="#FF10B981"/>
+                                <FontIcon Glyph="&#xE727;" FontSize="16" Foreground="{ThemeResource AuraAccentGoodBrush}"/>
                                 <TextBlock Text="Zero-Telemetry &amp; Privacy Guarantee Pledge" FontSize="13.5" FontWeight="Bold" />
                             </StackPanel>
-                            
+
                             <Grid ColumnSpacing="16" RowSpacing="12">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -1319,7 +1355,7 @@
                                     </Border>
                                     <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="10,5">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE8D7;" FontSize="11.5" Foreground="#FF6366F1"/>
+                                            <FontIcon Glyph="&#xE8D7;" FontSize="11.5" Foreground="{ThemeResource AuraAccentIndigoBrush}"/>
                                             <TextBlock Text="Zero Cloud Telemetry" FontSize="11" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </Border>
@@ -1333,19 +1369,19 @@
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="10,5">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE7B7;" FontSize="11.5" Foreground="#FFF59E0B"/>
+                                            <FontIcon Glyph="&#xE7B7;" FontSize="11.5" Foreground="{ThemeResource AuraAccentWarningBrush}"/>
                                             <TextBlock Text="Binary Integrity Verified" FontSize="11" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </Border>
                                     <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="10,5">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE777;" FontSize="11.5" Foreground="#FF10B981"/>
+                                            <FontIcon Glyph="&#xE777;" FontSize="11.5" Foreground="{ThemeResource AuraAccentGoodBrush}"/>
                                             <TextBlock Text="Hardware Acceleration" FontSize="11" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </Border>
                                     <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="10,5">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <FontIcon Glyph="&#xE895;" FontSize="11.5" Foreground="#FFEC4899"/>
+                                            <FontIcon Glyph="&#xE895;" FontSize="11.5" Foreground="{ThemeResource AuraAccentPinkBrush}"/>
                                             <TextBlock Text="Safe State Rollbacks" FontSize="11" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </Border>
@@ -1360,5 +1396,6 @@
                 </Grid>
             </Grid>
         </ScrollViewer>
+    </Grid>
     </Grid>
 </Page>

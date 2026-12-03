@@ -8,64 +8,65 @@
     xmlns:models="using:WinCarePro.Models"
     xmlns:vm="using:WinCarePro.ViewModels"
     xmlns:helpers="using:WinCarePro.Core.Helpers"
+    xmlns:controls="using:WinCarePro.Presentation.Controls"
     mc:Ignorable="d">
 
-    <Grid Padding="24,18" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <Page.Transitions>
+        <TransitionCollection>
+            <NavigationThemeTransition>
+                <NavigationThemeTransition.DefaultNavigationTransitionInfo>
+                    <EntranceNavigationTransitionInfo />
+                </NavigationThemeTransition.DefaultNavigationTransitionInfo>
+            </NavigationThemeTransition>
+            <EntranceThemeTransition FromVerticalOffset="24" />
+        </TransitionCollection>
+    </Page.Transitions>
+
+    <Grid Background="{ThemeResource AppDeepObsidianBackground}">
+        <!-- Ambient Mesh Glow (Deep Obsidian Canvas with Cyan/Indigo Luminous Atmosphere in Dark Mode) -->
+        <Grid x:Name="AmbientMeshGlowGrid" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <!-- Top-Left Radial Mesh Glow (Cyan #00D2FF &amp; Indigo #7B2CBF) -->
+            <Rectangle HorizontalAlignment="Left" VerticalAlignment="Top"
+                       Width="720" Height="540" Margin="-100,-100,0,0"
+                       Opacity="0.12"
+                       Fill="{StaticResource AppAmbientMeshGlowBrush}" />
+
+            <!-- Bottom-Right Subtle Accent Glow -->
+            <Rectangle HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Width="560" Height="440" Margin="0,0,-80,-80"
+                       Opacity="0.08"
+                       Fill="{StaticResource AppSecondaryMeshGlowBrush}" />
+        </Grid>
+
+        <Grid Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutVisualStates">
-                <!-- Wide Layout: Viewport Width >= 1024px (1 single neat row for stats & toolbar) -->
+                <!-- Wide Layout: Viewport Width >= 1050px -->
                 <VisualState x:Name="WideState">
                     <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="1024" />
+                        <AdaptiveTrigger MinWindowWidth="1050" />
                     </VisualState.StateTriggers>
                 </VisualState>
 
-                <!-- Medium Layout: Viewport Width between 720px and 1024px -->
+                <!-- Medium Layout: Viewport Width between 780px and 1050px -->
                 <VisualState x:Name="MediumState">
                     <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="720" />
+                        <AdaptiveTrigger MinWindowWidth="780" />
                     </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="HeaderCol1.Width" Value="0" />
-                        <Setter Target="HeaderTitlePanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Row)" Value="1" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Column)" Value="0" />
-                        <Setter Target="HeaderActionsPanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.HorizontalAlignment" Value="Left" />
-                        <Setter Target="HeaderActionsPanel.Margin" Value="0,8,0,0" />
-
-                        <!-- Stats Bento Stacking to 2 vertical rows -->
-                        <Setter Target="StatCol0.Width" Value="*" />
-                        <Setter Target="StatCol1.Width" Value="0" />
-                        <Setter Target="StatCol2.Width" Value="0" />
-                        <Setter Target="StatCol3.Width" Value="0" />
-                        <Setter Target="StatCard1.(Grid.Row)" Value="1" />
-                        <Setter Target="StatCard1.(Grid.Column)" Value="0" />
-                    </VisualState.Setters>
                 </VisualState>
 
-                <!-- Narrow Layout: Viewport Width < 720px -->
+                <!-- Narrow Layout: Viewport Width < 780px -->
                 <VisualState x:Name="NarrowState">
                     <VisualState.StateTriggers>
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <!-- Header Stacking -->
-                        <Setter Target="HeaderCol1.Width" Value="0" />
-                        <Setter Target="HeaderTitlePanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Row)" Value="1" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Column)" Value="0" />
-                        <Setter Target="HeaderActionsPanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.HorizontalAlignment" Value="Left" />
-                        <Setter Target="HeaderActionsPanel.Margin" Value="0,8,0,0" />
-
-                        <!-- Stats Bento Stacking to 2 vertical rows -->
-                        <Setter Target="StatCol0.Width" Value="*" />
-                        <Setter Target="StatCol1.Width" Value="0" />
-                        <Setter Target="StatCol2.Width" Value="0" />
-                        <Setter Target="StatCol3.Width" Value="0" />
-                        <Setter Target="StatCard1.(Grid.Row)" Value="1" />
-                        <Setter Target="StatCard1.(Grid.Column)" Value="0" />
+                        <!-- Toolbar Stacking -->
+                        <Setter Target="ToolbarCol1.Width" Value="0" />
+                        <Setter Target="ToolbarActionsPanel.(Grid.Row)" Value="1" />
+                        <Setter Target="ToolbarActionsPanel.(Grid.Column)" Value="0" />
+                        <Setter Target="ToolbarActionsPanel.HorizontalAlignment" Value="Left" />
+                        <Setter Target="ToolbarActionsPanel.Margin" Value="0,8,0,0" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -78,65 +79,64 @@
             <RowDefinition Height="*" />    <!-- 3. Main Workspace -->
         </Grid.RowDefinitions>
 
-        <!-- ==================== 0. MODERN HEADER ==================== -->
-        <Grid x:Name="HeaderGrid" Grid.Row="0" Margin="0,0,0,14">
-            <Grid.RowDefinitions>
-                <RowDefinition x:Name="HeaderRow0" Height="Auto" />
-                <RowDefinition x:Name="HeaderRow1" Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="HeaderCol0" Width="*" />
-                <ColumnDefinition x:Name="HeaderCol1" Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!-- ==================== 0. UNIFIED AURA HEADER ==================== -->
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            IconGlyph="&#xE895;"
+            IconBackground="{StaticResource PrimaryAccentGradient}"
+            IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+            Title="{Binding Source='Software Updater', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='Apps &amp; packages updates via WinGet.', Converter={StaticResource TranslationConverter}}">
+            <controls:AuraPageHeader.RightContent>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Style="{StaticResource SecondaryGlassButtonStyle}" Height="34" Padding="12,0" CornerRadius="8" FontSize="11.5" FontWeight="SemiBold" Click="OnBackupDriversClick" ToolTipService.ToolTip="Backup Installed Hardware Drivers">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE74E;" FontSize="11.5" Foreground="{ThemeResource AppStatusInfoBrush}"/>
+                            <TextBlock Text="{Binding Source='Backup Drivers', Converter={StaticResource TranslationConverter}}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryGlassButtonStyle}" Height="34" Padding="12,0" CornerRadius="8" FontSize="11.5" FontWeight="SemiBold" Click="OnRestoreDriversClick" ToolTipService.ToolTip="Restore Drivers from Backup">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE777;" FontSize="11.5" Foreground="{ThemeResource AppStatusWarningBrush}"/>
+                            <TextBlock Text="{Binding Source='Restore Drivers', Converter={StaticResource TranslationConverter}}"/>
+                        </StackPanel>
+                    </Button>
 
-            <!-- Left: Title & Subtitle with Gradient Icon Badge -->
-            <StackPanel x:Name="HeaderTitlePanel" Grid.Row="0" Grid.Column="0" Spacing="4">
-                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="Software Updater" Style="{StaticResource PageHeaderTitleStyle}" />
-                        <TextBlock Text="Apps &amp; packages updates via WinGet." Style="{StaticResource PageHeaderSubtitleStyle}" />
-                    </StackPanel>
+                    <!-- Scan Updates Button (Hero CTA) -->
+                    <Button x:Name="ScanUpdatesBtn" Style="{StaticResource PrimaryGradientButtonStyle}" Foreground="{ThemeResource AuraHeroOnAccentBrush}" Click="OnScanUpdatesClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,7" FontWeight="Bold" FontSize="12"
+                            AutomationProperties.Name="Scan for Updates"
+                            AutomationProperties.HelpText="Checks for software package updates via winget and Microsoft Store.">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ProgressRing x:Name="ScanUpdatesRing" IsActive="False" Visibility="Collapsed" Width="13" Height="13" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
+                            <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{ThemeResource AuraHeroOnAccentBrush}" />
+                            <TextBlock x:Name="ScanUpdatesText" Text="{Binding Source='Scan for Updates', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Update All Apps Hero Primary CTA (Only visible when there are pending updates) -->
+                    <Button x:Name="UpdateAllBtn" Style="{StaticResource AccentButtonStyle}" Background="{ThemeResource AppStatusGoodBrush}" Foreground="{ThemeResource AuraHeroOnAccentBrush}" Click="OnUpdateAllClick" Visibility="{x:Bind HasPendingUpdatesVisibility(ViewModel.PendingUpdatesCount, ViewModel.IsBusy), Mode=OneWay}" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,7" FontWeight="Bold" FontSize="12"
+                            AutomationProperties.Name="Update All Software"
+                            AutomationProperties.HelpText="Updates all applications with pending updates.">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ProgressRing x:Name="UpdateAllRing" IsActive="False" Visibility="Collapsed" Width="13" Height="13" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
+                            <FontIcon Glyph="&#xE896;" FontSize="12" Foreground="{ThemeResource AuraHeroOnAccentBrush}" />
+                            <TextBlock x:Name="UpdateAllText" Text="{x:Bind GetUpdateAllButtonText(ViewModel.PendingUpdatesCount), Mode=OneWay}" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-            </StackPanel>
+            </controls:AuraPageHeader.RightContent>
+        </controls:AuraPageHeader>
 
-            <!-- Right: Action Buttons (Drivers + Scan + Update All) -->
-            <StackPanel x:Name="HeaderActionsPanel" Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button Style="{StaticResource StandardSecondaryButtonStyle}" Height="34" Padding="12,0" CornerRadius="8" FontSize="11.5" FontWeight="SemiBold" Click="OnBackupDriversClick" ToolTipService.ToolTip="Backup Installed Hardware Drivers">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE74E;" FontSize="11.5" Foreground="{ThemeResource AppStatusInfoBrush}"/>
-                        <TextBlock Text="Backup Drivers"/>
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource StandardSecondaryButtonStyle}" Height="34" Padding="12,0" CornerRadius="8" FontSize="11.5" FontWeight="SemiBold" Click="OnRestoreDriversClick" ToolTipService.ToolTip="Restore Drivers from Backup">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE777;" FontSize="11.5" Foreground="{ThemeResource AppStatusWarningBrush}"/>
-                        <TextBlock Text="Restore Drivers"/>
-                    </StackPanel>
-                </Button>
-
-                <!-- Scan Updates Button (Hero CTA) -->
-                <Button x:Name="ScanUpdatesBtn" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" Click="OnScanUpdatesClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,7" FontWeight="Bold" FontSize="12"
-                        AutomationProperties.Name="Scan for Updates"
-                        AutomationProperties.HelpText="Checks for software package updates via winget and Microsoft Store.">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ProgressRing x:Name="ScanUpdatesRing" IsActive="False" Visibility="Collapsed" Width="13" Height="13" Foreground="White" VerticalAlignment="Center"/>
-                        <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="White" />
-                        <TextBlock x:Name="ScanUpdatesText" Text="Scan for Updates" VerticalAlignment="Center" FontWeight="Bold"/>
-                    </StackPanel>
-                </Button>
-
-                <!-- Update All Apps Hero Primary CTA (Only visible when there are pending updates) -->
-                <Button x:Name="UpdateAllBtn" Style="{StaticResource AccentButtonStyle}" Background="{ThemeResource AppStatusGoodBrush}" Foreground="White" Click="OnUpdateAllClick" Visibility="{x:Bind HasPendingUpdatesVisibility(ViewModel.PendingUpdatesCount, ViewModel.IsBusy), Mode=OneWay}" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,7" FontWeight="Bold" FontSize="12"
-                        AutomationProperties.Name="Update All Software"
-                        AutomationProperties.HelpText="Updates all applications with pending updates.">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ProgressRing x:Name="UpdateAllRing" IsActive="False" Visibility="Collapsed" Width="13" Height="13" Foreground="White" VerticalAlignment="Center"/>
-                        <FontIcon Glyph="&#xE896;" FontSize="12" Foreground="White" />
-                        <TextBlock x:Name="UpdateAllText" Text="{x:Bind GetUpdateAllButtonText(ViewModel.PendingUpdatesCount), Mode=OneWay}" FontWeight="Bold"/>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
+        <!-- ==================== 1. CONTEXTUAL STATUS BANNERS ==================== -->
+        <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,12">
+            <!-- Summary / Post-Action Card -->
+            <controls:InlineStatusCard
+                CardType="Summary"
+                Title="{Binding Source='Update Execution Summary', Converter={StaticResource TranslationConverter}}"
+                Message="{x:Bind ViewModel.SummaryUpdaterText, Mode=OneWay}"
+                IsDismissible="True"
+                Visibility="{x:Bind ViewModel.IsSummaryCardVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+        </StackPanel>
 
         <!-- ==================== 1. BENTO COCKPIT: RADAR & HUB (Collapsed to eliminate redundant radar/index cards) ==================== -->
         <Grid x:Name="StatsGrid" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,12" ColumnSpacing="12" RowSpacing="10">
@@ -157,8 +157,7 @@
             <Border x:Name="StatCard0" Grid.Row="0" Grid.Column="0"
                     Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="16" Padding="16,14"
-                    helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="5.0" helpers:Animation3DHelper.DepthZ="12">
+                    BorderThickness="1" CornerRadius="16" Padding="16,14">
                 <Grid ColumnSpacing="14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -211,8 +210,7 @@
             <Border x:Name="StatCard1" Grid.Row="0" Grid.Column="1"
                     Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="16" Padding="16,14"
-                    helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="5.0" helpers:Animation3DHelper.DepthZ="12">
+                    BorderThickness="1" CornerRadius="16" Padding="16,14">
                 <Grid RowSpacing="10">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -324,13 +322,17 @@
 
         <!-- ==================== 2. TOOLBAR & FILTERS ==================== -->
         <Grid x:Name="ToolbarGrid" Grid.Row="2" Margin="0,0,0,10" Visibility="{x:Bind HasItemsVisibility(ViewModel.TotalFoundCount, ViewModel.IsBusy), Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition x:Name="ToolbarRow0" Height="Auto" />
+                <RowDefinition x:Name="ToolbarRow1" Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="ToolbarCol0" Width="*" />
+                <ColumnDefinition x:Name="ToolbarCol1" Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!-- Status Segmented Pills (Pivot) -->
-            <Pivot Grid.Column="0" SelectionChanged="OnFilterPivotSelectionChanged" Margin="0,-8,0,0">
+            <Pivot Grid.Row="0" Grid.Column="0" SelectionChanged="OnFilterPivotSelectionChanged" Margin="0,-8,0,0">
                 <Pivot.HeaderTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding}" FontSize="13" FontWeight="SemiBold" Margin="0,0,6,0" />
@@ -340,12 +342,12 @@
                 <PivotItem Header="Pending" Tag="Pending" />
                 <PivotItem Header="Completed" Tag="Completed" />
             </Pivot>
-            
+
             <!-- Master Selection & Search Box (Right) -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <CheckBox Content="Select All" 
-                          Checked="OnMasterSelectAllChanged" 
-                          Unchecked="OnMasterSelectAllChanged" 
+            <StackPanel x:Name="ToolbarActionsPanel" Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <CheckBox Content="{Binding Source='Select All', Converter={StaticResource TranslationConverter}}"
+                          Checked="OnMasterSelectAllChanged"
+                          Unchecked="OnMasterSelectAllChanged"
                           FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <TextBox x:Name="SearchBox" Width="220" PlaceholderText="Search package..." Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" CornerRadius="8" Height="34" VerticalAlignment="Center"/>
             </StackPanel>
@@ -353,8 +355,13 @@
 
         <!-- ==================== 3. MAIN WORKSPACE ==================== -->
         <Grid Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /> <!-- 0: Active Progress Banner HUD -->
+                <RowDefinition Height="*" />    <!-- 1: Workspace Body (List / Skeleton / Empty) -->
+            </Grid.RowDefinitions>
+
             <!-- Active Progress Banner Overlay / Live Download Stream HUD -->
-            <Border Style="{StaticResource CockpitBentoCardStyle}" Padding="16,14" VerticalAlignment="Top" HorizontalAlignment="Stretch" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,12">
+            <Border Grid.Row="0" Style="{StaticResource CockpitBentoCardStyle}" Padding="16,14" VerticalAlignment="Top" HorizontalAlignment="Stretch" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,12">
                 <Grid RowSpacing="8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" /> <!-- Row 0: Top Status Header -->
@@ -373,7 +380,7 @@
                             <ProgressRing IsActive="True" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="{x:Bind ViewModel.ActiveUpdatingAppName, Mode=OneWay}" FontSize="13.5" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"
                                        AutomationProperties.LiveSetting="Polite"/>
-                            
+
                             <!-- Phase Badge (Downloading / Verifying / Installing) -->
                             <Border Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{StaticResource PrimaryAccentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
@@ -395,7 +402,7 @@
                     </Grid>
 
                     <!-- Row 1: Live URL Stream Pill (Terminal Monospace Card) -->
-                    <Border Grid.Row="1" Background="{ThemeResource SystemControlBackgroundBaseLowBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="12,6" Visibility="{x:Bind HasTextVisibility(ViewModel.CurrentDownloadUrl), Mode=OneWay}">
+                    <Border Grid.Row="1" Background="{ThemeResource SystemControlBackgroundBaseLowBrush}" BorderBrush="{ThemeResource SpecularGlassBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,6" Visibility="{x:Bind HasTextVisibility(ViewModel.CurrentDownloadUrl), Mode=OneWay}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -432,72 +439,79 @@
                 </Grid>
             </Border>
 
-            <!-- Updates List View -->
-            <Border Style="{StaticResource CockpitBentoCardStyle}" Padding="12" Visibility="{x:Bind IsListNotEmpty(ViewModel.Updates.Count, ViewModel.IsBusy), Mode=OneWay}">
-                <ListView ItemsSource="{x:Bind ViewModel.Updates, Mode=OneWay}" SelectionMode="None">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="Margin" Value="0,2" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="models:SoftwareUpdateInfo">
-                            <Border Background="{x:Bind CardBackgroundBrush, Mode=OneWay}" BorderBrush="{x:Bind CardBorderBrush, Mode=OneWay}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,3"
-                                    helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="3.0" helpers:Animation3DHelper.DepthZ="8">
-                                <Grid ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    
-                                    <!-- Checkbox for multi selection -->
-                                    <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" IsEnabled="{x:Bind CanUpdate, Mode=OneWay}" Visibility="{x:Bind IsNotUpdatingVisibility, Mode=OneWay}" VerticalAlignment="Center"/>
-                                    
-                                    <!-- Package Brand Icon with Crisp Glowing Container -->
-                                    <Grid Grid.Column="1" Width="44" Height="44" VerticalAlignment="Center">
-                                        <Border CornerRadius="12" Background="{x:Bind BrandBgBrush, Mode=OneWay}" />
-                                        <Border CornerRadius="12" BorderBrush="{x:Bind BrandBorderBrush, Mode=OneWay}" BorderThickness="1.5" />
-                                        <FontIcon Glyph="{x:Bind IconGlyph, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" Foreground="{x:Bind BrandColorBrush, Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
+            <!-- Workspace Body in Grid.Row="1" -->
+            <Grid Grid.Row="1">
+                <!-- Updates List View -->
+                <Border Style="{StaticResource CockpitBentoCardStyle}" Padding="12" Visibility="{x:Bind IsListNotEmpty(ViewModel.Updates.Count, ViewModel.IsBusy), Mode=OneWay}">
+                    <ListView ItemsSource="{x:Bind ViewModel.Updates, Mode=OneWay}" SelectionMode="None">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,2" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:SoftwareUpdateInfo">
+                                <Border Background="{x:Bind CardBackgroundBrush, Mode=OneWay}" BorderBrush="{x:Bind CardBorderBrush, Mode=OneWay}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,3">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
 
-                                    <!-- Name, Category Tag, AI SmartSummary, ID & Source -->
-                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="{x:Bind Name}" FontWeight="Bold" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        <!-- Checkbox for multi selection -->
+                                        <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" IsEnabled="{x:Bind CanUpdate, Mode=OneWay}" Visibility="{x:Bind IsNotUpdatingVisibility, Mode=OneWay}" VerticalAlignment="Center"/>
 
-                                            <!-- Dynamic Smart Category Badge (CVE Patch / Major Bump / Optimization) -->
-                                            <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" Padding="6,1.5" CornerRadius="5" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <FontIcon Glyph="{x:Bind CategoryIconGlyph, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource PrimaryAccentBrush}"/>
-                                                    <TextBlock Text="{x:Bind UpdateCategory, Mode=OneWay}" FontSize="9.5" FontWeight="Bold" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        <!-- Package Brand Icon with Crisp Glowing Container -->
+                                        <Grid Grid.Column="1" Width="44" Height="44" VerticalAlignment="Center">
+                                            <Border CornerRadius="12" Background="{x:Bind BrandBgBrush, Mode=OneWay}" />
+                                            <Border CornerRadius="12" BorderBrush="{x:Bind BrandBorderBrush, Mode=OneWay}" BorderThickness="1.5" />
+                                            <FontIcon Glyph="{x:Bind IconGlyph, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" Foreground="{x:Bind BrandColorBrush, Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+
+                                        <!-- Name, Category Tag, AI SmartSummary, ID & Source -->
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Bind Name}" FontWeight="Bold" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                    <!-- Dynamic Smart Category Badge (CVE Patch / Major Bump / Optimization) -->
+                                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" Padding="6,1.5" CornerRadius="5" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                            <FontIcon Glyph="{x:Bind CategoryIconGlyph, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource PrimaryAccentBrush}"/>
+                                                            <TextBlock Text="{x:Bind UpdateCategory, Mode=OneWay}" FontSize="9.5" FontWeight="Bold" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                        </StackPanel>
+                                                    </Border>
+
+                                                    <!-- Up to Date Badge (Completed state) -->
+                                                    <Border Visibility="{x:Bind IsCompleted, Mode=OneWay}" Background="{ThemeResource AppStatusGoodBackground}" BorderBrush="{ThemeResource AppStatusGoodBorder}" BorderThickness="1" Padding="6,1" CornerRadius="4" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                            <FontIcon Glyph="&#xE73E;" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource AppStatusGoodBrush}"/>
+                                                            <TextBlock Text="Up to Date" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusGoodBrush}"/>
+                                                        </StackPanel>
+                                                    </Border>
                                                 </StackPanel>
-                                            </Border>
+                                            </Grid>
 
-                                            <!-- Up to Date Badge (Completed state) -->
-                                            <Border Visibility="{x:Bind IsCompleted, Mode=OneWay}" Background="{ThemeResource AppStatusGoodBackground}" BorderBrush="{ThemeResource AppStatusGoodBorder}" BorderThickness="1" Padding="6,1" CornerRadius="4" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <FontIcon Glyph="&#xE73E;" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource AppStatusGoodBrush}"/>
-                                                    <TextBlock Text="Up to Date" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusGoodBrush}"/>
-                                                </StackPanel>
-                                            </Border>
+                                            <!-- AI Smart Insight / Summary -->
+                                            <TextBlock Text="{x:Bind SmartSummary, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="360"/>
+
+                                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,1,0,0">
+                                                <TextBlock Text="{x:Bind Id}" FontSize="10" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextTrimming="CharacterEllipsis" MaxWidth="200"/>
+                                                <Border Background="{ThemeResource SystemControlBackgroundBaseLowBrush}" Padding="4,1" CornerRadius="4" VerticalAlignment="Center">
+                                                    <TextBlock Text="{x:Bind Source}" FontSize="8.5" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+                                                </Border>
+                                            </StackPanel>
                                         </StackPanel>
-
-                                        <!-- AI Smart Insight / Summary -->
-                                        <TextBlock Text="{x:Bind SmartSummary, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="360"/>
-
-                                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,1,0,0">
-                                            <TextBlock Text="{x:Bind Id}" FontSize="10" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextTrimming="CharacterEllipsis" MaxWidth="200"/>
-                                            <Border Background="{ThemeResource SystemControlBackgroundBaseLowBrush}" Padding="4,1" CornerRadius="4" VerticalAlignment="Center">
-                                                <TextBlock Text="{x:Bind Source}" FontSize="8.5" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-                                            </Border>
-                                        </StackPanel>
-                                    </StackPanel>
 
                                     <!-- Version Comparison Pill -->
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,10,0">
@@ -570,6 +584,11 @@
                 </ListView>
             </Border>
 
+            <!-- Skeleton Shimmer Loading State (While WinGet queries packages) -->
+            <Border Visibility="{x:Bind IsListLoading(ViewModel.Updates.Count, ViewModel.IsBusy), Mode=OneWay}" Padding="12">
+                <controls:SkeletonCardControl />
+            </Border>
+
             <!-- Empty State (Aura Glass Synced) -->
             <Grid Visibility="{x:Bind IsListEmpty(ViewModel.Updates.Count, ViewModel.IsBusy), Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,20">
                 <Border Background="{ThemeResource AppCardBackground}" BorderBrush="{ThemeResource AppCardBorder}" BorderThickness="1" CornerRadius="16" Padding="32,24" MaxWidth="440">
@@ -578,19 +597,28 @@
                             <FontIcon Glyph="&#xE73E;" FontSize="26" Foreground="{ThemeResource AppStatusGoodBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Spacing="3" HorizontalAlignment="Center">
-                            <TextBlock Text="All Applications Up to Date" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" FontFamily="Segoe UI Variable Display"/>
-                            <TextBlock Text="No pending software updates detected for your system." FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Source='All Applications Up to Date', Converter={StaticResource TranslationConverter}}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" FontFamily="Segoe UI Variable Display"/>
+                            <TextBlock Text="{Binding Source='No pending software updates detected for your system.', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
                         </StackPanel>
 
                         <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="8" Padding="12,6" HorizontalAlignment="Center" Margin="0,4,0,0">
                             <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                                 <FontIcon Glyph="&#xE777;" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}"/>
-                                <TextBlock Text="WinGet Repository &amp; Direct Channel Synced" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+                                <TextBlock Text="{Binding Source='WinGet Repository &amp; Direct Channel Synced', Converter={StaticResource TranslationConverter}}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                             </StackPanel>
                         </Border>
+
+                        <Button Click="OnScanUpdatesClick" Style="{StaticResource DefaultButtonStyle}" CornerRadius="8" Padding="14,7" HorizontalAlignment="Center" Margin="0,4,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE72C;" FontSize="11.5" Foreground="{StaticResource PrimaryAccentBrush}"/>
+                                <TextBlock Text="{Binding Source='Scan Again', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Border>
             </Grid>
+            </Grid>
         </Grid>
+    </Grid>
     </Grid>
 </Page>

@@ -1,6 +1,6 @@
 # 🧠 WinCare Pro — AI Agent Technical Skills Directory
 
-> **Target Release:** v5.1.1 (Codename: Polaris) | **Target Platform:** Windows 10/11 x64  
+> **Target Release:** v6.1.0 (Codename: Vega) | **Target Platform:** Windows 10/11 x64  
 > **Standard:** Google Antigravity Skills Specification (`SKILL.md`, `scripts/`, `examples/`, `resources/`)  
 > **Mandate:** Provide domain-specific, actionable operational runbooks and modular assets enabling AI Agents to code with 100% precision, zero hallucination, zero crashes, and strict architectural compliance.
 
@@ -34,6 +34,7 @@ graph TD
         S1["wincare-module-creator<br/>(7-step modular workflow)"]:::arch
         S10["wincare-ci-packaging<br/>(Compilation & Inno Setup)"]:::arch
         S11["wincare-version-bumper<br/>(Atomic SemVer Upgrade)"]:::arch
+        S12["wincare-release-notes<br/>(Per-Version Release Notes)"]:::arch
     end
 
     subgraph "🛡️ OS Safety & Persistence"
@@ -71,6 +72,7 @@ graph TD
 | **09** | [`wincare-token-guard`](wincare-token-guard/SKILL.md) | `scripts/token-slice-helper.ps1`<br/>`examples/MinimalDiffAnchorsExample.md`<br/>`resources/token-economy-rules.md` | Token and context optimization: targeted `grep_search`, narrow 30-60 line slicing, minimal-anchor diff patching. |
 | **10** | [`wincare-ci-packaging`](wincare-ci-packaging/SKILL.md) | `scripts/verify-build-quiet.ps1`<br/>`examples/AppConstantsVersionExample.cs`<br/>`resources/release-smoke-test-checklist.md` | Packaging and release engineering: quiet compilation checks, Self-Contained x64 .NET 10 deployment, Inno Setup installer. |
 | **11** | [`wincare-version-bumper`](wincare-version-bumper/SKILL.md) | `scripts/bump-version.ps1`<br/>`scripts/verify-version-sync.ps1`<br/>`examples/AppVersionSyncExample.cs`<br/>`resources/version-synchronization-matrix.md` | Software version upgrade & release management: atomic SemVer synchronization across AppConstants, manifests, installer, update feed & xUnit tests. |
+| **12** | [`wincare-release-notes`](wincare-release-notes/SKILL.md) | `scripts/new-release-note.ps1`<br/>`resources/release-note-template.md` | Isolated per-version release notes at `docs/releases/vX.Y.Z.md` + `RELEASE_NOTES.md` index maintenance (never bundle notes in one file). |
 
 ---
 

@@ -25,6 +25,11 @@ public sealed partial class JunkPage : Page
         set => SetValue(WideLayoutVisibilityProperty, value);
     }
 
+    private System.ComponentModel.PropertyChangedEventHandler? _propChangedHandler;
+    private SizeChangedEventHandler? _sizeChangedHandler;
+    private RoutedEventHandler? _loadedHandler;
+    private readonly EventHandler _langChangedHandler;
+
     public JunkPage()
     {
         ViewModel = App.Services.GetRequiredService<JunkViewModel>();
@@ -32,31 +37,44 @@ public sealed partial class JunkPage : Page
         this.NavigationCacheMode = Microsoft.UI.Xaml.Navigation.NavigationCacheMode.Required;
         this.DataContext = ViewModel;
 
-        ViewModel.PropertyChanged += (s, e) =>
+        _propChangedHandler = (s, e) =>
         {
             if (e.PropertyName == nameof(ViewModel.IsScanning) || e.PropertyName == nameof(ViewModel.IsCleaning))
             {
                 this.DispatcherQueue?.TryEnqueue(() => UpdateProgressOverlayState());
             }
         };
+        ViewModel.PropertyChanged += _propChangedHandler;
 
-        this.Loaded += (s, e) =>
+        _loadedHandler = (s, e) =>
         {
             UpdateProgressOverlayState();
             TranslationManager.Instance.Translate(this);
             UpdateResponsiveLayout(this.ActualWidth);
-        };
 
-        var langHandler = new EventHandler((s, e) =>
+            if (ScanJunkBtn != null) FluidAnimationHelper.ApplyButtonPressPhysics(ScanJunkBtn);
+            if (CleanJunkBtn != null) FluidAnimationHelper.ApplyButtonPressPhysics(CleanJunkBtn);
+        };
+        this.Loaded += _loadedHandler;
+
+        _langChangedHandler = (s, e) =>
         {
             this.DispatcherQueue?.TryEnqueue(() => TranslationManager.Instance.Translate(this));
-        });
-        TranslationManager.Instance.LanguageChanged += langHandler;
-        this.Unloaded += (s, e) => TranslationManager.Instance.LanguageChanged -= langHandler;
+        };
+        TranslationManager.Instance.LanguageChanged += _langChangedHandler;
 
-        this.SizeChanged += (s, e) =>
+        _sizeChangedHandler = (s, e) =>
         {
             UpdateResponsiveLayout(e.NewSize.Width);
+        };
+        this.SizeChanged += _sizeChangedHandler;
+
+        this.Unloaded += (s, e) =>
+        {
+            this.Loaded -= _loadedHandler;
+            TranslationManager.Instance.LanguageChanged -= _langChangedHandler;
+            if (_propChangedHandler != null) ViewModel.PropertyChanged -= _propChangedHandler;
+            if (_sizeChangedHandler != null) this.SizeChanged -= _sizeChangedHandler;
         };
     }
 
@@ -81,32 +99,7 @@ public sealed partial class JunkPage : Page
             }
         }
 
-        // 2. Header Action Buttons Panel
-        if (HeaderCol0 != null && HeaderCol1 != null && HeaderActionsPanel != null)
-        {
-            if (width >= 800)
-            {
-                HeaderCol0.Width = new GridLength(1, GridUnitType.Star);
-                HeaderCol1.Width = GridLength.Auto;
-                Grid.SetRow(HeaderActionsPanel, 0);
-                Grid.SetColumn(HeaderActionsPanel, 1);
-                Grid.SetColumnSpan(HeaderActionsPanel, 1);
-                HeaderActionsPanel.Margin = new Thickness(0);
-                HeaderActionsPanel.HorizontalAlignment = HorizontalAlignment.Right;
-            }
-            else
-            {
-                HeaderCol0.Width = new GridLength(1, GridUnitType.Star);
-                HeaderCol1.Width = new GridLength(0, GridUnitType.Pixel);
-                Grid.SetRow(HeaderActionsPanel, 1);
-                Grid.SetColumn(HeaderActionsPanel, 0);
-                Grid.SetColumnSpan(HeaderActionsPanel, 2);
-                HeaderActionsPanel.Margin = new Thickness(0, 12, 0, 0);
-                HeaderActionsPanel.HorizontalAlignment = HorizontalAlignment.Left;
-            }
-        }
-
-        // 3. Locking Apps Banner Actions
+        // 2. Locking Apps Banner Actions (Header responsiveness handled internally by AuraPageHeader)
         if (LockingCol2 != null && LockingActionsPanel != null)
         {
             if (width >= 800)
@@ -134,27 +127,23 @@ public sealed partial class JunkPage : Page
         ViewModel.Initialize();
         var dialogService = App.Services.GetService<IDialogService>();
         dialogService?.SetXamlRoot(this.XamlRoot);
+        TranslationManager.Instance.LanguageChanged -= _langChangedHandler;
+        TranslationManager.Instance.LanguageChanged += _langChangedHandler;
+        TranslationManager.Instance.Translate(this);
     }
 
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
-        try
-        {
-            WinCarePro.Core.Helpers.Animation3DHelper.Stop3DScanEffect(this);
-        }
-        catch { }
+        TranslationManager.Instance.LanguageChanged -= _langChangedHandler;
         ViewModel.Cleanup();
     }
 
     private async void OnScanJunkClick(object sender, RoutedEventArgs e)
     {
         var btn = ScanJunkBtn ?? (sender as Button);
-        if (btn != null) FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.05f, 300);
-
         try
         {
-            WinCarePro.Core.Helpers.Animation3DHelper.Start3DScanEffect(this, Windows.UI.Color.FromArgb(220, 167, 139, 250));
             await UiLoadingHelper.ExecuteWithLoadingAsync(
                 btn, ScanJunkRing, ScanJunkText, ScanJunkIcon,
                 "Scanning Debris...", "Scan Directories",
@@ -166,12 +155,7 @@ public sealed partial class JunkPage : Page
         }
         finally
         {
-            try
-            {
-                WinCarePro.Core.Helpers.Animation3DHelper.Stop3DScanEffect(this);
-                if (btn != null) WinCarePro.Core.Helpers.Animation3DHelper.Trigger3DOptimizeBurst(btn, Windows.UI.Color.FromArgb(255, 167, 139, 250));
-            }
-            catch { }
+            if (btn != null) FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.05f, 260);
         }
 
         ViewModel.FinalizeScan();
@@ -184,7 +168,6 @@ public sealed partial class JunkPage : Page
 
         try
         {
-            WinCarePro.Core.Helpers.Animation3DHelper.Start3DScanEffect(this, Windows.UI.Color.FromArgb(220, 16, 185, 129));
             await UiLoadingHelper.ExecuteWithLoadingAsync(
                 btn, CleanJunkRing, CleanJunkText, CleanJunkIcon,
                 "Cleaning Debris...", "Clean Now",
@@ -222,16 +205,7 @@ public sealed partial class JunkPage : Page
         }
         finally
         {
-            try
-            {
-                WinCarePro.Core.Helpers.Animation3DHelper.Stop3DScanEffect(this);
-                if (btn != null)
-                {
-                    WinCarePro.Core.Helpers.Animation3DHelper.Trigger3DOptimizeBurst(this, Windows.UI.Color.FromArgb(255, 16, 185, 129));
-                    WinCarePro.Core.Helpers.AnimationHelper.StartSuccessPopAnimation(btn, 1.10f, 400);
-                }
-            }
-            catch { }
+            if (btn != null) FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.08f, 320);
         }
 
         ViewModel.FinalizeClean();

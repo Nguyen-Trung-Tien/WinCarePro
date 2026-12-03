@@ -142,14 +142,20 @@ public partial class NetworkEngine
                 {
                     procDict[p.Id] = p.ProcessName;
                 }
-                catch { }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                    // Process exited during native connection snapshot
+                }
                 finally
                 {
                     p.Dispose();
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("NetworkEngine.GetRunningProcessNames", ex);
+        }
         return procDict;
     }
 

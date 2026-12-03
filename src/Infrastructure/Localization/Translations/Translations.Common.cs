@@ -26,6 +26,13 @@ public partial class TranslationManager
         vi["Visual disk breakdown & folder hierarchy analysis."] = "Phân tích trực quan dung lượng ổ đĩa & cấu trúc thư mục.";
         vi["Preparing"] = "Đang chuẩn bị";
         vi["Cancelling"] = "Đang hủy";
+        vi["Cancelling..."] = "Đang hủy...";
+        vi["Operation cancelled by user."] = "Tác vụ đã bị người dùng hủy.";
+        vi["Auditing junk directories, registry orphans, and app leftovers..."] = "Đang kiểm tra thư mục rác, registry mồ côi và tệp thừa...";
+        vi["Scanning orphaned registry keys..."] = "Đang quét các khóa registry mồ côi...";
+        vi["Auditing application leftovers..."] = "Đang kiểm tra các tệp ứng dụng thừa...";
+        vi["Cleaning selected clutter..."] = "Đang dọn dẹp các mục đã chọn...";
+        vi["Cleanup successfully completed."] = "Dọn dẹp hoàn tất thành công.";
         vi["APPLICATIONS"] = "ỨNG DỤNG";
         vi["CLEAN & REPAIR"] = "DỌN DẸP & SỬA LỖI";
         vi["CLEAN &amp; REPAIR"] = "DỌN DẸP & SỬA LỖI";
@@ -524,7 +531,7 @@ public partial class TranslationManager
         vi["Critical Storage Alert"] = "Cảnh báo lưu trữ nguy cấp";
         vi["Low Battery Threshold"] = "Ngưỡng pin thấp";
         vi["Battery level is below 20%. Background maintenance deferred to conserve power."] = "Mức pin dưới 20%. Tác vụ bảo trì nền được tạm hoãn để tiết kiệm năng lượng.";
-        vi["v5.2.0 (Polaris)"] = "v5.2.0 (Polaris)";
+        vi["v6.0.0 (Polaris)"] = "v6.0.0 (Polaris)";
         vi["Aura Fluidic 3.0 & Intelligent Diagnostic Sentinel Suite"] = "Kiến Trúc Aura Fluidic 3.0 & Bộ Phòng Thủ Trí Tuệ Nhân Tạo";
         vi["Action(s)"] = "Yêu cầu xử lý";
         vi["Review Apps"] = "Xem ứng dụng";
@@ -565,5 +572,33 @@ public partial class TranslationManager
         vi["Cleaned & Optimized"] = "Đã tối ưu gọn gàng";
         vi["[!] Windows Update"] = "[!] Dịch vụ cập nhật";
         vi["Largest Footprint"] = "Chiếm nhiều dung lượng nhất";
+        vi["Dismiss Notification"] = "Đóng thông báo";
+        if (en != null) en["Dismiss Notification"] = "Dismiss Notification";
+        vi["System Cleaner"] = "Dọn dẹp hệ thống";
+        if (en != null) en["System Cleaner"] = "System Cleaner";
+        vi["App Manager"] = "Quản lý ứng dụng";
+        if (en != null) en["App Manager"] = "App Manager";
+        vi["Security & Health"] = "Bảo mật & Sức khỏe";
+        if (en != null) en["Security & Health"] = "Security & Health";
+        vi["Security &amp; Health"] = "Bảo mật & Sức khỏe";
+        if (en != null) en["Security &amp; Health"] = "Security &amp; Health";
+        vi["CPU"] = "CPU";
+        if (en != null) en["CPU"] = "CPU";
+        vi["RAM Usage Monitor — Click to view Dashboard memory metrics"] = "Giám sát sử dụng RAM — Nhấp để xem số liệu bộ nhớ trên Bảng điều khiển";
+        if (en != null) en["RAM Usage Monitor — Click to view Dashboard memory metrics"] = "RAM Usage Monitor — Click to view Dashboard memory metrics";
+        vi["Scan Now"] = "Quét ngay";
+        if (en != null) en["Scan Now"] = "Scan Now";
+        vi["Ready to audit. Click 'Scan Clutter' to inspect temporary files and registry leftovers."] = "Hệ thống sẵn sàng. Nhấn 'Quét hệ thống' để kiểm tra tệp rác và tệp thừa.";
+        if (en != null) en["Ready to audit. Click 'Scan Clutter' to inspect temporary files and registry leftovers."] = "Ready to audit. Click 'Scan Clutter' to inspect temporary files and registry leftovers.";
+        vi["Application configuration, backup rollback manager, and SQLite audit logs."] = "Cấu hình ứng dụng, trình quản lý khôi phục bản sao lưu và nhật ký kiểm toán SQLite.";
+        vi["Manage and uninstall desktop and Store applications with deep leftover sweep."] = "Quản lý và gỡ cài đặt ứng dụng Desktop & Store kèm quét sạch tàn dư chuyên sâu.";
+        vi["Scan, detect and update third-party apps and Windows components."] = "Quét, phát hiện và cập nhật ứng dụng bên thứ ba cùng các thành phần Windows.";
+        vi["Unified cleanup for temporary junk, system cache, and remnant app files."] = "Dọn dẹp hợp nhất tệp rác tạm thời, bộ nhớ đệm hệ thống và tệp ứng dụng dư thừa.";
+        vi["Windows component doctor, SFC/DISM repairs, Windows Update Fixer, and restore points."] = "Chẩn đoán thành phần Windows, sửa lỗi SFC/DISM, khắc phục Windows Update và điểm khôi phục.";
+        vi["Click to view real-time CPU diagnostics and telemetry on the Dashboard."] = "Nhấn để xem chẩn đoán và thông số CPU thời gian thực trên Bảng điều khiển.";
+        vi["Click to view real-time memory metrics on the Dashboard."] = "Nhấn để xem thông số bộ nhớ thời gian thực trên Bảng điều khiển.";
+        vi["Open menu for theme, user guide, and power controls."] = "Mở menu giao diện, hướng dẫn sử dụng và điều khiển nguồn.";
+        vi["Open notification center and review recent system alerts."] = "Mở trung tâm thông báo và xem lại các cảnh báo hệ thống gần đây.";
+        vi["Dismisses this alert toast."] = "Đóng thẻ thông báo này.";
     }
 }

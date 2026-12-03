@@ -39,7 +39,12 @@ public class SystemEngine
     {
         string arguments = repair ? "/scannow" : "/verifyonly";
         Log($"Starting SFC tool (sfc {arguments})...");
-        if (!IsUserAnAdmin())
+        var preflight = SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
+        if (!preflight.CanProceed)
+        {
+            Log($"PREFLIGHT WARNING: {preflight.WarningMessage} {preflight.ActionSuggestion}");
+        }
+        else if (!IsUserAnAdmin())
         {
             Log("WARNING: System Repair Center is not running with Administrator privileges. SFC scan may require elevation.");
         }
@@ -107,7 +112,12 @@ public class SystemEngine
         };
 
         Log($"Starting DISM tool (dism {arguments})...");
-        if (!IsUserAnAdmin())
+        var preflight = SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
+        if (!preflight.CanProceed)
+        {
+            Log($"PREFLIGHT WARNING: {preflight.WarningMessage} {preflight.ActionSuggestion}");
+        }
+        else if (!IsUserAnAdmin())
         {
             Log("WARNING: System Repair Center is not running with Administrator privileges. DISM requires elevation.");
         }
@@ -304,10 +314,10 @@ public class SystemEngine
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    // Validate service name to prevent command injection
-                    if (!Core.Helpers.ProcessRunner.IsValidServiceName(svc))
+                    // Validate service name and critical-service guard to prevent command injection and OS lockups
+                    if (!Core.Helpers.ProcessRunner.IsValidServiceName(svc) || !SafePreflightGuard.IsSafeToTouchService(svc))
                     {
-                        Log($"Skipping invalid service name: {svc}");
+                        Log($"Skipping protected or invalid service name: {svc}");
                         continue;
                     }
 
@@ -435,16 +445,28 @@ public class SystemEngine
                                 {
                                     if (key.GetValue(val) != null)
                                     {
-                                        Log($"Policy restriction found: {root.Name}\\{path}\\{val}. Removing limit...");
+                                        string hivePrefix = root == Registry.LocalMachine ? "HKLM" : "HKCU";
+                                        string fullKeyPath = $@"{hivePrefix}\{path}";
+                                        if (!SafeRegistryGuard.IsSafeToDeleteValue(fullKeyPath, val))
+                                        {
+                                            Log($"Safety Warning: Skipped protected registry value: {fullKeyPath}\\{val}");
+                                            continue;
+                                        }
+
+                                        try { RegistryBackupEngine.BackupKey(fullKeyPath); }
+                                        catch (Exception bkpEx) { WinCarePro.Infrastructure.Logging.CrashLogger.LogException("SystemEngine.BackupPolicyKey", bkpEx); }
+
+                                        Log($"Policy restriction found: {fullKeyPath}\\{val}. Removing limit...");
                                         key.DeleteValue(val);
                                         fixedCount++;
                                     }
                                 }
                             }
                         }
-                        catch
+                        catch (Exception ex)
                         {
-                            // Permissions check failed for specific key (common in HKLM if not full admin), skip
+                            // Permissions check failed for specific key (common in HKLM if not full admin), log and skip
+                            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("SystemEngine.FixPolicyRestrictions", ex);
                         }
                     }
                 }
@@ -462,7 +484,10 @@ public class SystemEngine
                         fixedCount++;
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Log($"Notice: Failed to repair .exe association: {ex.Message}");
+                }
 
                 try
                 {
@@ -474,7 +499,10 @@ public class SystemEngine
                         fixedCount++;
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Log($"Notice: Failed to repair .lnk association: {ex.Message}");
+                }
 
                 ProgressChanged?.Invoke(100);
                 if (fixedCount > 0)

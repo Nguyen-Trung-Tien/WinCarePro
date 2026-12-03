@@ -7,6 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:local="using:WinCarePro.Views"
     xmlns:helpers="using:WinCarePro.Core.Helpers"
+    xmlns:controls="using:WinCarePro.Presentation.Controls"
     UseLayoutRounding="True"
     mc:Ignorable="d">
 
@@ -14,7 +15,34 @@
         <CollectionViewSource x:Name="GroupedNotificationsCVS" IsSourceGrouped="True" />
     </Page.Resources>
 
-    <Grid Padding="24,18" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <Page.Transitions>
+        <TransitionCollection>
+            <NavigationThemeTransition>
+                <NavigationThemeTransition.DefaultNavigationTransitionInfo>
+                    <EntranceNavigationTransitionInfo />
+                </NavigationThemeTransition.DefaultNavigationTransitionInfo>
+            </NavigationThemeTransition>
+            <EntranceThemeTransition FromVerticalOffset="24" />
+        </TransitionCollection>
+    </Page.Transitions>
+
+    <Grid Background="{ThemeResource AppDeepObsidianBackground}">
+        <!-- Ambient Mesh Glow (Deep Obsidian Canvas with Cyan/Indigo Luminous Atmosphere in Dark Mode) -->
+        <Grid x:Name="AmbientMeshGlowGrid" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <!-- Top-Left Radial Mesh Glow (Cyan #00D2FF &amp; Indigo #7B2CBF) -->
+            <Rectangle HorizontalAlignment="Left" VerticalAlignment="Top"
+                       Width="720" Height="540" Margin="-100,-100,0,0"
+                       Opacity="0.12"
+                       Fill="{StaticResource AppAmbientMeshGlowBrush}" />
+
+            <!-- Bottom-Right Subtle Accent Glow -->
+            <Rectangle HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Width="560" Height="440" Margin="0,0,-80,-80"
+                       Opacity="0.08"
+                       Fill="{StaticResource AppSecondaryMeshGlowBrush}" />
+        </Grid>
+
+        <Grid Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutVisualStates">
                 <!-- Wide Layout: Viewport Width >= 1050px -->
@@ -50,55 +78,49 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Standard Flat Page Header (Synchronized with all pages) -->
-        <Grid Grid.Row="0" Margin="0,0,0,14">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!-- Unified Aura Page Header -->
+        <controls:AuraPageHeader
+            x:Name="PageHeader"
+            Grid.Row="0"
+            IconGlyph="&#xEA8F;"
+            IconBackground="{StaticResource PrimaryAccentGradient}"
+            IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+            Title="{Binding Source='Notifications &amp; Activity Log', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='System telemetry alerts, diagnostic logs &amp; operation records.', Converter={StaticResource TranslationConverter}}">
+            <controls:AuraPageHeader.RightContent>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <!-- Segmented Tabs -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" Padding="3" CornerRadius="8">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="BtnTabAlerts" Click="OnTabAlertsClick" Style="{StaticResource ActivePresetChipButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE7BA;" FontSize="12"/>
+                                    <TextBlock Text="{Binding Source='System Alerts', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
 
-            <!-- Left: Title & Subtitle -->
-            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                <TextBlock x:Name="PageTitleTextBlock" Text="Notifications &amp; Activity Log"
-                           Style="{StaticResource PageHeaderTitleStyle}" VerticalAlignment="Center"/>
-                <TextBlock x:Name="PageSubtitleTextBlock" Text="System telemetry alerts, diagnostic logs &amp; operation records."
-                           Style="{StaticResource PageHeaderSubtitleStyle}"/>
-            </StackPanel>
-
-            <!-- Center/Right: Segmented Tabs -->
-            <Border Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,10,0"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" Padding="3" CornerRadius="8">
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <Button x:Name="BtnTabAlerts" Click="OnTabAlertsClick" Style="{StaticResource ActivePresetChipButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE7BA;" FontSize="12"/>
-                            <TextBlock Text="System Alerts" FontSize="12" FontWeight="SemiBold"/>
+                            <Button x:Name="BtnTabLogs" Click="OnTabLogsClick" Style="{StaticResource InactivePresetChipButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE81C;" FontSize="12"/>
+                                    <TextBlock Text="{Binding Source='Activity History', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
-                    </Button>
+                    </Border>
 
-                    <Button x:Name="BtnTabLogs" Click="OnTabLogsClick" Style="{StaticResource InactivePresetChipButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                    <!-- Quick Action Controls -->
+                    <Button x:Name="HeaderRefreshBtn" Click="OnRefreshClick" Style="{StaticResource StandardSecondaryButtonStyle}" Height="34" Padding="14,0" CornerRadius="8"
+                            ToolTipService.ToolTip="{Binding Source='Refresh Telemetry &amp; Logs', Converter={StaticResource TranslationConverter}}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE81C;" FontSize="12"/>
-                            <TextBlock Text="Activity History" FontSize="12" FontWeight="SemiBold"/>
+                            <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{StaticResource PrimaryAccentBrush}"/>
+                            <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
-            </Border>
-
-            <!-- Quick Action Controls -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <Button x:Name="HeaderRefreshBtn" Click="OnRefreshClick" Style="{StaticResource StandardSecondaryButtonStyle}" Height="34" Padding="14,0" CornerRadius="8"
-                        ToolTipService.ToolTip="Refresh Telemetry &amp; Logs">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{StaticResource PrimaryAccentBrush}"/>
-                        <TextBlock Text="Refresh" FontSize="12" FontWeight="SemiBold"/>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
+            </controls:AuraPageHeader.RightContent>
+        </controls:AuraPageHeader>
 
         <!-- Smart Hero Deck: 3-Card Bento Metric Grid (Collapsed to eliminate redundant stat cards) -->
         <Grid x:Name="HeroBentoGrid" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,14" ColumnSpacing="12" RowSpacing="12">
@@ -146,8 +168,8 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="#1810B981" VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xEA1F;" FontSize="15" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="{ThemeResource AuraBadgeGoodBg}" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xEA1F;" FontSize="15" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                         <TextBlock Text="Operations Today" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -155,7 +177,7 @@
                     </StackPanel>
                     <Border Grid.Column="2" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Ellipse Width="6" Height="6" Fill="#FF10B981" VerticalAlignment="Center"/>
+                            <Ellipse Width="6" Height="6" Fill="{ThemeResource AuraAccentGoodBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="Protected" FontSize="10.5" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                         </StackPanel>
                     </Border>
@@ -172,8 +194,8 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="#183B82F6" VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xE916;" FontSize="15" Foreground="#FF3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="{ThemeResource AuraBadgeInfoBg}" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE916;" FontSize="15" Foreground="{ThemeResource AuraBadgeInfoFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                         <TextBlock Text="Live Telemetry Pulse" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -307,8 +329,8 @@
                                                         <TextBlock Text="{Binding Source}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                                     </Border>
                                                     <!-- NEW Badge with Soft Glow -->
-                                                    <Border Visibility="{Binding UnreadVisibility}" Background="#20EF4444" BorderBrush="#50EF4444" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
-                                                        <TextBlock Text="NEW" FontSize="9.5" FontWeight="Bold" Foreground="#FFEF4444"/>
+                                                    <Border Visibility="{Binding UnreadVisibility}" Background="{ThemeResource AuraBadgeCriticalBg}" BorderBrush="{ThemeResource AuraBadgeCriticalBorder}" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
+                                                        <TextBlock Text="NEW" FontSize="9.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeCriticalFg}"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding Message}" FontFamily="Segoe UI Variable Text" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" LineHeight="17"/>
@@ -347,9 +369,9 @@
                 <!-- Empty State (Cyber Zen Shield) -->
                 <StackPanel x:Name="NotificationsEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Visibility="Collapsed" Margin="0,48,0,48">
                     <Grid Width="84" Height="84" HorizontalAlignment="Center">
-                        <Border Width="84" Height="84" CornerRadius="42" Background="#0C10B981" BorderBrush="#2510B981" BorderThickness="1"/>
-                        <Border Width="56" Height="56" CornerRadius="28" Background="#1810B981" BorderBrush="#3510B981" BorderThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE73E;" FontSize="24" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="84" Height="84" CornerRadius="42" Background="{ThemeResource AuraTintGoodBrush}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1"/>
+                        <Border Width="56" Height="56" CornerRadius="28" Background="{ThemeResource AuraBadgeGoodBg}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE73E;" FontSize="24" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
                     <StackPanel Spacing="4" HorizontalAlignment="Center">
@@ -523,8 +545,8 @@
                         <!-- Activity Log Empty State -->
                         <StackPanel x:Name="LogsEmptyState" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Visibility="Collapsed" Margin="0,48,0,48">
                             <Grid Width="84" Height="84" HorizontalAlignment="Center">
-                                <Border Width="84" Height="84" CornerRadius="42" Background="#0C8B5CF6" BorderBrush="#258B5CF6" BorderThickness="1"/>
-                                <Border Width="56" Height="56" CornerRadius="28" Background="#188B5CF6" BorderBrush="#358B5CF6" BorderThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Border Width="84" Height="84" CornerRadius="42" Background="{ThemeResource AuraTintPurpleBrush}" BorderBrush="{ThemeResource AuraBadgePurpleBorder}" BorderThickness="1"/>
+                                <Border Width="56" Height="56" CornerRadius="28" Background="{ThemeResource AuraBadgePurpleBg}" BorderBrush="{ThemeResource AuraBadgePurpleBorder}" BorderThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <FontIcon Glyph="&#xE9D9;" FontSize="24" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </Grid>
@@ -537,6 +559,7 @@
                 </Border>
             </Grid>
         </Grid>
+    </Grid>
     </Grid>
 </Page>
 

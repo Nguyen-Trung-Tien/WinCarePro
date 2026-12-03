@@ -19,6 +19,7 @@ namespace WinCarePro.Views;
 
 public sealed partial class SettingsPage : Page
 {
+    public WinCarePro.ViewModels.SettingsViewModel ViewModel { get; }
     private bool _loadingSettings = true; // Guard initialization events from saving settings early
     private DispatcherQueueTimer? _aboutTelemetryTimer;
 
@@ -34,6 +35,8 @@ public sealed partial class SettingsPage : Page
 
     public SettingsPage()
     {
+        ViewModel = (App.Services?.GetService(typeof(WinCarePro.ViewModels.SettingsViewModel)) as WinCarePro.ViewModels.SettingsViewModel)
+                    ?? new WinCarePro.ViewModels.SettingsViewModel();
         InitializeComponent();
         this.NavigationCacheMode = Microsoft.UI.Xaml.Navigation.NavigationCacheMode.Required;
 
@@ -68,6 +71,24 @@ public sealed partial class SettingsPage : Page
                 DeviceOsInfoText.Text = $"{Environment.OSVersion.VersionString} • {(Environment.Is64BitOperatingSystem ? "64-bit Architecture".T() : "32-bit Architecture".T())}";
             }
 
+            // Dynamically populate version tags from SettingsViewModel (SSOT)
+            if (DistributionVersionBadge != null)
+            {
+                DistributionVersionBadge.Text = ViewModel.AppVersion;
+            }
+            if (AboutVersionBadge != null)
+            {
+                AboutVersionBadge.Text = ViewModel.VersionWithCodename;
+            }
+            if (AboutSystemBadge != null)
+            {
+                AboutSystemBadge.Text = ViewModel.SystemBadgeText;
+            }
+            if (WhatsNewBadgeText != null)
+            {
+                WhatsNewBadgeText.Text = $"What's New in {ViewModel.AppVersion}".T();
+            }
+
             // Sync with current theme on load
             bool isDark = ThemeManager.Instance.CurrentTheme == ElementTheme.Dark;
             ApplyThemeCardSelection(isDark);
@@ -89,7 +110,22 @@ public sealed partial class SettingsPage : Page
                 WinCarePro.Infrastructure.Logging.CrashLogger.LogMessage("SettingsPage", $"NetworkChange registration skipped: {netEx.Message}");
             }
 
-            try { PulsingUpdateGlowAnimation?.Begin(); } catch { }
+            try { PulsingUpdateGlowAnimation?.Begin(); }
+            catch (Exception animEx) { WinCarePro.Infrastructure.Logging.CrashLogger.LogException("SettingsPage.PulsingUpdateGlowAnimation", animEx); }
+
+            if (LightThemeCard != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(LightThemeCard);
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(LightThemeCard);
+            }
+            if (DarkThemeCard != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(DarkThemeCard);
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(DarkThemeCard);
+            }
+            if (UpdateStatusCard != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(UpdateStatusCard);
+            if (AboutHeroCard != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(AboutHeroCard);
+            if (DeveloperPortfolioCard != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(DeveloperPortfolioCard);
 
             // Start live process telemetry for About section
             UpdateAboutTelemetry();
@@ -129,6 +165,10 @@ public sealed partial class SettingsPage : Page
     protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        if (_aboutTelemetryTimer != null && !_aboutTelemetryTimer.IsRunning)
+        {
+            _aboutTelemetryTimer.Start();
+        }
         if (e.Parameter is int sectionIndex)
         {
             SelectSection(sectionIndex);
@@ -142,6 +182,18 @@ public sealed partial class SettingsPage : Page
                 SelectSection(10);
             }
         }
+    }
+
+    protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+        _aboutTelemetryTimer?.Stop();
+        try
+        {
+            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= OnNetworkStatusChanged;
+            System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+        }
+        catch { }
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
@@ -445,8 +497,16 @@ public sealed partial class SettingsPage : Page
             {
                 await Task.Run(() =>
                 {
-                    var engine = new WinCarePro.Engines.StartupEngine();
-                    engine.RegisterScheduledMaintenanceTask(AutoScanToggle.IsOn);
+                    var scheduler = new WinCarePro.Services.Implementations.MaintenanceSchedulerService();
+                    if (AutoScanToggle.IsOn)
+                    {
+                        string exe = Environment.ProcessPath ?? "";
+                        scheduler.ScheduleTask("WinCarePro_Maintenance", exe, "--autoclean", DateTime.Today.AddHours(3), "WEEKLY");
+                    }
+                    else
+                    {
+                        scheduler.DeleteTask("WinCarePro_Maintenance");
+                    }
                 });
             }
             catch { }
@@ -459,8 +519,16 @@ public sealed partial class SettingsPage : Page
         {
             try
             {
-                var engine = new WinCarePro.Engines.StartupEngine();
-                engine.RegisterScheduledMaintenanceTask(AutoScanToggle.IsOn);
+                var scheduler = new WinCarePro.Services.Implementations.MaintenanceSchedulerService();
+                if (AutoScanToggle.IsOn)
+                {
+                    string exe = Environment.ProcessPath ?? "";
+                    scheduler.ScheduleTask("WinCarePro_Maintenance", exe, "--autoclean", DateTime.Today.AddHours(3), "WEEKLY");
+                }
+                else
+                {
+                    scheduler.DeleteTask("WinCarePro_Maintenance");
+                }
             }
             catch { }
         }
@@ -567,8 +635,13 @@ public sealed partial class SettingsPage : Page
 
         try
         {
-            var engine = new WinCarePro.Engines.StartupEngine();
-            engine.RegisterScheduledMaintenanceTask(AutoScanToggle.IsOn);
+            if (AutoScanToggle.IsOn)
+            {
+                var scheduler = new WinCarePro.Services.Implementations.MaintenanceSchedulerService();
+                string exe = Environment.ProcessPath ?? "";
+                string frequencyStr = freq == 0 ? "DAILY" : "WEEKLY";
+                scheduler.ScheduleTask("WinCarePro_Maintenance", exe, "--autoclean", DateTime.Today.AddHours(3), frequencyStr);
+            }
         }
         catch { }
     }

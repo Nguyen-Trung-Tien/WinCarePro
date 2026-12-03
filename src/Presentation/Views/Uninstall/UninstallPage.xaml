@@ -8,6 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:WinCarePro.Models"
     xmlns:helpers="using:WinCarePro.Core.Helpers"
+    xmlns:controls="using:WinCarePro.Presentation.Controls"
     mc:Ignorable="d">
 
     <Page.KeyboardAccelerators>
@@ -15,7 +16,34 @@
         <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnFindAcceleratorInvoked"/>
     </Page.KeyboardAccelerators>
 
-    <Grid Padding="24,18" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <Page.Transitions>
+        <TransitionCollection>
+            <NavigationThemeTransition>
+                <NavigationThemeTransition.DefaultNavigationTransitionInfo>
+                    <EntranceNavigationTransitionInfo />
+                </NavigationThemeTransition.DefaultNavigationTransitionInfo>
+            </NavigationThemeTransition>
+            <EntranceThemeTransition FromVerticalOffset="24" />
+        </TransitionCollection>
+    </Page.Transitions>
+
+    <Grid Background="{ThemeResource AppDeepObsidianBackground}">
+        <!-- Ambient Mesh Glow (Deep Obsidian Canvas with Cyan/Indigo Luminous Atmosphere in Dark Mode) -->
+        <Grid x:Name="AmbientMeshGlowGrid" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <!-- Top-Left Radial Mesh Glow (Cyan #00D2FF &amp; Indigo #7B2CBF) -->
+            <Rectangle HorizontalAlignment="Left" VerticalAlignment="Top"
+                       Width="720" Height="540" Margin="-100,-100,0,0"
+                       Opacity="0.12"
+                       Fill="{StaticResource AppAmbientMeshGlowBrush}" />
+
+            <!-- Bottom-Right Subtle Accent Glow -->
+            <Rectangle HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Width="560" Height="440" Margin="0,0,-80,-80"
+                       Opacity="0.08"
+                       Fill="{StaticResource AppSecondaryMeshGlowBrush}" />
+        </Grid>
+
+        <Grid Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutVisualStates">
                 <!-- Wide Layout: Viewport Width >= 1050px -->
@@ -36,14 +64,6 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="HeaderCol0.Width" Value="*" />
-                        <Setter Target="HeaderCol1.Width" Value="0" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Row)" Value="1" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Column)" Value="0" />
-                        <Setter Target="HeaderActionsPanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.Margin" Value="0,12,0,0" />
-                        <Setter Target="HeaderActionsPanel.HorizontalAlignment" Value="Left" />
-
                         <Setter Target="FiltersCol0.Width" Value="*" />
                         <Setter Target="FiltersCol1.Width" Value="0" />
                         <Setter Target="FilterStack.(Grid.Row)" Value="1" />
@@ -62,51 +82,53 @@
             <RowDefinition Height="*" />    <!-- 3: Master-Detail List Area -->
         </Grid.RowDefinitions>
 
-        <!-- 0. Page Header (Modernized Next-Gen Studio Layout) -->
-        <Grid Grid.Row="0" Margin="0,0,0,14">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="HeaderCol0" Width="*" />
-                <ColumnDefinition x:Name="HeaderCol1" Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!-- 0. Unified Aura Page Header -->
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            IconGlyph="&#xE71D;"
+            IconBackground="{StaticResource PrimaryAccentGradient}"
+            IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+            Title="{Binding Source='App Uninstaller', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='Manage &amp; uninstall installed applications.', Converter={StaticResource TranslationConverter}}">
+            <controls:AuraPageHeader.RightContent>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button Style="{StaticResource CyberTactileButtonStyle}" Click="OnCleanBloatwareClick" Visibility="{x:Bind GetBloatwareNoticeVisibility(ViewModel.IsBloatwareDetected), Mode=OneWay}" CornerRadius="8" Padding="14,8" ToolTipService.ToolTip="Select and queue all detected bloatware applications">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="{ThemeResource AppStatusDangerBrush}" />
+                            <TextBlock Text="{Binding Source='Select Bloatware', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
+                        </StackPanel>
+                    </Button>
 
-            <!-- Left: Title & Subtitle -->
-            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
-                <TextBlock Text="App Uninstaller" Style="{StaticResource PageHeaderTitleStyle}" VerticalAlignment="Center"/>
-                <TextBlock Text="Manage &amp; uninstall installed applications." Style="{StaticResource PageHeaderSubtitleStyle}"/>
-            </StackPanel>
+                    <Button Style="{StaticResource DefaultButtonStyle}" Click="OnExportAppsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" Padding="12,8" CornerRadius="8" ToolTipService.ToolTip="Export applications list to CSV report" AutomationProperties.Name="Export Apps List">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xEDE1;" FontSize="13" Foreground="{ThemeResource SystemAccentColor}" />
+                            <TextBlock Text="{Binding Source='Export List', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
 
-            <!-- Right: Async Scan & Smart Bloatware Action Buttons -->
-            <StackPanel x:Name="HeaderActionsPanel" Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <Button Style="{StaticResource CyberTactileButtonStyle}" Click="OnCleanBloatwareClick" Visibility="{x:Bind GetBloatwareNoticeVisibility(ViewModel.IsBloatwareDetected), Mode=OneWay}" CornerRadius="8" Padding="14,8" ToolTipService.ToolTip="Select and queue all detected bloatware applications">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="{ThemeResource AppStatusDangerBrush}" />
-                        <TextBlock Text="Select Bloatware" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
-                    </StackPanel>
-                </Button>
+                    <Button x:Name="ReloadBtn" Style="{StaticResource DefaultButtonStyle}" Click="OnReloadAppsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" MinWidth="130" Padding="14,8" CornerRadius="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ProgressRing x:Name="ScanAppsRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" VerticalAlignment="Center"/>
+                            <FontIcon x:Name="ScanAppsIcon" Glyph="&#xE72C;" FontSize="13" />
+                            <TextBlock x:Name="ScanAppsText" Text="{Binding Source='Refresh Apps', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </controls:AuraPageHeader.RightContent>
+        </controls:AuraPageHeader>
 
-                <Button Style="{StaticResource DefaultButtonStyle}" Click="OnExportAppsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" Padding="12,8" CornerRadius="8" ToolTipService.ToolTip="Export applications list to CSV report" AutomationProperties.Name="Export Apps List" helpers:AnimationHelper.HoverScale="1.03" helpers:AnimationHelper.PressedScale="0.97">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xEDE1;" FontSize="13" Foreground="{ThemeResource SystemAccentColor}" />
-                        <TextBlock Text="Export List" FontSize="12" FontWeight="SemiBold" />
-                    </StackPanel>
-                </Button>
+        <!-- 1. Contextual Status Banners (Post-Action Summary) -->
+        <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,14">
+            <!-- Inline Post-Action Summary Card -->
+            <controls:InlineStatusCard
+                CardType="Summary"
+                Title="{Binding Source='Uninstall Summary', Converter={StaticResource TranslationConverter}}"
+                Message="{x:Bind ViewModel.SummaryUninstallText, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.IsSummaryCardVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                IsDismissible="True" />
+        </StackPanel>
 
-                <Button x:Name="ReloadBtn" Style="{StaticResource DefaultButtonStyle}" Click="OnReloadAppsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" MinWidth="130" Padding="14,8" CornerRadius="8"
-                        helpers:AnimationHelper.HoverScale="1.03" helpers:AnimationHelper.PressedScale="0.97">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <ProgressRing x:Name="ScanAppsRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" VerticalAlignment="Center"/>
-                        <FontIcon x:Name="ScanAppsIcon" Glyph="&#xE72C;" FontSize="13" />
-                        <TextBlock x:Name="ScanAppsText" Text="Refresh Apps" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
-
-        <!-- 1. Interactive Cyber-Bento Insights Deck (Collapsed to eliminate duplicate filter bar) -->
+        <!-- Interactive Cyber-Bento Insights Deck (Collapsed to eliminate duplicate filter bar) -->
         <Border Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,16" Style="{StaticResource CockpitBentoCardStyle}" Padding="12,10">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
                 <Grid x:Name="TopStatsGrid" ColumnSpacing="12" MinWidth="720">
@@ -210,8 +232,7 @@
         </Border>
 
         <!-- 2. Smart Command Bar (Instant Search + Segmented Filters + Sorting) -->
-        <Border Grid.Row="2" Margin="0,0,0,16" Style="{StaticResource CockpitBentoCardStyle}" Padding="12,8"
-                helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="2.5" helpers:Animation3DHelper.DepthZ="8">
+        <Border x:Name="CommandBarBorder" Grid.Row="2" Margin="0,0,0,16" Style="{StaticResource CockpitBentoCardStyle}" Padding="12,8">
             <Grid x:Name="FiltersGrid" RowSpacing="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -223,10 +244,10 @@
                     <ColumnDefinition x:Name="FiltersCol1" Width="*" />
                     <ColumnDefinition x:Name="FiltersCol2" Width="Auto" />
                 </Grid.ColumnDefinitions>
-                
+
                 <!-- Instant Search Box -->
                 <TextBox x:Name="AppSearch" PlaceholderText="Search apps..." Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}" VerticalAlignment="Center" Height="34" CornerRadius="8"/>
-                
+
                 <!-- Segmented Pills Controls -->
                 <StackPanel Grid.Column="1" x:Name="FilterStack" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="16,0,0,0">
                     <Button Tag="0" Click="OnFilterPillClick" Style="{StaticResource CyberTactileButtonStyle}" Padding="10,5" CornerRadius="8">
@@ -249,8 +270,8 @@
                     </Button>
                     <Button Tag="5" Click="OnFilterPillClick" Style="{StaticResource CyberTactileButtonStyle}" Padding="10,5" CornerRadius="8">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <FontIcon Glyph="&#xE823;" FontSize="11" Foreground="#FFA78BFA"/>
-                            <TextBlock Text="Least Used" FontSize="11" Foreground="#FFA78BFA"/>
+                            <FontIcon Glyph="&#xE823;" FontSize="11" Foreground="{ThemeResource AuraBadgePurpleFg}"/>
+                            <TextBlock Text="Least Used" FontSize="11" Foreground="{ThemeResource AuraBadgePurpleFg}"/>
                         </StackPanel>
                     </Button>
                     <Button Tag="1" Click="OnFilterPillClick" Style="{StaticResource CyberTactileButtonStyle}" Padding="8,5" CornerRadius="8">
@@ -303,8 +324,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Left: Applications List Card -->
-                <Border x:Name="LeftListBorder" Grid.Column="0" Style="{StaticResource Tilt3DCardStyle}" Padding="12"
-                        helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="3.0" helpers:Animation3DHelper.DepthZ="8">
+                <Border x:Name="LeftListBorder" Grid.Column="0" Style="{StaticResource Tilt3DCardStyle}" Padding="12">
                     <Grid>
                         <ListView Visibility="{x:Bind GetListViewVisibility(ViewModel.IsBusy), Mode=OneWay}" ItemsSource="{x:Bind ViewModel.FilteredApps, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedApp, Mode=TwoWay}" SelectionMode="Single">
                             <ListView.ItemsPanel>
@@ -322,7 +342,7 @@
                                         <ColumnDefinition Width="100" />  <!-- Size -->
                                         <ColumnDefinition Width="Auto" /> <!-- Action Button -->
                                     </Grid.ColumnDefinitions>
-                                    <CheckBox Grid.Column="0" IsChecked="{x:Bind ViewModel.IsAllAppsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" ToolTipService.ToolTip="Select / Deselect All" />
+                                    <CheckBox Grid.Column="0" IsChecked="{x:Bind ViewModel.IsAllAppsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" ToolTipService.ToolTip="{Binding Source='Select / Deselect All', Converter={StaticResource TranslationConverter}}" />
                                     <Border Grid.Column="1" Width="40" Margin="0,0,12,0" Background="Transparent" />
                                     <TextBlock Grid.Column="2" Text="Application Name" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center"/>
                                     <TextBlock Grid.Column="3" Text="Type &amp; Health" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" Margin="8,0,8,0"/>
@@ -377,9 +397,9 @@
                                             <ColumnDefinition Width="90" />   <!-- Size -->
                                             <ColumnDefinition Width="Auto" /> <!-- Action Button -->
                                         </Grid.ColumnDefinitions>
-                                        
+
                                         <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" />
-                                        
+
                                         <Grid Grid.Column="1" Width="40" Height="40" CornerRadius="8" Background="{x:Bind IconBackground}" Margin="0,0,12,0" VerticalAlignment="Center">
                                             <FontIcon Glyph="{x:Bind DefaultIconGlyph}" Foreground="{x:Bind IconForeground}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind FallbackVisibility, Mode=OneWay}"/>
                                             <Image Source="{x:Bind IconImageSource, Mode=OneWay}" Width="32" Height="32" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind IconVisibility, Mode=OneWay}"/>
@@ -432,13 +452,13 @@
                                     <FontIcon Glyph="&#xE721;" FontSize="26" Foreground="{ThemeResource AppStatusInfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Spacing="4" HorizontalAlignment="Center">
-                                    <TextBlock Text="No matching applications found" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextAlignment="Center"/>
-                                    <TextBlock Text="Try adjusting your search query or switching filters to locate the desired application." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320"/>
+                                    <TextBlock Text="{Binding Source='No matching applications found', Converter={StaticResource TranslationConverter}}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding Source='Try adjusting your search query or switching filters to locate the desired application.', Converter={StaticResource TranslationConverter}}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320"/>
                                 </StackPanel>
                                 <Button Click="OnResetFiltersClick" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" HorizontalAlignment="Center" Padding="16,8" CornerRadius="8">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <FontIcon Glyph="&#xE711;" FontSize="12" Foreground="White"/>
-                                        <TextBlock Text="Clear Search &amp; Filters" FontWeight="SemiBold" FontSize="12" Foreground="White"/>
+                                        <TextBlock Text="{Binding Source='Clear Search &amp; Filters', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" Foreground="White"/>
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
@@ -490,8 +510,7 @@
                 </Border>
 
                 <!-- Right: Selected Application Details Panel -->
-                <Border x:Name="DetailPanelBorder" Grid.Column="1" Style="{StaticResource SpatialDepthCardStyle}" Margin="16,0,0,0" Padding="20" Visibility="{x:Bind DetailsPaneVisibility, Mode=OneWay}"
-                        helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="3.0" helpers:Animation3DHelper.DepthZ="10">
+                <Border x:Name="DetailPanelBorder" Grid.Column="1" Style="{StaticResource SpatialDepthCardStyle}" Margin="16,0,0,0" Padding="20" Visibility="{x:Bind DetailsPaneVisibility, Mode=OneWay}">
                     <Grid>
                         <!-- State 1: Visible when SelectedApp is not null -->
                         <Grid Visibility="{x:Bind GetDetailsVisibility(ViewModel.SelectedApp), Mode=OneWay}">
@@ -524,7 +543,7 @@
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                                         <TextBlock Text="{x:Bind ViewModel.SelectedApp.DisplayName, Mode=OneWay}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="{x:Bind ViewModel.SelectedApp.Publisher, Mode=OneWay}" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
+                                            <TextBlock Text="{x:Bind ViewModel.SelectedApp.Publisher, Mode=OneWay}" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextTrimming="CharacterEllipsis" MaxWidth="180"/>
                                             <Border Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{StaticResource PrimaryAccentBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
                                                 <TextBlock Text="{x:Bind ViewModel.SelectedApp.TypeBadgeText, Mode=OneWay}" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource SystemAccentColor}"/>
                                             </Border>
@@ -561,7 +580,7 @@
                                         <TextBlock Text="Registry Hive:" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         <TextBlock Text="{x:Bind ViewModel.SelectedApp.Hive, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                     </Grid>
-                                    
+
                                     <StackPanel Spacing="4" Margin="0,4,0,0">
                                         <TextBlock Text="Install Location:" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         <Grid>
@@ -569,7 +588,7 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBox Text="{x:Bind ViewModel.SelectedApp.InstallLocation, Mode=OneWay}" IsReadOnly="True" FontSize="10.5" CornerRadius="6" VerticalAlignment="Center" Height="28" Padding="6,4"/>
+                                            <TextBox Text="{x:Bind ViewModel.SelectedApp.InstallLocation, Mode=OneWay, FallbackValue=''}" IsReadOnly="True" FontSize="10.5" CornerRadius="6" VerticalAlignment="Center" Height="28" Padding="6,4"/>
                                             <Button Grid.Column="1" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="6" Height="28" Width="32" Padding="0" Margin="4,0,0,0" Click="OnOpenFolderClick" ToolTipService.ToolTip="Open Installation Folder" AutomationProperties.Name="Open Installation Folder" VerticalAlignment="Center">
                                                 <FontIcon Glyph="&#xE838;" FontSize="12"/>
                                             </Button>
@@ -583,7 +602,7 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBox Text="{x:Bind ViewModel.SelectedApp.RegistryPath, Mode=OneWay}" IsReadOnly="True" FontSize="10.5" CornerRadius="6" VerticalAlignment="Center" Height="28" Padding="6,4"/>
+                                            <TextBox Text="{x:Bind ViewModel.SelectedApp.RegistryPath, Mode=OneWay, FallbackValue=''}" IsReadOnly="True" FontSize="10.5" CornerRadius="6" VerticalAlignment="Center" Height="28" Padding="6,4"/>
                                             <Button Grid.Column="1" Style="{StaticResource StandardSecondaryButtonStyle}" CornerRadius="6" Height="28" Width="32" Padding="0" Margin="4,0,0,0" Click="OnOpenRegistryClick" ToolTipService.ToolTip="Jump to Registry Key" AutomationProperties.Name="Jump to Registry Key" VerticalAlignment="Center">
                                                 <FontIcon Glyph="&#xEDA2;" FontSize="12"/>
                                             </Button>
@@ -636,7 +655,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    
+
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                         <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource PrimaryAccentLightBrush}">
                             <FontIcon Glyph="&#xE73E;" FontSize="15" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -649,7 +668,7 @@
                             <TextBlock Text="{x:Bind ViewModel.SelectedAppsSizeFormatted, Mode=OneWay}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                     </StackPanel>
-                    
+
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                         <Button Content="Invert Selection" Click="OnInvertSelectionClick" Style="{StaticResource DefaultButtonStyle}" FontSize="12" Padding="12,6" CornerRadius="8" ToolTipService.ToolTip="Invert selection for all listed applications" AutomationProperties.Name="Invert Selection"/>
                         <Button Content="Deselect All" Click="OnDeselectAllClick" Style="{StaticResource DefaultButtonStyle}" FontSize="12" Padding="12,6" CornerRadius="8" ToolTipService.ToolTip="Deselect all applications" AutomationProperties.Name="Deselect All"/>
@@ -685,6 +704,36 @@
                         <TextBlock Text="{x:Bind ViewModel.ProgressMessage, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" LineHeight="18" MaxWidth="360"/>
                     </StackPanel>
 
+                    <!-- 3-Step Clear Visual Stepper: (1) Close Processes -> (2) Run Uninstaller -> (3) Purge Leftovers -->
+                    <Grid ColumnSpacing="6" Width="360" Margin="0,2,0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{ThemeResource V6SurfaceCardHover}" BorderBrush="{ThemeResource V6SubtleBorder}" BorderThickness="1" CornerRadius="6" Padding="6,4">
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <FontIcon Glyph="&#xE768;" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="1. Terminate" FontSize="9.5" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="{ThemeResource V6SurfaceCardHover}" BorderBrush="{ThemeResource V6SubtleBorder}" BorderThickness="1" CornerRadius="6" Padding="6,4">
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <FontIcon Glyph="&#xE74D;" FontSize="10" Foreground="{ThemeResource AppStatusWarningBrush}"/>
+                                <TextBlock Text="2. Uninstall" FontSize="9.5" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Background="{ThemeResource V6SurfaceCardHover}" BorderBrush="{ThemeResource V6SubtleBorder}" BorderThickness="1" CornerRadius="6" Padding="6,4">
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                <FontIcon Glyph="&#xE721;" FontSize="10" Foreground="{ThemeResource AppStatusGoodBrush}"/>
+                                <TextBlock Text="3. Leftovers" FontSize="9.5" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
                     <!-- Percentage Progress Bar -->
                     <StackPanel Spacing="8" Width="360" HorizontalAlignment="Center">
                         <Grid>
@@ -719,7 +768,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        
+
                         <Border Grid.Column="0" Style="{StaticResource QuickStatCardStyle}" Padding="12">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <FontIcon Glyph="&#xE7BA;" FontSize="22" Foreground="{ThemeResource AppStatusDangerBrush}" VerticalAlignment="Center"/>
@@ -751,7 +800,7 @@
                                         <ColumnDefinition Width="*" />    <!-- Name & Path -->
                                         <ColumnDefinition Width="100" />  <!-- Size -->
                                     </Grid.ColumnDefinitions>
-                                    <CheckBox Grid.Column="0" IsChecked="{x:Bind ViewModel.IsAllLeftoversSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" ToolTipService.ToolTip="Select / Deselect All Leftovers" />
+                                    <CheckBox Grid.Column="0" IsChecked="{x:Bind ViewModel.IsAllLeftoversSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" ToolTipService.ToolTip="{Binding Source='Select / Deselect All Leftovers', Converter={StaticResource TranslationConverter}}" />
                                     <Border Grid.Column="1" Width="28" Margin="0,0,12,0" Background="Transparent" />
                                     <TextBlock Grid.Column="2" Text="Residual Item Details" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center"/>
                                     <TextBlock Grid.Column="3" Text="Size" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"/>
@@ -767,7 +816,7 @@
                                             <ColumnDefinition Width="100" />
                                         </Grid.ColumnDefinitions>
                                         <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" />
-                                        
+
                                         <Grid Grid.Column="1" Width="28" Height="28" CornerRadius="6" Background="{x:Bind IconBackground, Mode=OneWay}" Margin="0,0,12,0" VerticalAlignment="Center">
                                             <FontIcon Glyph="{x:Bind IconGlyph, Mode=OneWay}" Foreground="{x:Bind IconForeground, Mode=OneWay}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
@@ -796,5 +845,6 @@
                 </Grid>
             </Border>
         </Grid>
+    </Grid>
     </Grid>
 </Page>

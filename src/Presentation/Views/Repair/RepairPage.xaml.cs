@@ -34,17 +34,33 @@ public sealed partial class RepairPage : Page
         {
             UpdateProgressOverlayState();
             TranslationManager.Instance.Translate(this);
+            if (ScanDiagnosticsBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(ScanDiagnosticsBtn);
+            if (FixSelectedBtn != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(FixSelectedBtn);
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyShimmerEffect(FixSelectedBtn);
+            }
+            if (CancelHeaderBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(CancelHeaderBtn);
         };
 
         TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
         TranslationManager.Instance.LanguageChanged += OnLanguageChanged;
 
-        this.ActualThemeChanged += (s, e) =>
+        Windows.Foundation.TypedEventHandler<FrameworkElement, object> themeChangedHandler = (s, e) =>
         {
             DispatcherQueue?.TryEnqueue(() =>
             {
                 Bindings.Update();
             });
+        };
+        this.ActualThemeChanged += themeChangedHandler;
+
+        this.Unloaded += (s, e) =>
+        {
+            if (ViewModel != null) ViewModel.PropertyChanged -= _vmPropertyChangedHandler;
+            TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
+            this.ActualThemeChanged -= themeChangedHandler;
+            if (FixSelectedBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.StopShimmerEffect(FixSelectedBtn);
         };
     }
 
@@ -134,11 +150,13 @@ public sealed partial class RepairPage : Page
         bool isLoading = ViewModel?.IsBusy == true || ViewModel?.IsScanningDiagnostics == true;
         if (isLoading)
         {
+            FadeOutLoading.Stop();
             LoadingOverlayGrid.Visibility = Visibility.Visible;
             FadeInLoading.Begin();
         }
-        else
+        else if (LoadingOverlayGrid.Visibility == Visibility.Visible)
         {
+            FadeInLoading.Stop();
             FadeOutLoading.Begin();
         }
     }
@@ -148,6 +166,8 @@ public sealed partial class RepairPage : Page
         bool isLoading = ViewModel?.IsBusy == true || ViewModel?.IsScanningDiagnostics == true;
         if (!isLoading && LoadingOverlayGrid != null)
         {
+            FadeOutLoading.Stop();
+            LoadingOverlayGrid.Opacity = 0;
             LoadingOverlayGrid.Visibility = Visibility.Collapsed;
         }
     }
@@ -187,7 +207,7 @@ public sealed partial class RepairPage : Page
 
         if (btn != null)
         {
-            WinCarePro.Core.Helpers.AnimationHelper.StartSuccessPopAnimation(btn, 1.10f, 400);
+            WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.08f, 320);
         }
     }
 
@@ -195,7 +215,9 @@ public sealed partial class RepairPage : Page
     {
         if (ViewModel != null && (sender as Button)?.DataContext is DiagnosticIssueItem item)
         {
-            await ViewModel.FixSingleIssueAsync(item);
+            await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+                () => ViewModel.FixSingleIssueAsync(item),
+                "RepairPage.OnFixSingleIssueClick");
         }
     }
 
@@ -224,17 +246,26 @@ public sealed partial class RepairPage : Page
 
     private async void OnRepairRegistryPoliciesClick(object sender, RoutedEventArgs e)
     {
-        try { if (ViewModel != null) await ViewModel.RepairRegistryPoliciesAsync(); } catch { }
+        if (ViewModel == null) return;
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+            () => ViewModel.RepairRegistryPoliciesAsync(),
+            "RepairPage.OnRepairRegistryPoliciesClick");
     }
 
     private async void OnCreateRestorePointClick(object sender, RoutedEventArgs e)
     {
-        try { if (ViewModel != null) await ViewModel.CreateRestorePointAsync(); } catch { }
+        if (ViewModel == null || ViewModel.IsBusy) return;
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+            () => ViewModel.CreateRestorePointAsync(),
+            "RepairPage.OnCreateRestorePointClick");
     }
 
     private async void OnRepairNetworkStackClick(object sender, RoutedEventArgs e)
     {
-        try { if (ViewModel != null) await ViewModel.RepairNetworkStackAsync(); } catch { }
+        if (ViewModel == null || ViewModel.IsBusy) return;
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+            () => ViewModel.RepairNetworkStackAsync(),
+            "RepairPage.OnRepairNetworkStackClick");
     }
 
     private async void OnSfcScanClick(object sender, RoutedEventArgs e)
@@ -340,7 +371,14 @@ public sealed partial class RepairPage : Page
             "Cancel");
         if (!confirmed) return;
 
-        try { if (ViewModel != null) await ViewModel.RepairWindowsUpdateAsync(); } catch { }
+        try 
+        { 
+            if (ViewModel != null) await ViewModel.RepairWindowsUpdateAsync(); 
+        } 
+        catch (Exception ex)
+        {
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("RepairPage.OnFixWindowsUpdateClick", ex);
+        }
     }
 
     private async void OnRestoreServicesClick(object sender, RoutedEventArgs e)
@@ -353,12 +391,22 @@ public sealed partial class RepairPage : Page
             "Cancel");
         if (!confirmed) return;
 
-        try { if (ViewModel != null) await ViewModel.RepairServicesConfigAsync(); } catch { }
+        try 
+        { 
+            if (ViewModel != null) await ViewModel.RepairServicesConfigAsync(); 
+        } 
+        catch (Exception ex)
+        {
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("RepairPage.OnRestoreServicesClick", ex);
+        }
     }
 
     public bool IsNot(bool val) => !val;
 
     public bool CanFixSelected(int count, bool isBusy) => count > 0 && !isBusy;
+
+    public Visibility EmptyStateVisibility(int count, bool isBusy) =>
+        (count == 0 && !isBusy) ? Visibility.Visible : Visibility.Collapsed;
 
     public string GetProgressText(int percent) => $"{percent}%";
 

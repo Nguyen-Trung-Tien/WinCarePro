@@ -62,7 +62,10 @@ public static class InputSanitizer
                     return true;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Logging.CrashLogger.LogException("InputSanitizer.IsSafeUri", ex);
+            }
         }
 
         return false;

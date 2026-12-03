@@ -36,6 +36,8 @@ public enum OptimizationMode
 
 public partial class DashboardViewModel : ViewModelBase, IDisposable
 {
+    public static DashboardViewModel? ActiveInstance { get; private set; }
+
     private DispatcherQueue? _dispatcherQueue;
     public DispatcherQueue? DispatcherQueue
     {
@@ -53,20 +55,16 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     // Engine dependencies
     private readonly ProcessService _processService;
     private readonly HardwareDriverEngine _hardwareEngine;
-    private readonly SecurityPrivacyEngine _securityEngine;
     private readonly JunkCleanerEngine _junkEngine;
     private readonly SoftwareUpdaterEngine _updaterEngine;
-    private readonly StartupEngine _startupEngine;
     private readonly RegistryBackupEngine _registryEngine;
-    private readonly AiDiagnosticsEngine _aiEngine;
-    private readonly SystemOptimizerEngine _optimizerEngine;
     private readonly NetworkEngine _networkEngine;
 
     // Service dependencies
     private readonly ISystemSnapshotService _snapshotService;
     private readonly INotificationService _notificationService;
     private readonly IMaintenanceSchedulerService _schedulerService;
-    
+
     private bool _isDisposed = false;
     private readonly EventHandler? _languageChangedHandler;
 
@@ -76,7 +74,6 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     private int _monitorRunning = 0; // 0 = stopped, 1 = running (Interlocked)
 
     private List<JunkCategory>? _scannedJunkCategories;
-    private List<RegistryIssue>? _scannedRegistryIssues;
 
     private System.Diagnostics.PerformanceCounter? _diskTimeCounter;
     private string? _lastSnapshotId;
@@ -107,7 +104,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     private string _cpuTempFormatted = "-- °C";
-    
+
     [ObservableProperty]
     private string _networkStatus = "Connected";
 
@@ -130,9 +127,18 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     private string _junkFileSize = "0.0 MB";
 
     private long _junkSizeBytes;
-    
+
     [ObservableProperty]
     private bool _isScanning;
+
+    [ObservableProperty]
+    private bool _isSafetyNoticeVisible;
+
+    [ObservableProperty]
+    private bool _isSummaryCardVisible;
+
+    [ObservableProperty]
+    private string _summaryDashboardText = string.Empty;
 
     [ObservableProperty]
     private string _scanStatus = "System Status: Idle".T();
@@ -194,41 +200,37 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _hasAiScanned;
 
-    public ObservableCollection<Modules.AiAssistant.AiWinCareRecommendation> AiRecommendations { get; } = new();
+    public ObservableCollection<AiRecommendationItem> AiRecommendations { get; } = new();
 
     /// <summary>
     /// Runs the embedded AI WinCare Engine diagnostic scan.
     /// Automatically triggered on Dashboard load; also callable via button.
     /// </summary>
-    public async Task RunEmbeddedAiScanAsync()
+    public Task RunEmbeddedAiScanAsync()
     {
-        if (IsAiScanning) return;
+        if (IsAiScanning) return Task.CompletedTask;
         IsAiScanning = true;
         AiStatusText = "Analyzing system health...".T();
 
         try
         {
-            var report = await Modules.AiAssistant.AiWinCareEngine.AnalyzeSystemHealthAsync();
-
             _dispatcherQueue?.TryEnqueue(() =>
             {
-                AiHealthScore = report.OverallScore;
-                AiStatusText = report.HealthStatus;
-                AiSummaryText = report.SummaryText;
-                AiPredictiveStorageText = report.PredictiveStorageDaysText;
-                AiPredictiveBootText = report.PredictiveBootTimeSavingsText;
+                int score = 100;
+                if (CpuUsage > 80) score -= 15;
+                if (RamUsage > 85) score -= 15;
+                if (DiskUsage > 90) score -= 15;
 
-                // Dynamically synchronize the main Dashboard circular gauge on startup
+                AiHealthScore = Math.Clamp(score, 10, 100);
+                AiStatusText = score >= 90 ? "Optimal".T() : score >= 70 ? "Good".T() : "Attention Needed".T();
+                AiSummaryText = $"System running with {score}% health score.".T();
+                AiPredictiveStorageText = "Optimal";
+                AiPredictiveBootText = "Stable";
+
                 if (!HasScanned)
                 {
-                    HealthScore = report.OverallScore;
-                    HealthBreakdownText = report.SummaryText;
-                }
-
-                AiRecommendations.Clear();
-                foreach (var rec in report.Recommendations)
-                {
-                    AiRecommendations.Add(rec);
+                    HealthScore = AiHealthScore;
+                    HealthBreakdownText = AiSummaryText;
                 }
 
                 HasAiScanned = true;
@@ -244,6 +246,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
                 IsAiScanning = false;
             });
         }
+        return Task.CompletedTask;
     }
 
     public void RefreshActionLogs()
@@ -253,7 +256,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
             try
             {
                 var logs = Database.DbManager.GetLogs();
-                _dispatcherQueue?.TryEnqueue(() =>
+                RunOnUI(() =>
                 {
                     ActionLogs.Clear();
                     foreach (var log in logs.Take(15))
@@ -289,25 +292,21 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     }
 
     public DashboardViewModel(DispatcherQueue? dispatcherQueue)
-        : this(dispatcherQueue, null, null, null, null, null, null, null, null, null, null, null, null, null)
+        : this(dispatcherQueue, null, null, null, null, null, null, null, null, null)
     {
     }
 
     public DashboardViewModel(
         ProcessService processService,
         HardwareDriverEngine hardwareEngine,
-        SecurityPrivacyEngine securityEngine,
         JunkCleanerEngine junkEngine,
         SoftwareUpdaterEngine updaterEngine,
-        StartupEngine startupEngine,
         RegistryBackupEngine registryEngine,
-        AiDiagnosticsEngine aiEngine,
-        SystemOptimizerEngine optimizerEngine,
         NetworkEngine networkEngine,
         ISystemSnapshotService snapshotService,
         INotificationService notificationService,
         IMaintenanceSchedulerService schedulerService)
-        : this(null, processService, hardwareEngine, securityEngine, junkEngine, updaterEngine, startupEngine, registryEngine, aiEngine, optimizerEngine, networkEngine, snapshotService, notificationService, schedulerService)
+        : this(null, processService, hardwareEngine, junkEngine, updaterEngine, registryEngine, networkEngine, snapshotService, notificationService, schedulerService)
     {
     }
 
@@ -315,13 +314,9 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         DispatcherQueue? dispatcherQueue,
         ProcessService? processService,
         HardwareDriverEngine? hardwareEngine,
-        SecurityPrivacyEngine? securityEngine,
         JunkCleanerEngine? junkEngine,
         SoftwareUpdaterEngine? updaterEngine,
-        StartupEngine? startupEngine,
         RegistryBackupEngine? registryEngine,
-        AiDiagnosticsEngine? aiEngine,
-        SystemOptimizerEngine? optimizerEngine,
         NetworkEngine? networkEngine,
         ISystemSnapshotService? snapshotService,
         INotificationService? notificationService,
@@ -329,13 +324,9 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     {
         _processService = processService ?? App.Services?.GetService<ProcessService>() ?? new();
         _hardwareEngine = hardwareEngine ?? App.Services?.GetService<HardwareDriverEngine>() ?? new();
-        _securityEngine = securityEngine ?? App.Services?.GetService<SecurityPrivacyEngine>() ?? new();
         _junkEngine = junkEngine ?? App.Services?.GetService<JunkCleanerEngine>() ?? new();
         _updaterEngine = updaterEngine ?? App.Services?.GetService<SoftwareUpdaterEngine>() ?? new();
-        _startupEngine = startupEngine ?? App.Services?.GetService<StartupEngine>() ?? new();
         _registryEngine = registryEngine ?? App.Services?.GetService<RegistryBackupEngine>() ?? new();
-        _aiEngine = aiEngine ?? App.Services?.GetService<AiDiagnosticsEngine>() ?? new();
-        _optimizerEngine = optimizerEngine ?? App.Services?.GetService<SystemOptimizerEngine>() ?? new();
         _networkEngine = networkEngine ?? App.Services?.GetService<NetworkEngine>() ?? new();
 
         _snapshotService = snapshotService ?? App.Services?.GetService<ISystemSnapshotService>() ?? new SystemSnapshotService();
@@ -418,6 +409,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
             new Axis
             {
                 LabelsPaint = new SolidColorPaint(SKColor.Parse("#94A3B8")),
+                SeparatorsPaint = new SolidColorPaint(SKColor.Parse("#1AFFFFFF")),
                 MinLimit = 0,
                 MaxLimit = 100,
                 TextSize = 10
@@ -487,7 +479,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
                 _cachedRamCapacityGb = specs.RamCapacityGb;
                 RamCapacityFormatted = $"{specs.RamCapacityGb:F0} GB";
             });
-            
+
             // Check Network connection
             bool isConnected = await Task.Run(() => _networkEngine.CheckInternetConnection());
             _dispatcherQueue?.TryEnqueue(() =>
@@ -536,10 +528,16 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
                                 appNames.Add(displayName);
                             }
                         }
-                        catch { }
+                        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+                        {
+                            // Restricted uninstall subkey safely skipped during app count probe
+                        }
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException("DashboardViewModel.CountInstalledApps", ex);
+                }
             }
         }
 

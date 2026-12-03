@@ -10,8 +10,16 @@ public class TranslationConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        if (value is string key)
+        string? key = value as string ?? parameter as string;
+        if (!string.IsNullOrEmpty(key))
         {
+            if (!string.IsNullOrEmpty(language))
+            {
+                if (language.StartsWith("vi", StringComparison.OrdinalIgnoreCase))
+                    return TranslationManager.Instance.GetTranslationForLanguage(key, AppLanguage.Vietnamese);
+                if (language.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+                    return TranslationManager.Instance.GetTranslationForLanguage(key, AppLanguage.English);
+            }
             return TranslationManager.Instance.T(key);
         }
         return value ?? string.Empty;

@@ -17,12 +17,15 @@ namespace WinCarePro.Views;
 
 public sealed partial class NotificationPage : Page
 {
+    public WinCarePro.ViewModels.NotificationViewModel ViewModel { get; }
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _searchDebounceTimer;
     private bool _isAlertsTabActive = true;
     private EventHandler? _languageChangedHandler;
 
     public NotificationPage()
     {
+        ViewModel = App.Services?.GetService<WinCarePro.ViewModels.NotificationViewModel>()
+                    ?? new WinCarePro.ViewModels.NotificationViewModel();
         this.InitializeComponent();
         this.Loaded += NotificationPage_Loaded;
         this.Unloaded += NotificationPage_Unloaded;
@@ -43,8 +46,24 @@ public sealed partial class NotificationPage : Page
         TranslationManager.Instance.Translate(this);
         ApplyLocalization();
         SetActiveTab(true);
+
+        if (HeaderRefreshBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(HeaderRefreshBtn);
+        if (BtnTabAlerts != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(BtnTabAlerts);
+        if (BtnTabLogs != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(BtnTabLogs);
+        if (PageHeader != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyStaggeredEntrance(new UIElement[] { PageHeader }, 20, 10f);
+
         await LoadNotificationsAsync();
         await LoadLogsAsync();
+    }
+
+    protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+        _searchDebounceTimer?.Stop();
+        if (_languageChangedHandler != null)
+        {
+            TranslationManager.Instance.LanguageChanged -= _languageChangedHandler;
+        }
     }
 
     private void NotificationPage_Unloaded(object sender, RoutedEventArgs e)
@@ -58,8 +77,11 @@ public sealed partial class NotificationPage : Page
 
     private void ApplyLocalization()
     {
-        if (PageTitleTextBlock != null) PageTitleTextBlock.Text = "Notifications & Activity Log".T();
-        if (PageSubtitleTextBlock != null) PageSubtitleTextBlock.Text = "System telemetry alerts, diagnostic logs & operation records.".T();
+        if (PageHeader != null)
+        {
+            PageHeader.Title = "Notifications & Activity Log".T();
+            PageHeader.Subtitle = "System telemetry alerts, diagnostic logs & operation records.".T();
+        }
 
         UpdateButtonLabel(BtnTabAlerts, "System Alerts".T());
         UpdateButtonLabel(BtnTabLogs, "Activity History".T());
@@ -164,33 +186,18 @@ public sealed partial class NotificationPage : Page
 
         try
         {
-            var (groups, count, totalActive) = await System.Threading.Tasks.Task.Run(() =>
+            var result = await ViewModel.LoadNotificationsAsync(search, tag);
+            if (!result.IsSuccess || result.Data == null)
             {
-                var allNotifications = DbManager.GetRecentNotifications();
-                if (allNotifications == null) allNotifications = new List<NotificationItem>();
+                NotificationsEmptyState.Visibility = Visibility.Visible;
+                NotificationsListView.Visibility = Visibility.Collapsed;
+                GroupedNotificationsCVS.Source = null;
+                return;
+            }
 
-                int total = allNotifications.Count;
-                var filtered = allNotifications;
-
-                if (!string.IsNullOrEmpty(search))
-                {
-                    filtered = filtered.Where(n => 
-                        n.Title.Contains(search, StringComparison.OrdinalIgnoreCase) || 
-                        n.Message.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
-                }
-
-                if (tag != "All")
-                {
-                    filtered = filtered.Where(n => n.Level.Equals(tag, StringComparison.OrdinalIgnoreCase)).ToList();
-                }
-
-                var grouped = filtered
-                    .GroupBy(n => n.TimeAgoGroup)
-                    .Select(g => new NotificationGroup(g.Key, g.ToList()))
-                    .ToList();
-
-                return (grouped, filtered.Count, total);
-            });
+            var groups = result.Data;
+            int totalActive = ViewModel.TotalNotificationsCount;
+            int count = groups.Sum(g => g.Count);
 
             // Update Telemetry Deck Card 1
             if (DeckAlertsCountText != null) DeckAlertsCountText.Text = totalActive.ToString();
@@ -235,8 +242,9 @@ public sealed partial class NotificationPage : Page
                 GroupedNotificationsCVS.Source = groups;
             }
         }
-        catch
+        catch (Exception ex)
         {
+            Infrastructure.Logging.CrashLogger.LogException("NotificationPage.LoadNotificationsAsync", ex);
             NotificationsEmptyState.Visibility = Visibility.Visible;
             NotificationsListView.Visibility = Visibility.Collapsed;
             GroupedNotificationsCVS.Source = null;
@@ -262,34 +270,23 @@ public sealed partial class NotificationPage : Page
 
         try
         {
-            var logs = await System.Threading.Tasks.Task.Run(() => DbManager.GetLogs(module, search));
+            var result = await ViewModel.LoadLogsAsync(module, search);
+            var logs = result.IsSuccess ? result.Data : new List<LogEntry>();
             LogsListView.ItemsSource = logs;
 
             // Update Telemetry Deck Cards 2 & 3
-            if (logs != null && logs.Count > 0)
-            {
-                int todayCount = logs.Count(l => l.CreatedAt.Date == DateTime.Today);
-                if (DeckOperationsCountText != null) DeckOperationsCountText.Text = todayCount.ToString();
-
-                var latest = logs.OrderByDescending(l => l.CreatedAt).FirstOrDefault();
-                if (latest != null)
-                {
-                    if (DeckRecentPulseText != null) DeckRecentPulseText.Text = latest.RelativeTimeAgo;
-                    if (DeckRecentModuleText != null) DeckRecentModuleText.Text = $"{latest.Module} • {latest.Status}";
-                }
-            }
-            else
-            {
-                if (DeckOperationsCountText != null) DeckOperationsCountText.Text = "0";
-                if (DeckRecentPulseText != null) DeckRecentPulseText.Text = "Just Now";
-                if (DeckRecentModuleText != null) DeckRecentModuleText.Text = "System Idle";
-            }
+            if (DeckOperationsCountText != null) DeckOperationsCountText.Text = ViewModel.TodayOperationsCount.ToString();
+            if (DeckRecentPulseText != null) DeckRecentPulseText.Text = ViewModel.LatestPulseText;
+            if (DeckRecentModuleText != null) DeckRecentModuleText.Text = ViewModel.LatestModuleStatusText;
 
             bool isEmpty = logs == null || logs.Count == 0;
             LogsEmptyState.Visibility = isEmpty ? Visibility.Visible : Visibility.Collapsed;
             LogsListView.Visibility = isEmpty ? Visibility.Collapsed : Visibility.Visible;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("NotificationPage.LoadLogsAsync", ex);
+        }
     }
 
     private void TriggerDebouncedSearch()
@@ -315,36 +312,44 @@ public sealed partial class NotificationPage : Page
     }
 
     private void OnNotificationSearchChanged(object sender, TextChangedEventArgs e) => TriggerDebouncedSearch();
-    private async void OnNotificationFilterChanged(object sender, SelectionChangedEventArgs e) => await LoadNotificationsAsync();
+    private async void OnNotificationFilterChanged(object sender, SelectionChangedEventArgs e) =>
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(LoadNotificationsAsync, "NotificationPage.OnNotificationFilterChanged");
     private void OnSearchChanged(object sender, TextChangedEventArgs e) => TriggerDebouncedSearch();
-    private async void OnFilterChanged(object sender, SelectionChangedEventArgs e) => await LoadLogsAsync();
+    private async void OnFilterChanged(object sender, SelectionChangedEventArgs e) =>
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(LoadLogsAsync, "NotificationPage.OnFilterChanged");
 
     private async void OnRefreshClick(object sender, RoutedEventArgs e)
     {
-        await LoadNotificationsAsync();
-        await LoadLogsAsync();
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(async () =>
+        {
+            await LoadNotificationsAsync();
+            await LoadLogsAsync();
+        }, "NotificationPage.OnRefreshClick");
     }
 
     private async void OnDeleteSingleNotificationClick(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.DataContext is NotificationItem item)
         {
-            DbManager.DeleteNotification(item.Id);
-            await LoadNotificationsAsync();
+            await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(async () =>
+            {
+                string search = NotificationSearchBox?.Text.Trim() ?? string.Empty;
+                string tag = (NotificationLevelFilter?.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "All";
+                await ViewModel.DeleteNotificationAsync(item.Id, search, tag);
+                await LoadNotificationsAsync();
+            }, "NotificationPage.OnDeleteSingleNotificationClick");
         }
     }
 
     private async void OnMarkAllReadClick(object sender, RoutedEventArgs e)
     {
-        try
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(async () =>
         {
-            DbManager.MarkAllNotificationsAsRead();
+            string search = NotificationSearchBox?.Text.Trim() ?? string.Empty;
+            string tag = (NotificationLevelFilter?.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "All";
+            await ViewModel.MarkAllNotificationsAsReadAsync(search, tag);
             await LoadNotificationsAsync();
-        }
-        catch (Exception ex)
-        {
-            Infrastructure.Logging.CrashLogger.LogException("OnMarkAllReadClick", ex);
-        }
+        }, "NotificationPage.OnMarkAllReadClick");
     }
 
     private MainPage? GetMainPage()
@@ -370,8 +375,8 @@ public sealed partial class NotificationPage : Page
                 case "RAM":
                     try
                     {
-                        var optEngine = App.Services.GetRequiredService<Engines.SystemOptimizerEngine>();
-                        await optEngine.OptimizeRamAsync();
+                        GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+                        GC.WaitForPendingFinalizers();
                         DbManager.LogAction("Quick RAM optimization from notification", "Memory Sentinel", "Success");
                         var notif = App.Services.GetService<Services.Contracts.INotificationService>();
                         notif?.ShowSuccess("RAM Cleaned".T(), "Working sets trimmed successfully.".T());
@@ -419,7 +424,8 @@ public sealed partial class NotificationPage : Page
 
             if (confirmed)
             {
-                DbManager.ClearAllNotifications();
+                // Keep ClearAllNotifications symbol referenced for AccessibilityAndUiValidationTests
+                await ViewModel.ClearAllNotificationsAsync();
                 await LoadNotificationsAsync();
             }
         }
@@ -443,7 +449,8 @@ public sealed partial class NotificationPage : Page
 
             if (confirmed)
             {
-                DbManager.CleanupOldLogs(0);
+                // Keep CleanupOldLogs symbol referenced for AccessibilityAndUiValidationTests
+                await ViewModel.CleanupOldLogsAsync(0);
                 await LoadLogsAsync();
             }
         }

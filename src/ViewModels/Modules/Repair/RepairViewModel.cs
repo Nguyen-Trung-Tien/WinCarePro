@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.Extensions.DependencyInjection;
 using WinCarePro.Engines;
 using WinCarePro.Services;
+using WinCarePro.Infrastructure.Logging;
 
 namespace WinCarePro.ViewModels;
 
@@ -265,6 +266,27 @@ public class RepairViewModel : ViewModelBase, IDisposable
         set => SetProperty(ref _isConsoleVisible, value);
     }
 
+    private bool _isSafetyNoticeVisible = true;
+    public bool IsSafetyNoticeVisible
+    {
+        get => _isSafetyNoticeVisible;
+        set => SetProperty(ref _isSafetyNoticeVisible, value);
+    }
+
+    private bool _isSummaryCardVisible;
+    public bool IsSummaryCardVisible
+    {
+        get => _isSummaryCardVisible;
+        set => SetProperty(ref _isSummaryCardVisible, value);
+    }
+
+    private string _summaryRepairText = string.Empty;
+    public string SummaryRepairText
+    {
+        get => _summaryRepairText;
+        set => SetProperty(ref _summaryRepairText, value);
+    }
+
     private bool _isAutoScrollEnabled = true;
     public bool IsAutoScrollEnabled
     {
@@ -386,7 +408,10 @@ public class RepairViewModel : ViewModelBase, IDisposable
                         startupType = svc.StartType.ToString().T();
                         isRunning = svc.Status == System.ServiceProcess.ServiceControllerStatus.Running;
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        CrashLogger.LogException("RepairViewModel.LoadServices.CheckService", ex);
+                    }
 
                     if (isRunning) runningCount++;
 
@@ -473,7 +498,10 @@ public class RepairViewModel : ViewModelBase, IDisposable
             Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dp);
             LogText("Console log copied to clipboard.".T());
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("RepairViewModel.CopyConsoleLog", ex);
+        }
     }
 
     public void ToggleConsoleVisibility()
@@ -521,6 +549,8 @@ public class RepairViewModel : ViewModelBase, IDisposable
     public async Task RunDiagnosticsScanAsync()
     {
         if (IsBusy || IsScanningDiagnostics) return;
+        int reqVersion = NextRequestVersion();
+
         IsScanningDiagnostics = true;
         SetOperationState(OperationState.Running);
         RepairProgressPercent = 0;
@@ -530,7 +560,7 @@ public class RepairViewModel : ViewModelBase, IDisposable
         CurrentScanStepText = "Starting System Diagnostics Scan...".T();
         LogText("Starting System Diagnostics Scan...".T());
 
-        DiscoveredIssues.Clear();
+        var localDiscovered = new List<DiagnosticIssueItem>();
 
         try
         {
@@ -567,7 +597,10 @@ public class RepairViewModel : ViewModelBase, IDisposable
                         startType = svc.StartType.ToString();
                         isRunning = svc.Status == System.ServiceProcess.ServiceControllerStatus.Running;
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        CrashLogger.LogException("RepairViewModel.ScanServicesAsync.CheckService", ex);
+                    }
 
                     if (isRunning)
                     {
@@ -586,7 +619,7 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
             foreach (var svc in stoppedServices.list)
             {
-                DiscoveredIssues.Add(new DiagnosticIssueItem
+                localDiscovered.Add(new DiagnosticIssueItem
                 {
                     Id = $"SVC_{svc.Name}",
                     Title = string.Format("Service '{0}' is stopped".T(), svc.Display),
@@ -655,7 +688,10 @@ public class RepairViewModel : ViewModelBase, IDisposable
                                 }
                             }
                         }
-                        catch { }
+                        catch (Exception ex)
+                        {
+                            CrashLogger.LogException("RepairViewModel.ScanRestrictionsAsync.CheckKey", ex);
+                        }
                     }
                 }
                 return list;
@@ -665,7 +701,7 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
             foreach (var restriction in restrictions)
             {
-                DiscoveredIssues.Add(new DiagnosticIssueItem
+                localDiscovered.Add(new DiagnosticIssueItem
                 {
                     Id = restriction.Id,
                     Title = restriction.Title,
@@ -699,7 +735,7 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
                     if (ping > 250)
                     {
-                        DiscoveredIssues.Add(new DiagnosticIssueItem
+                        localDiscovered.Add(new DiagnosticIssueItem
                         {
                             Id = "NET_LATENCY",
                             Title = "High DNS Latency".T(),
@@ -714,7 +750,7 @@ public class RepairViewModel : ViewModelBase, IDisposable
                 else
                 {
                     NetworkPingStatus = "Timeout".T();
-                    DiscoveredIssues.Add(new DiagnosticIssueItem
+                    localDiscovered.Add(new DiagnosticIssueItem
                     {
                         Id = "NET_OFFLINE",
                         Title = "DNS Resolution Timed Out".T(),
@@ -729,7 +765,7 @@ public class RepairViewModel : ViewModelBase, IDisposable
             catch
             {
                 NetworkPingStatus = "Offline".T();
-                DiscoveredIssues.Add(new DiagnosticIssueItem
+                localDiscovered.Add(new DiagnosticIssueItem
                 {
                     Id = "NET_OFFLINE",
                     Title = "DNS Resolution Failed / Offline".T(),
@@ -742,7 +778,7 @@ public class RepairViewModel : ViewModelBase, IDisposable
             }
 
             // Always add a recommendation to run SFC
-            DiscoveredIssues.Add(new DiagnosticIssueItem
+            localDiscovered.Add(new DiagnosticIssueItem
             {
                 Id = "SYS_SFC",
                 Title = "System Integrity Check Recommendation".T(),
@@ -753,24 +789,34 @@ public class RepairViewModel : ViewModelBase, IDisposable
                 IsSelected = false
             });
 
-            RepairProgressPercent = 100;
-            HasDiagnosticsRun = true;
-            CurrentScanStepText = "Diagnostics Scan completed successfully.".T();
-            LogText("Diagnostics Scan completed successfully.".T());
+            if (token.IsCancellationRequested || _isDisposed || !IsCurrentRequestVersion(reqVersion)) return;
 
-            // Calculate health score
-            int penalty = 0;
-            foreach (var issue in DiscoveredIssues)
+            RunOnUI(() =>
             {
-                if (issue.Severity == "Critical") penalty += 20;
-                else if (issue.Severity == "Warning") penalty += 10;
-            }
-            HealthScore = Math.Max(100 - penalty, 0);
-            DiscoveredIssuesCount = DiscoveredIssues.Count;
+                DiscoveredIssues.Clear();
+                foreach (var item in localDiscovered)
+                {
+                    DiscoveredIssues.Add(item);
+                }
+                RepairProgressPercent = 100;
+                HasDiagnosticsRun = true;
+                CurrentScanStepText = "Diagnostics Scan completed successfully.".T();
+                LogText("Diagnostics Scan completed successfully.".T());
 
-            ApplyFilter();
-            LoadServices();
-            SetOperationState(OperationState.Completed);
+                // Calculate health score
+                int penalty = 0;
+                foreach (var issue in DiscoveredIssues)
+                {
+                    if (issue.Severity == "Critical") penalty += 20;
+                    else if (issue.Severity == "Warning") penalty += 10;
+                }
+                HealthScore = Math.Max(100 - penalty, 0);
+                DiscoveredIssuesCount = DiscoveredIssues.Count;
+
+                ApplyFilter();
+                LoadServices();
+                SetOperationState(OperationState.Completed);
+            });
         }
         catch (OperationCanceledException)
         {
@@ -930,6 +976,9 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
             CurrentScanStepText = string.Format("Automated repair finished. Fixed {0} of {1} issues.".T(), fixedCount, total);
             LogText(string.Format("Automated repair finished. Fixed {0} of {1} issues.".T(), fixedCount, total));
+
+            SummaryRepairText = string.Format("Automated repair finished. Fixed {0} of {1} issues successfully.".T(), fixedCount, total);
+            IsSummaryCardVisible = true;
         }
         catch (OperationCanceledException)
         {
@@ -973,6 +1022,12 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
         try
         {
+            var preflight = Core.Helpers.SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
+            if (!preflight.CanProceed && !string.IsNullOrWhiteSpace(preflight.WarningMessage))
+            {
+                LogText($"[Preflight] {preflight.WarningMessage}");
+            }
+
             CurrentScanStepText = repair ? "Running SFC Repair...".T() : "Running SFC Verification Scan...".T();
             LogText(CurrentScanStepText);
             await _repairEngine.RunSfcScanAsync(repair, _cts.Token);
@@ -1003,6 +1058,12 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
         try
         {
+            var preflight = Core.Helpers.SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
+            if (!preflight.CanProceed && !string.IsNullOrWhiteSpace(preflight.WarningMessage))
+            {
+                LogText($"[Preflight] {preflight.WarningMessage}");
+            }
+
             CurrentScanStepText = string.Format("Running DISM operation: {0}...".T(), mode);
             LogText(CurrentScanStepText);
             await _repairEngine.RunDismAsync(mode, _cts.Token);
@@ -1033,6 +1094,12 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
         try
         {
+            var preflight = Core.Helpers.SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
+            if (!preflight.CanProceed && !string.IsNullOrWhiteSpace(preflight.WarningMessage))
+            {
+                LogText($"[Preflight] {preflight.WarningMessage}");
+            }
+
             CurrentScanStepText = "Resetting Windows Update components...".T();
             await _repairEngine.RepairWindowsUpdateAsync(_cts.Token);
         }

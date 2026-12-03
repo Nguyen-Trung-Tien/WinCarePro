@@ -1000,7 +1000,7 @@ public sealed partial class DashboardPage : Page
         }
         if (RamCard != null)
         {
-            WinCarePro.Core.Helpers.AnimationHelper.StartSuccessPopAnimation(RamCard, 1.05f, 350);
+            FluidAnimationHelper.ApplyGlowSparkBurst(RamCard, 1.04f, 320);
         }
         await ViewModel.BoostRamAsync();
     }

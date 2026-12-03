@@ -34,6 +34,13 @@ public sealed partial class RepairPage : Page
         {
             UpdateProgressOverlayState();
             TranslationManager.Instance.Translate(this);
+            if (ScanDiagnosticsBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(ScanDiagnosticsBtn);
+            if (FixSelectedBtn != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(FixSelectedBtn);
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyShimmerEffect(FixSelectedBtn);
+            }
+            if (CancelHeaderBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(CancelHeaderBtn);
         };
 
         TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
@@ -53,6 +60,7 @@ public sealed partial class RepairPage : Page
             if (ViewModel != null) ViewModel.PropertyChanged -= _vmPropertyChangedHandler;
             TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
             this.ActualThemeChanged -= themeChangedHandler;
+            if (FixSelectedBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.StopShimmerEffect(FixSelectedBtn);
         };
     }
 
@@ -199,7 +207,7 @@ public sealed partial class RepairPage : Page
 
         if (btn != null)
         {
-            WinCarePro.Core.Helpers.AnimationHelper.StartSuccessPopAnimation(btn, 1.10f, 400);
+            WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.08f, 320);
         }
     }
 
@@ -207,7 +215,9 @@ public sealed partial class RepairPage : Page
     {
         if (ViewModel != null && (sender as Button)?.DataContext is DiagnosticIssueItem item)
         {
-            await ViewModel.FixSingleIssueAsync(item);
+            await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+                () => ViewModel.FixSingleIssueAsync(item),
+                "RepairPage.OnFixSingleIssueClick");
         }
     }
 
@@ -236,19 +246,26 @@ public sealed partial class RepairPage : Page
 
     private async void OnRepairRegistryPoliciesClick(object sender, RoutedEventArgs e)
     {
-        try { if (ViewModel != null) await ViewModel.RepairRegistryPoliciesAsync(); } catch { }
+        if (ViewModel == null) return;
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+            () => ViewModel.RepairRegistryPoliciesAsync(),
+            "RepairPage.OnRepairRegistryPoliciesClick");
     }
 
     private async void OnCreateRestorePointClick(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsBusy) return;
-        try { await ViewModel.CreateRestorePointAsync(); } catch { }
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+            () => ViewModel.CreateRestorePointAsync(),
+            "RepairPage.OnCreateRestorePointClick");
     }
 
     private async void OnRepairNetworkStackClick(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsBusy) return;
-        try { await ViewModel.RepairNetworkStackAsync(); } catch { }
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+            () => ViewModel.RepairNetworkStackAsync(),
+            "RepairPage.OnRepairNetworkStackClick");
     }
 
     private async void OnSfcScanClick(object sender, RoutedEventArgs e)

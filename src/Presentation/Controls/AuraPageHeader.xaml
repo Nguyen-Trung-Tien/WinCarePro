@@ -34,17 +34,23 @@
             </Border>
 
             <StackPanel Spacing="2" VerticalAlignment="Center">
-                <TextBlock Text="{x:Bind Title, Mode=OneWay}"
-                           FontSize="22"
-                           FontWeight="Bold"
-                           FontFamily="Segoe UI Variable Display"
-                           Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                           TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{x:Bind Subtitle, Mode=OneWay}"
-                           Visibility="{x:Bind HasSubtitleVisibility(Subtitle), Mode=OneWay}"
-                           FontSize="12.5"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Title, Mode=OneWay}"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               FontFamily="Segoe UI Variable Display"
+                               Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                    <ContentPresenter Content="{x:Bind TitleBadgeContent, Mode=OneWay}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Subtitle, Mode=OneWay}"
+                               Visibility="{x:Bind HasSubtitleVisibility(Subtitle), Mode=OneWay}"
+                               FontSize="12.5"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                    <ContentPresenter Content="{x:Bind SubtitleBadgeContent, Mode=OneWay}" VerticalAlignment="Center" />
+                </StackPanel>
             </StackPanel>
         </StackPanel>
 

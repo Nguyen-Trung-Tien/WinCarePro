@@ -79,7 +79,7 @@
                         </Button>
                         <Button x:Name="FilterBtnTuning" Grid.Column="2" Click="OnCategoryFilterClick" Tag="Tuning" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="6" ToolTipService.ToolTip="Network &amp; Software Updates">
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                <FontIcon Glyph="&#xE7FC;" FontSize="11" Foreground="#FFF59E0B"/>
+                                <FontIcon Glyph="&#xE7FC;" FontSize="11" Foreground="{ThemeResource AuraAccentWarningBrush}"/>
                                 <TextBlock Text="Tuning" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Button>
@@ -127,8 +127,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FF0F6CBD" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE80F;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentInfoBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE80F;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="1. Dashboard &amp; System Health Monitor" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -159,8 +159,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FFF59E0B" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE74D;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentWarningBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE74D;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="2. System Cleaner &amp; Junk Debris" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -191,8 +191,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FFEF4444" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE71D;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentCriticalBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE71D;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="3. App Manager &amp; Leftovers Purge" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -223,8 +223,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FF0EA5E9" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE895;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentInfoBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE895;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="4. Software Updater &amp; Driver Backup" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -255,8 +255,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FF06B6D4" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE968;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentCyanBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE968;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="5. Network Center &amp; Speed Diagnostics" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -287,8 +287,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FF8B5CF6" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE90F;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentPurpleBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE90F;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="6. System Repair Center" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -319,8 +319,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FF6366F1" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xEA8F;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentIndigoBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xEA8F;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="7. Notifications &amp; Activity Logs" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -351,8 +351,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FF475569" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE713;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentNeutralBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE713;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="8. Settings, Backups &amp; Maintenance" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -383,8 +383,8 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#FF10B981" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE82F;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="{ThemeResource AuraAccentGoodBrush}" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE82F;" FontSize="18" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="10,0,0,0">
                             <TextBlock Text="9. FAQ &amp; Safe Operation Principles" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -403,7 +403,7 @@
                         </Grid.ColumnDefinitions>
                         <Border x:Name="FaqLeftCard" Grid.Row="0" Grid.Column="0" Style="{StaticResource QuickStatCardStyle}" Padding="14,10">
                             <StackPanel Spacing="4">
-                                <TextBlock Text="Zero Risk Guarantee" FontSize="11.5" FontWeight="Bold" Foreground="#FF10B981"/>
+                                <TextBlock Text="Zero Risk Guarantee" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}"/>
                                 <TextBlock Text="WinCare Pro strictly adheres to official Microsoft APIs and Windows Service architectures. All operations create backups or restore points prior to execution." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                             </StackPanel>
                         </Border>

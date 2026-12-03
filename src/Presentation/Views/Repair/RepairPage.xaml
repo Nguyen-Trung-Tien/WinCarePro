@@ -52,13 +52,6 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="HeaderCol1.Width" Value="0" />
-                        <Setter Target="HeaderTitlePanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderButtonsPanel.(Grid.Row)" Value="1" />
-                        <Setter Target="HeaderButtonsPanel.(Grid.Column)" Value="0" />
-                        <Setter Target="HeaderButtonsPanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderButtonsPanel.Margin" Value="0,12,0,0" />
-                        <Setter Target="HeaderButtonsPanel.HorizontalAlignment" Value="Left" />
                         <Setter Target="StatCol0.Width" Value="*" />
                         <Setter Target="StatCol1.Width" Value="*" />
                         <Setter Target="StatCol2.Width" Value="0" />
@@ -84,65 +77,54 @@
             <RowDefinition Height="*" />    <!-- 4. Active Tab Content -->
         </Grid.RowDefinitions>
 
-        <!-- ==================== 0. MODERN HEADER ==================== -->
-        <Grid Grid.Row="0" x:Name="HeaderGrid" Margin="0,0,0,14">
-            <Grid.RowDefinitions>
-                <RowDefinition x:Name="HeaderRow0" Height="Auto" />
-                <RowDefinition x:Name="HeaderRow1" Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="HeaderCol0" Width="*" />
-                <ColumnDefinition x:Name="HeaderCol1" Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel x:Name="HeaderTitlePanel" Grid.Column="0" Grid.Row="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                <Border Style="{StaticResource IconBadgeStyle}" Background="{StaticResource PrimaryAccentGradient}">
-                    <FontIcon Glyph="&#xE90F;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <!-- ==================== 0. UNIFIED AURA HEADER ==================== -->
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            IconGlyph="&#xE90F;"
+            IconBackground="{StaticResource PrimaryAccentGradient}"
+            IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+            Title="{Binding Source='System Repair', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='Repair system components &amp; Windows integrity.', Converter={StaticResource TranslationConverter}}">
+            <controls:AuraPageHeader.TitleBadgeContent>
+                <Border Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{ThemeResource PrimaryAccentBrush}" BorderThickness="1" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Source='System Doctor', Converter={StaticResource TranslationConverter}}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}"/>
                 </Border>
-                <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Source='System Repair', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderTitleStyle}"/>
-                        <Border Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{ThemeResource PrimaryAccentBrush}" BorderThickness="1" CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Source='System Doctor', Converter={StaticResource TranslationConverter}}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}"/>
-                        </Border>
+            </controls:AuraPageHeader.TitleBadgeContent>
+            <controls:AuraPageHeader.SubtitleBadgeContent>
+                <Border Background="{ThemeResource AuraBadgeGoodBg}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xE72E;" FontSize="10" Foreground="{ThemeResource AuraBadgeGoodFg}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Source='Restore Point Protected', Converter={StaticResource TranslationConverter}}" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Source='Repair system components &amp; Windows integrity.', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderSubtitleStyle}" VerticalAlignment="Center"/>
-                        <Border Background="#1510B981" BorderBrush="#3510B981" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE72E;" FontSize="10" Foreground="#FF10B981" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding Source='Restore Point Protected', Converter={StaticResource TranslationConverter}}" FontSize="10" FontWeight="Bold" Foreground="#FF10B981" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
+                </Border>
+            </controls:AuraPageHeader.SubtitleBadgeContent>
+            <controls:AuraPageHeader.RightContent>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="CancelHeaderBtn" Click="OnCancelOperationClick" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource DangerDestructiveButtonStyle}" CornerRadius="8" Padding="14,8" FontWeight="Bold">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE711;" FontSize="13" />
+                            <TextBlock Text="{Binding Source='Cancel', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="ScanDiagnosticsBtn" Style="{StaticResource SecondaryGlassButtonStyle}" Click="OnScanDiagnosticsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,8" FontWeight="Bold">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ProgressRing x:Name="ScanDiagRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
+                            <FontIcon x:Name="ScanDiagIcon" Glyph="&#xE721;" FontSize="13" />
+                            <TextBlock x:Name="ScanDiagText" Text="{Binding Source='Scan Now', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="FixSelectedBtn" Click="OnFixSelectedClick" IsEnabled="{x:Bind CanFixSelected(ViewModel.DiscoveredIssuesCount, ViewModel.IsBusy), Mode=OneWay}" Style="{StaticResource PrimaryGradientButtonStyle}" CornerRadius="8" Padding="16,8" FontWeight="Bold">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ProgressRing x:Name="FixSelectedRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
+                            <FontIcon x:Name="FixSelectedIcon" Glyph="&#xE77F;" FontSize="13" />
+                            <TextBlock x:Name="FixSelectedText" Text="{Binding Source='Auto Repair', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-            </StackPanel>
-
-            <StackPanel x:Name="HeaderButtonsPanel" Grid.Column="1" Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button x:Name="CancelHeaderBtn" Click="OnCancelOperationClick" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource DangerDestructiveButtonStyle}" CornerRadius="8" Padding="14,8" FontWeight="Bold">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE711;" FontSize="13" />
-                        <TextBlock Text="Cancel" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
-                    </StackPanel>
-                </Button>
-
-                <Button x:Name="ScanDiagnosticsBtn" Style="{StaticResource SecondaryGlassButtonStyle}" Click="OnScanDiagnosticsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,8" FontWeight="Bold">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <ProgressRing x:Name="ScanDiagRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="White" VerticalAlignment="Center"/>
-                        <FontIcon x:Name="ScanDiagIcon" Glyph="&#xE721;" FontSize="13" />
-                        <TextBlock x:Name="ScanDiagText" Text="Scan Now" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
-                    </StackPanel>
-                </Button>
-
-                <Button x:Name="FixSelectedBtn" Click="OnFixSelectedClick" IsEnabled="{x:Bind CanFixSelected(ViewModel.DiscoveredIssuesCount, ViewModel.IsBusy), Mode=OneWay}" Style="{StaticResource PrimaryGradientButtonStyle}" CornerRadius="8" Padding="16,8" FontWeight="Bold">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <ProgressRing x:Name="FixSelectedRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="White" VerticalAlignment="Center"/>
-                        <FontIcon x:Name="FixSelectedIcon" Glyph="&#xE77F;" FontSize="13" />
-                        <TextBlock x:Name="FixSelectedText" Text="Auto Repair" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
+            </controls:AuraPageHeader.RightContent>
+        </controls:AuraPageHeader>
 
         <!-- ==================== 1. CONTEXTUAL STATUS BANNERS ==================== -->
         <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,12">
@@ -174,15 +156,15 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Symptom 1: Auto Scan & Fix -->
-                    <Button Grid.Column="0" Click="OnScanDiagnosticsClick" Style="{StaticResource CyberTactileButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="10" BorderBrush="#3506B6D4" BorderThickness="1.2"
+                    <Button Grid.Column="0" Click="OnScanDiagnosticsClick" Style="{StaticResource CyberTactileButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="10" BorderBrush="{ThemeResource AuraBadgeCyanBorder}" BorderThickness="1.2"
                             ToolTipService.ToolTip="Auto Scan &amp; Fix All: Comprehensive diagnostic scan of all system components">
                         <Grid HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border Width="30" Height="30" CornerRadius="8" Background="#2006B6D4" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE99A;" FontSize="13" Foreground="#FF06B6D4" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Width="30" Height="30" CornerRadius="8" Background="{ThemeResource AuraBadgeCyanBg}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE99A;" FontSize="13" Foreground="{ThemeResource AuraBadgeCyanFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Auto Scan &amp; Fix All" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
@@ -192,15 +174,15 @@
                     </Button>
 
                     <!-- Symptom 2: Corrupted System Files -->
-                    <Button Grid.Column="1" Click="OnTabSfcDismClick" Style="{StaticResource CyberTactileButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="10" BorderBrush="#353B82F6" BorderThickness="1.2"
+                    <Button Grid.Column="1" Click="OnTabSfcDismClick" Style="{StaticResource CyberTactileButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="10" BorderBrush="{ThemeResource AuraBadgeInfoBorder}" BorderThickness="1.2"
                             ToolTipService.ToolTip="Corrupted System Files: Verify and restore damaged Windows components">
                         <Grid HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border Width="30" Height="30" CornerRadius="8" Background="#203B82F6" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE90F;" FontSize="13" Foreground="#FF3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Width="30" Height="30" CornerRadius="8" Background="{ThemeResource AuraBadgeInfoBg}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE90F;" FontSize="13" Foreground="{ThemeResource AuraBadgeInfoFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Corrupted System Files" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
@@ -210,15 +192,15 @@
                     </Button>
 
                     <!-- Symptom 3: Network Issues -->
-                    <Button Grid.Column="2" Click="OnTabNetworkClick" Style="{StaticResource CyberTactileButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="10" BorderBrush="#3510B981" BorderThickness="1.2"
+                    <Button Grid.Column="2" Click="OnTabNetworkClick" Style="{StaticResource CyberTactileButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="10" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1.2"
                             ToolTipService.ToolTip="Network Issues &amp; Latency: Flush DNS and reset network stack">
                         <Grid HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border Width="30" Height="30" CornerRadius="8" Background="#2010B981" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE774;" FontSize="13" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Width="30" Height="30" CornerRadius="8" Background="{ThemeResource AuraBadgeGoodBg}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE774;" FontSize="13" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Network Issues &amp; Latency" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
@@ -228,15 +210,15 @@
                     </Button>
 
                     <!-- Symptom 4: Windows Update Errors -->
-                    <Button Grid.Column="3" Click="OnTabNetworkClick" Style="{StaticResource CyberTactileButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="10" BorderBrush="#35F59E0B" BorderThickness="1.2"
+                    <Button Grid.Column="3" Click="OnTabNetworkClick" Style="{StaticResource CyberTactileButtonStyle}" HorizontalAlignment="Stretch" Padding="10,8" CornerRadius="10" BorderBrush="{ThemeResource AuraBadgeWarningBorder}" BorderThickness="1.2"
                             ToolTipService.ToolTip="Windows Update Errors: Fix update services and clear corrupted caches">
                         <Grid HorizontalAlignment="Stretch">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border Width="30" Height="30" CornerRadius="8" Background="#20F59E0B" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE895;" FontSize="13" Foreground="#FFF59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Width="30" Height="30" CornerRadius="8" Background="{ThemeResource AuraBadgeWarningBg}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE895;" FontSize="13" Foreground="{ThemeResource AuraBadgeWarningFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Windows Update Errors" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
@@ -371,8 +353,8 @@
                                 <Border Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource SpecularGlassBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
                                     <StackPanel Spacing="4">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Border Width="16" Height="16" CornerRadius="8" Background="#FF10B981">
-                                                <FontIcon Glyph="&#xE73E;" FontSize="9" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Border Width="16" Height="16" CornerRadius="8" Background="{ThemeResource AuraAccentGoodBrush}">
+                                                <FontIcon Glyph="&#xE73E;" FontSize="9" Foreground="{ThemeResource AuraHeroOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                             <TextBlock Text="1. Diagnostics" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                                         </StackPanel>
@@ -469,8 +451,8 @@
                                         <!-- Diagnostic 1: OS Files -->
                                         <Border Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="8" Padding="10,8">
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                                <Border Width="20" Height="20" CornerRadius="10" Background="#2510B981" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE73E;" FontSize="10" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Border Width="20" Height="20" CornerRadius="10" Background="{ThemeResource AuraBadgeGoodBg}" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE73E;" FontSize="10" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="OS System Files" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -482,8 +464,8 @@
                                         <!-- Diagnostic 2: Registry Database -->
                                         <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="8" Padding="10,8">
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                                <Border Width="20" Height="20" CornerRadius="10" Background="#2510B981" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE73E;" FontSize="10" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Border Width="20" Height="20" CornerRadius="10" Background="{ThemeResource AuraBadgeGoodBg}" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE73E;" FontSize="10" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="Registry Database" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
@@ -500,12 +482,12 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                                    <Border Width="20" Height="20" CornerRadius="10" Background="#25F59E0B" VerticalAlignment="Center">
-                                                        <FontIcon Glyph="&#xE7BA;" FontSize="10" Foreground="#FFF59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Width="20" Height="20" CornerRadius="10" Background="{ThemeResource AuraBadgeWarningBg}" VerticalAlignment="Center">
+                                                        <FontIcon Glyph="&#xE7BA;" FontSize="10" Foreground="{ThemeResource AuraBadgeWarningFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="Windows Update" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                                                        <TextBlock Text="Slightly Stalled" FontSize="9.5" Foreground="#FFF59E0B"/>
+                                                        <TextBlock Text="Slightly Stalled" FontSize="9.5" Foreground="{ThemeResource AuraBadgeWarningFg}"/>
                                                     </StackPanel>
                                                 </StackPanel>
                                                 <Button Grid.Column="1" Click="OnTabNetworkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" Padding="10,2" Height="26" CornerRadius="6" VerticalAlignment="Center">

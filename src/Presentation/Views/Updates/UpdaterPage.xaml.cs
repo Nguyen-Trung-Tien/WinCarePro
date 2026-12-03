@@ -107,14 +107,18 @@ public sealed partial class UpdaterPage : Page
 
     private async void OnUpdateSelectedClick(object sender, RoutedEventArgs e)
     {
-        await ViewModel.UpdateSelectedAppsAsync();
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+            () => ViewModel.UpdateSelectedAppsAsync(),
+            "UpdaterPage.OnUpdateSelectedClick");
     }
 
     private async void OnUpdateSingleClick(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.DataContext is SoftwareUpdateInfo app)
         {
-            await ViewModel.UpdateSingleAppAsync(app);
+            await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+                () => ViewModel.UpdateSingleAppAsync(app),
+                "UpdaterPage.OnUpdateSingleClick");
         }
     }
 
@@ -189,32 +193,7 @@ public sealed partial class UpdaterPage : Page
     {
         if (width <= 0) return;
 
-        // 1. Header Action Buttons Responsive Stacking
-        if (HeaderCol0 != null && HeaderCol1 != null && HeaderActionsPanel != null)
-        {
-            if (width >= 1050)
-            {
-                HeaderCol0.Width = new GridLength(1, GridUnitType.Star);
-                HeaderCol1.Width = GridLength.Auto;
-                Grid.SetRow(HeaderActionsPanel, 0);
-                Grid.SetColumn(HeaderActionsPanel, 1);
-                Grid.SetColumnSpan(HeaderActionsPanel, 1);
-                HeaderActionsPanel.Margin = new Thickness(0);
-                HeaderActionsPanel.HorizontalAlignment = HorizontalAlignment.Right;
-            }
-            else
-            {
-                HeaderCol0.Width = new GridLength(1, GridUnitType.Star);
-                HeaderCol1.Width = new GridLength(0, GridUnitType.Pixel);
-                Grid.SetRow(HeaderActionsPanel, 1);
-                Grid.SetColumn(HeaderActionsPanel, 0);
-                Grid.SetColumnSpan(HeaderActionsPanel, 2);
-                HeaderActionsPanel.Margin = new Thickness(0, 10, 0, 0);
-                HeaderActionsPanel.HorizontalAlignment = HorizontalAlignment.Left;
-            }
-        }
-
-        // 2. Toolbar & Search Box Responsive Stacking
+        // 1. Toolbar & Search Box Responsive Stacking (Header responsiveness handled by AuraPageHeader)
         if (ToolbarCol0 != null && ToolbarCol1 != null && ToolbarActionsPanel != null)
         {
             if (width >= 780)

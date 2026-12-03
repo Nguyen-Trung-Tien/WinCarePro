@@ -64,14 +64,6 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="HeaderCol0.Width" Value="*" />
-                        <Setter Target="HeaderCol1.Width" Value="0" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Row)" Value="1" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Column)" Value="0" />
-                        <Setter Target="HeaderActionsPanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.Margin" Value="0,12,0,0" />
-                        <Setter Target="HeaderActionsPanel.HorizontalAlignment" Value="Left" />
-
                         <Setter Target="FiltersCol0.Width" Value="*" />
                         <Setter Target="FiltersCol1.Width" Value="0" />
                         <Setter Target="FilterStack.(Grid.Row)" Value="1" />
@@ -90,54 +82,40 @@
             <RowDefinition Height="*" />    <!-- 3: Master-Detail List Area -->
         </Grid.RowDefinitions>
 
-        <!-- 0. Page Header (Modernized Next-Gen Studio Layout) -->
-        <Grid Grid.Row="0" Margin="0,0,0,14">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="HeaderCol0" Width="*" />
-                <ColumnDefinition x:Name="HeaderCol1" Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!-- 0. Unified Aura Page Header -->
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            IconGlyph="&#xE71D;"
+            IconBackground="{StaticResource PrimaryAccentGradient}"
+            IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+            Title="{Binding Source='App Uninstaller', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='Manage &amp; uninstall installed applications.', Converter={StaticResource TranslationConverter}}">
+            <controls:AuraPageHeader.RightContent>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button Style="{StaticResource CyberTactileButtonStyle}" Click="OnCleanBloatwareClick" Visibility="{x:Bind GetBloatwareNoticeVisibility(ViewModel.IsBloatwareDetected), Mode=OneWay}" CornerRadius="8" Padding="14,8" ToolTipService.ToolTip="Select and queue all detected bloatware applications">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="{ThemeResource AppStatusDangerBrush}" />
+                            <TextBlock Text="{Binding Source='Select Bloatware', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
+                        </StackPanel>
+                    </Button>
 
-            <!-- Left: Title & Subtitle (IconBadge + Standard Header) -->
-            <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                <Border Style="{StaticResource IconBadgeStyle}" Background="{StaticResource PrimaryAccentGradient}">
-                    <FontIcon Glyph="&#xE71D;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Source='App Uninstaller', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderTitleStyle}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Source='Manage &amp; uninstall installed applications.', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderSubtitleStyle}"/>
+                    <Button Style="{StaticResource DefaultButtonStyle}" Click="OnExportAppsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" Padding="12,8" CornerRadius="8" ToolTipService.ToolTip="Export applications list to CSV report" AutomationProperties.Name="Export Apps List">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xEDE1;" FontSize="13" Foreground="{ThemeResource SystemAccentColor}" />
+                            <TextBlock Text="{Binding Source='Export List', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="ReloadBtn" Style="{StaticResource DefaultButtonStyle}" Click="OnReloadAppsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" MinWidth="130" Padding="14,8" CornerRadius="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ProgressRing x:Name="ScanAppsRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" VerticalAlignment="Center"/>
+                            <FontIcon x:Name="ScanAppsIcon" Glyph="&#xE72C;" FontSize="13" />
+                            <TextBlock x:Name="ScanAppsText" Text="{Binding Source='Refresh Apps', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-            </StackPanel>
-
-            <!-- Right: Async Scan & Smart Bloatware Action Buttons -->
-            <StackPanel x:Name="HeaderActionsPanel" Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <Button Style="{StaticResource CyberTactileButtonStyle}" Click="OnCleanBloatwareClick" Visibility="{x:Bind GetBloatwareNoticeVisibility(ViewModel.IsBloatwareDetected), Mode=OneWay}" CornerRadius="8" Padding="14,8" ToolTipService.ToolTip="Select and queue all detected bloatware applications">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="{ThemeResource AppStatusDangerBrush}" />
-                        <TextBlock Text="Select Bloatware" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
-                    </StackPanel>
-                </Button>
-
-                <Button Style="{StaticResource DefaultButtonStyle}" Click="OnExportAppsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" Padding="12,8" CornerRadius="8" ToolTipService.ToolTip="Export applications list to CSV report" AutomationProperties.Name="Export Apps List" helpers:AnimationHelper.HoverScale="1.03" helpers:AnimationHelper.PressedScale="0.97">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xEDE1;" FontSize="13" Foreground="{ThemeResource SystemAccentColor}" />
-                        <TextBlock Text="Export List" FontSize="12" FontWeight="SemiBold" />
-                    </StackPanel>
-                </Button>
-
-                <Button x:Name="ReloadBtn" Style="{StaticResource DefaultButtonStyle}" Click="OnReloadAppsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" MinWidth="130" Padding="14,8" CornerRadius="8"
-                        helpers:AnimationHelper.HoverScale="1.03" helpers:AnimationHelper.PressedScale="0.97">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <ProgressRing x:Name="ScanAppsRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" VerticalAlignment="Center"/>
-                        <FontIcon x:Name="ScanAppsIcon" Glyph="&#xE72C;" FontSize="13" />
-                        <TextBlock x:Name="ScanAppsText" Text="Refresh Apps" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
+            </controls:AuraPageHeader.RightContent>
+        </controls:AuraPageHeader>
 
         <!-- 1. Contextual Status Banners (Post-Action Summary) -->
         <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,14">
@@ -254,8 +232,7 @@
         </Border>
 
         <!-- 2. Smart Command Bar (Instant Search + Segmented Filters + Sorting) -->
-        <Border Grid.Row="2" Margin="0,0,0,16" Style="{StaticResource CockpitBentoCardStyle}" Padding="12,8"
-                helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="2.5" helpers:Animation3DHelper.DepthZ="8">
+        <Border x:Name="CommandBarBorder" Grid.Row="2" Margin="0,0,0,16" Style="{StaticResource CockpitBentoCardStyle}" Padding="12,8">
             <Grid x:Name="FiltersGrid" RowSpacing="8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -293,8 +270,8 @@
                     </Button>
                     <Button Tag="5" Click="OnFilterPillClick" Style="{StaticResource CyberTactileButtonStyle}" Padding="10,5" CornerRadius="8">
                         <StackPanel Orientation="Horizontal" Spacing="5">
-                            <FontIcon Glyph="&#xE823;" FontSize="11" Foreground="#FFA78BFA"/>
-                            <TextBlock Text="Least Used" FontSize="11" Foreground="#FFA78BFA"/>
+                            <FontIcon Glyph="&#xE823;" FontSize="11" Foreground="{ThemeResource AuraBadgePurpleFg}"/>
+                            <TextBlock Text="Least Used" FontSize="11" Foreground="{ThemeResource AuraBadgePurpleFg}"/>
                         </StackPanel>
                     </Button>
                     <Button Tag="1" Click="OnFilterPillClick" Style="{StaticResource CyberTactileButtonStyle}" Padding="8,5" CornerRadius="8">
@@ -347,8 +324,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Left: Applications List Card -->
-                <Border x:Name="LeftListBorder" Grid.Column="0" Style="{StaticResource Tilt3DCardStyle}" Padding="12"
-                        helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="3.0" helpers:Animation3DHelper.DepthZ="8">
+                <Border x:Name="LeftListBorder" Grid.Column="0" Style="{StaticResource Tilt3DCardStyle}" Padding="12">
                     <Grid>
                         <ListView Visibility="{x:Bind GetListViewVisibility(ViewModel.IsBusy), Mode=OneWay}" ItemsSource="{x:Bind ViewModel.FilteredApps, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedApp, Mode=TwoWay}" SelectionMode="Single">
                             <ListView.ItemsPanel>
@@ -534,8 +510,7 @@
                 </Border>
 
                 <!-- Right: Selected Application Details Panel -->
-                <Border x:Name="DetailPanelBorder" Grid.Column="1" Style="{StaticResource SpatialDepthCardStyle}" Margin="16,0,0,0" Padding="20" Visibility="{x:Bind DetailsPaneVisibility, Mode=OneWay}"
-                        helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="3.0" helpers:Animation3DHelper.DepthZ="10">
+                <Border x:Name="DetailPanelBorder" Grid.Column="1" Style="{StaticResource SpatialDepthCardStyle}" Margin="16,0,0,0" Padding="20" Visibility="{x:Bind DetailsPaneVisibility, Mode=OneWay}">
                     <Grid>
                         <!-- State 1: Visible when SelectedApp is not null -->
                         <Grid Visibility="{x:Bind GetDetailsVisibility(ViewModel.SelectedApp), Mode=OneWay}">

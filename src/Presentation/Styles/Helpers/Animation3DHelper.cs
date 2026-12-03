@@ -5,8 +5,9 @@ using Microsoft.UI.Xaml;
 namespace WinCarePro.Core.Helpers;
 
 /// <summary>
-/// Zero-Bloat flat stub: All 3D tilt, spatial depth, shockwaves, and composition pointer hooks have been permanently disabled.
+/// Legacy stub superseded by <see cref="WinCarePro.Shared.Animations.FluidAnimationHelper"/>.
 /// </summary>
+[Obsolete("Use WinCarePro.Shared.Animations.FluidAnimationHelper instead.")]
 public static class Animation3DHelper
 {
     public static readonly DependencyProperty Is3DTiltEnabledProperty =

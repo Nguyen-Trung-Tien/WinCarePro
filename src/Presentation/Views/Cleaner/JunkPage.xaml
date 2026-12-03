@@ -53,15 +53,6 @@
                             <AdaptiveTrigger MinWindowWidth="0" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Target="HeaderCol0.Width" Value="*" />
-                            <Setter Target="HeaderCol1.Width" Value="0" />
-                            <Setter Target="HeaderStatsPanel.(Grid.ColumnSpan)" Value="2" />
-                            <Setter Target="HeaderActionsPanel.(Grid.Row)" Value="1" />
-                            <Setter Target="HeaderActionsPanel.(Grid.Column)" Value="0" />
-                            <Setter Target="HeaderActionsPanel.(Grid.ColumnSpan)" Value="2" />
-                            <Setter Target="HeaderActionsPanel.Margin" Value="0,12,0,0" />
-                            <Setter Target="HeaderActionsPanel.HorizontalAlignment" Value="Left" />
-
                             <Setter Target="LeftColumn.Width" Value="*" />
                             <Setter Target="RightColumn.Width" Value="0" />
 
@@ -82,68 +73,53 @@
                 <RowDefinition Height="*" />    <!-- 3: Master-Detail Explorer Area -->
             </Grid.RowDefinitions>
 
-            <!-- Page Header -->
-            <Grid Grid.Row="0" Margin="0,0,0,14">
-                <Grid x:Name="HeaderGrid">
-                    <Grid.RowDefinitions>
-                        <RowDefinition x:Name="HeaderRow0" Height="Auto" />
-                        <RowDefinition x:Name="HeaderRow1" Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition x:Name="HeaderCol0" Width="*" />
-                        <ColumnDefinition x:Name="HeaderCol1" Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                <!-- Left: Info & Badges Display (IconBadge + Standard Header) -->
-                <StackPanel x:Name="HeaderStatsPanel" Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <Border Style="{StaticResource IconBadgeStyle}" Background="{StaticResource PrimaryAccentGradient}">
-                        <FontIcon Glyph="&#xE74D;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <!-- Unified Aura Page Header -->
+            <controls:AuraPageHeader
+                Grid.Row="0"
+                IconGlyph="&#xE74D;"
+                IconBackground="{StaticResource PrimaryAccentGradient}"
+                IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+                Title="{Binding Source='Junk Cleaner', Converter={StaticResource TranslationConverter}}"
+                Subtitle="{Binding Source='Clean temporary files &amp; system cache.', Converter={StaticResource TranslationConverter}}">
+                <controls:AuraPageHeader.SubtitleBadgeContent>
+                    <Border Background="{ThemeResource AuraBadgeGoodBg}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <FontIcon Glyph="&#xE72E;" FontSize="10" Foreground="{ThemeResource AuraBadgeGoodFg}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Source='SafePathGuard Protected', Converter={StaticResource TranslationConverter}}" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Border>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Source='Junk Cleaner', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderTitleStyle}" VerticalAlignment="Center"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Source='Clean temporary files &amp; system cache.', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderSubtitleStyle}" VerticalAlignment="Center"/>
-                            <Border Background="{ThemeResource AppBadgeGoodBg}" BorderBrush="{ThemeResource AppBadgeGoodBorder}" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE72E;" FontSize="10" Foreground="{ThemeResource AppBadgeGoodFg}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding Source='SafePathGuard Protected', Converter={StaticResource TranslationConverter}}" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource AppBadgeGoodFg}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
+                </controls:AuraPageHeader.SubtitleBadgeContent>
+                <controls:AuraPageHeader.RightContent>
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <!-- Export Report -->
+                        <Button Click="OnExportReportClick" Style="{StaticResource DefaultButtonStyle}" CornerRadius="8" Height="34" Padding="10,0" ToolTipService.ToolTip="Export Junk &amp; Storage Report (CSV)">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xEDE1;" FontSize="12.5"/>
+                                <TextBlock Text="{Binding Source='Export CSV', Converter={StaticResource TranslationConverter}}" FontSize="12"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ScanJunkBtn" Style="{x:Bind GetScanButtonStyle(ViewModel.HasCleanableJunk), Mode=OneWay}" Click="OnScanJunkClick" IsEnabled="{x:Bind IsNot(ViewModel.IsScanning), Mode=OneWay}" MinWidth="125" Padding="14,7" CornerRadius="8"
+                                AutomationProperties.Name="Scan Junk and System Cache"
+                                AutomationProperties.HelpText="Evaluates safe-to-clean junk files and system caching logs.">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <ProgressRing x:Name="ScanJunkRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" VerticalAlignment="Center"/>
+                                <FontIcon x:Name="ScanJunkIcon" Glyph="&#xE721;" FontSize="12.5" />
+                                <TextBlock x:Name="ScanJunkText" Text="{x:Bind GetScanButtonText(ViewModel.HasCleanableJunk), Mode=OneWay}" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="CleanJunkBtn" Style="{x:Bind GetCleanButtonStyle(ViewModel.HasCleanableJunk), Mode=OneWay}" Click="OnCleanJunkClick" Visibility="{x:Bind GetCleanButtonVisibility(ViewModel.HasCleanableJunk), Mode=OneWay}" IsEnabled="{x:Bind CanClean(ViewModel.IsCleaning, ViewModel.Categories.Count, ViewModel.TotalCleanableBytes), Mode=OneWay}" MinWidth="125" Padding="14,7" CornerRadius="8"
+                                AutomationProperties.Name="Clean Selected Junk"
+                                AutomationProperties.HelpText="Permanently removes selected temporary junk and cache files.">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <ProgressRing x:Name="CleanJunkRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
+                                <FontIcon x:Name="CleanJunkIcon" Glyph="&#xE74D;" FontSize="12.5" />
+                                <TextBlock x:Name="CleanJunkText" Text="{Binding Source='Clean Now', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
-                </StackPanel>
-
-                <!-- Right: Scan & Clean Actions -->
-                <StackPanel x:Name="HeaderActionsPanel" Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <!-- Export Report -->
-                    <Button Click="OnExportReportClick" Style="{StaticResource DefaultButtonStyle}" CornerRadius="8" Height="34" Padding="10,0" ToolTipService.ToolTip="Export Junk &amp; Storage Report (CSV)">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xEDE1;" FontSize="12.5"/>
-                            <TextBlock Text="{Binding Source='Export CSV', Converter={StaticResource TranslationConverter}}" FontSize="12"/>
-                        </StackPanel>
-                    </Button>
-
-                    <Button x:Name="ScanJunkBtn" Style="{x:Bind GetScanButtonStyle(ViewModel.HasCleanableJunk), Mode=OneWay}" Click="OnScanJunkClick" IsEnabled="{x:Bind IsNot(ViewModel.IsScanning), Mode=OneWay}" MinWidth="125" Padding="14,7" CornerRadius="8"
-                            AutomationProperties.Name="Scan Junk and System Cache"
-                            AutomationProperties.HelpText="Evaluates safe-to-clean junk files and system caching logs.">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                            <ProgressRing x:Name="ScanJunkRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" VerticalAlignment="Center"/>
-                            <FontIcon x:Name="ScanJunkIcon" Glyph="&#xE721;" FontSize="12.5" />
-                            <TextBlock x:Name="ScanJunkText" Text="{x:Bind GetScanButtonText(ViewModel.HasCleanableJunk), Mode=OneWay}" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="CleanJunkBtn" Style="{x:Bind GetCleanButtonStyle(ViewModel.HasCleanableJunk), Mode=OneWay}" Click="OnCleanJunkClick" Visibility="{x:Bind GetCleanButtonVisibility(ViewModel.HasCleanableJunk), Mode=OneWay}" IsEnabled="{x:Bind CanClean(ViewModel.IsCleaning, ViewModel.Categories.Count, ViewModel.TotalCleanableBytes), Mode=OneWay}" MinWidth="125" Padding="14,7" CornerRadius="8"
-                            AutomationProperties.Name="Clean Selected Junk"
-                            AutomationProperties.HelpText="Permanently removes selected temporary junk and cache files.">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                            <ProgressRing x:Name="CleanJunkRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="White" VerticalAlignment="Center"/>
-                            <FontIcon x:Name="CleanJunkIcon" Glyph="&#xE74D;" FontSize="12.5" />
-                            <TextBlock x:Name="CleanJunkText" Text="{Binding Source='Clean Now', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Grid>
+                </controls:AuraPageHeader.RightContent>
+            </controls:AuraPageHeader>
 
         <!-- 1. Sleek Storage Cockpit Ribbon (Compact, Modern, Actionable) -->
         <Border Grid.Row="1" Margin="0,0,0,10" Style="{StaticResource CockpitBentoCardStyle}" Padding="12,8">
@@ -178,27 +154,27 @@
                 <!-- Right: Breakdown Metrics Badges -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <!-- Tier 1: Safe Cache -->
-                    <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="#3010B981" BorderThickness="1" CornerRadius="8" Padding="10,5">
+                    <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1" CornerRadius="8" Padding="10,5">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <Ellipse Width="6" Height="6" Fill="#FF10B981"/>
+                            <Ellipse Width="6" Height="6" Fill="{ThemeResource AuraAccentGoodBrush}"/>
                             <TextBlock Text="Safe Cache:" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="{x:Bind ViewModel.SafeJunkSizeFormatted, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="#FF10B981" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock Text="{x:Bind ViewModel.SafeJunkSizeFormatted, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
                         </StackPanel>
                     </Border>
                     <!-- Tier 2: Browser Data -->
-                    <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="#30F59E0B" BorderThickness="1" CornerRadius="8" Padding="10,5">
+                    <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource AuraBadgeWarningBorder}" BorderThickness="1" CornerRadius="8" Padding="10,5">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <Ellipse Width="6" Height="6" Fill="#FFF59E0B"/>
+                            <Ellipse Width="6" Height="6" Fill="{ThemeResource AuraAccentWarningBrush}"/>
                             <TextBlock Text="Browser Data:" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="{x:Bind ViewModel.ReviewJunkSizeFormatted, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="#FFF59E0B" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock Text="{x:Bind ViewModel.ReviewJunkSizeFormatted, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeWarningFg}" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
                         </StackPanel>
                     </Border>
                     <!-- Tier 3: Advanced -->
-                    <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="#308B5CF6" BorderThickness="1" CornerRadius="8" Padding="10,5">
+                    <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource AuraBadgePurpleBorder}" BorderThickness="1" CornerRadius="8" Padding="10,5">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <Ellipse Width="6" Height="6" Fill="#FFA78BFA"/>
+                            <Ellipse Width="6" Height="6" Fill="{ThemeResource AuraBadgePurpleFg}"/>
                             <TextBlock Text="Advanced:" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock Text="{x:Bind ViewModel.DevJunkSizeFormatted, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="#FFA78BFA" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock Text="{x:Bind ViewModel.DevJunkSizeFormatted, Mode=OneWay}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource AuraBadgePurpleFg}" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -248,8 +224,8 @@
             </Border>
 
             <!-- Sleek Non-intrusive Locking Apps Pill Banner -->
-            <Border x:Name="LockingAppsBannerBorder" Background="#15EF4444" 
-                    BorderBrush="#35EF4444" 
+            <Border x:Name="LockingAppsBannerBorder" Background="{ThemeResource AuraBadgeCriticalBg}" 
+                    BorderBrush="{ThemeResource AuraBadgeCriticalBorder}" 
                     BorderThickness="1" 
                     CornerRadius="10" 
                     Padding="12,8" 
@@ -392,7 +368,7 @@
                                         <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" Checked="OnJunkSelectionChanged" Unchecked="OnJunkSelectionChanged" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="0" />
                                         
                                         <!-- Category Icon with 3D Elevation -->
-                                        <Border Grid.Column="1" Width="36" Height="36" CornerRadius="18" Background="#157F56D9" BorderBrush="#357F56D9" BorderThickness="1.2" Margin="0,0,12,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Border Grid.Column="1" Width="36" Height="36" CornerRadius="18" Background="{ThemeResource AuraBadgePurpleBg}" BorderBrush="{ThemeResource AuraBadgePurpleBorder}" BorderThickness="1.2" Margin="0,0,12,0" VerticalAlignment="Center" HorizontalAlignment="Center">
                                             <FontIcon Glyph="{Binding IconGlyph}" Foreground="{Binding IconColor}" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center" />
                                         </Border>
 
@@ -407,8 +383,8 @@
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="1" Margin="4,0,0,0">
-                                            <TextBlock Text="{Binding CleanableSizeFormatted}" FontWeight="Bold" FontSize="13" Foreground="#FF10B981" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"/>
-                                            <TextBlock Text="{Binding LockedSizeFormatted}" FontSize="10" Foreground="#FFEF4444" FontWeight="SemiBold" HorizontalAlignment="Right" Visibility="{Binding LockedSizeVisibility}" Typography.NumeralAlignment="Tabular"/>
+                                            <TextBlock Text="{Binding CleanableSizeFormatted}" FontWeight="Bold" FontSize="13" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"/>
+                                            <TextBlock Text="{Binding LockedSizeFormatted}" FontSize="10" Foreground="{ThemeResource AuraBadgeCriticalFg}" FontWeight="SemiBold" HorizontalAlignment="Right" Visibility="{Binding LockedSizeVisibility}" Typography.NumeralAlignment="Tabular"/>
                                             <TextBlock Text="{Binding FileCountFormatted}" FontSize="10.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"/>
                                         </StackPanel>
                                     </Grid>
@@ -450,8 +426,8 @@
                 <Border Style="{StaticResource CockpitBentoCardStyle}" Padding="24" Visibility="{x:Bind GetEmptyVisibility(ViewModel.SelectedCategory, ViewModel.IsScanning, ViewModel.IsCleaning), Mode=OneWay}">
                     <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
                         <StackPanel Spacing="16" HorizontalAlignment="Center">
-                            <Border Width="72" Height="72" CornerRadius="36" Background="#107F56D9" HorizontalAlignment="Center">
-                                <FontIcon Glyph="&#xEA99;" Foreground="#FF7F56D9" FontSize="32" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            <Border Width="72" Height="72" CornerRadius="36" Background="{ThemeResource AuraBadgePurpleBg}" BorderBrush="{ThemeResource AuraBadgePurpleBorder}" BorderThickness="1" HorizontalAlignment="Center">
+                                <FontIcon Glyph="&#xEA99;" Foreground="{ThemeResource AuraAccentPurpleBrush}" FontSize="32" VerticalAlignment="Center" HorizontalAlignment="Center" />
                             </Border>
                             
                             <StackPanel Spacing="6" HorizontalAlignment="Center">
@@ -506,7 +482,7 @@
                                     <!-- Cleanable -->
                                     <StackPanel Grid.Column="0" Spacing="2" HorizontalAlignment="Center">
                                         <TextBlock Text="Cleanable Space" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Bind ViewModel.SelectedCategory.CleanableSizeFormatted, Mode=OneWay}" FontSize="15" FontWeight="Bold" Foreground="#FF10B981" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Bind ViewModel.SelectedCategory.CleanableSizeFormatted, Mode=OneWay}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center" />
                                     </StackPanel>
 
                                     <!-- Divider -->
@@ -515,7 +491,7 @@
                                     <!-- Locked -->
                                     <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center">
                                         <TextBlock Text="Locked / In Use" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Bind ViewModel.SelectedCategory.LockedSizeFormatted, Mode=OneWay}" FontSize="15" FontWeight="Bold" Foreground="#FFEF4444" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Bind ViewModel.SelectedCategory.LockedSizeFormatted, Mode=OneWay}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeCriticalFg}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -599,8 +575,8 @@
                         <StackPanel Spacing="16" HorizontalAlignment="Center">
                             <!-- Glowing Icon Badge -->
                             <Grid Width="64" Height="64" HorizontalAlignment="Center">
-                                <Border Width="64" Height="64" CornerRadius="18" Background="#1510B981" BorderBrush="#4010B981" BorderThickness="1.5">
-                                    <FontIcon Glyph="&#xE74D;" FontSize="24" Foreground="#FF10B981" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border Width="64" Height="64" CornerRadius="18" Background="{ThemeResource AuraBadgeGoodBg}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1.5">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="24" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </Grid>
 

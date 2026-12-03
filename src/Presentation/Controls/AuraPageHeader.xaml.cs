@@ -28,12 +28,24 @@ public sealed partial class AuraPageHeader : UserControl
 
     private void ApplyDefaultIconBrushes()
     {
-        if (IconBackground == null && Application.Current?.Resources.TryGetValue("AppBadgeNeutralBg", out var bg) == true && bg is Brush bgBrush)
+        if (IconBackground == null && TryResolveBrush("AuraBadgeNeutralBg", "AppBadgeNeutralBg", "V6BadgeNeutralBg") is Brush bgBrush)
             IconBadgeBorder.Background = bgBrush;
-        if (IconBorderBrush == null && Application.Current?.Resources.TryGetValue("AppBadgeNeutralBorder", out var br) == true && br is Brush brBrush)
+        if (IconBorderBrush == null && TryResolveBrush("AuraBadgeNeutralBorder", "AppBadgeNeutralBorder", "V6BadgeNeutralBorder") is Brush brBrush)
             IconBadgeBorder.BorderBrush = brBrush;
-        if (IconForeground == null && Application.Current?.Resources.TryGetValue("AppBadgeNeutralFg", out var fg) == true && fg is Brush fgBrush)
+        if (IconForeground == null && TryResolveBrush("AuraBadgeNeutralFg", "AppBadgeNeutralFg", "V6BadgeNeutralFg") is Brush fgBrush)
             HeaderIcon.Foreground = fgBrush;
+    }
+
+    private static Brush? TryResolveBrush(params string[] keys)
+    {
+        var resources = Application.Current?.Resources;
+        if (resources == null) return null;
+        foreach (var key in keys)
+        {
+            if (resources.TryGetValue(key, out var val) && val is Brush brush)
+                return brush;
+        }
+        return null;
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
@@ -117,6 +129,24 @@ public sealed partial class AuraPageHeader : UserControl
     {
         get => GetValue(RightContentProperty);
         set => SetValue(RightContentProperty, value);
+    }
+
+    public static readonly DependencyProperty TitleBadgeContentProperty =
+        DependencyProperty.Register(nameof(TitleBadgeContent), typeof(object), typeof(AuraPageHeader), new PropertyMetadata(null));
+
+    public object? TitleBadgeContent
+    {
+        get => GetValue(TitleBadgeContentProperty);
+        set => SetValue(TitleBadgeContentProperty, value);
+    }
+
+    public static readonly DependencyProperty SubtitleBadgeContentProperty =
+        DependencyProperty.Register(nameof(SubtitleBadgeContent), typeof(object), typeof(AuraPageHeader), new PropertyMetadata(null));
+
+    public object? SubtitleBadgeContent
+    {
+        get => GetValue(SubtitleBadgeContentProperty);
+        set => SetValue(SubtitleBadgeContentProperty, value);
     }
 
     public Visibility HasSubtitleVisibility(string? subtitle) =>

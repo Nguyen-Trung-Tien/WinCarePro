@@ -168,14 +168,16 @@ public sealed partial class UninstallPage : Page
     private async void OnReloadAppsClick(object sender, RoutedEventArgs e)
     {
         var btn = ReloadBtn ?? (sender as Button);
-        await UiLoadingHelper.ExecuteWithLoadingAsync(
-            btn, ScanAppsRing, ScanAppsText, ScanAppsIcon,
-            "Scanning Applications...", "Scan Registry Apps",
-            async () =>
-            {
-                await ViewModel.ScanAppsAsync();
-            },
-            minDurationMs: 1200);
+        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
+            () => UiLoadingHelper.ExecuteWithLoadingAsync(
+                btn, ScanAppsRing, ScanAppsText, ScanAppsIcon,
+                "Scanning Applications...", "Scan Registry Apps",
+                async () =>
+                {
+                    await ViewModel.ScanAppsAsync();
+                },
+                minDurationMs: 1200),
+            "UninstallPage.OnReloadAppsClick");
     }
 
     private async void OnSingleUninstallClick(object sender, RoutedEventArgs e)
@@ -305,7 +307,7 @@ public sealed partial class UninstallPage : Page
         if (confirmed)
         {
             await ViewModel.UninstallSelectedAppsAsync(forceUninstall: false);
-            if (sender is Button btn) WinCarePro.Core.Helpers.AnimationHelper.StartSuccessPopAnimation(btn, 1.10f, 400);
+            if (sender is Button btn) FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.08f, 320);
         }
     }
 
@@ -348,7 +350,7 @@ public sealed partial class UninstallPage : Page
             string msg = string.Format("Exported {0} applications to CSV report.".T(), ViewModel.TotalAppsCount);
             notif?.ShowSuccess(msg);
             ViewModel.ProgressMessage = msg;
-            if (sender is Button btn) WinCarePro.Core.Helpers.AnimationHelper.StartSuccessPopAnimation(btn, 1.10f, 400);
+            if (sender is Button btn) FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.08f, 320);
         }
         catch (Exception ex)
         {

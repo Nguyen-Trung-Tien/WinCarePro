@@ -7,8 +7,9 @@ using Microsoft.UI.Xaml.Controls;
 namespace WinCarePro.Core.Helpers;
 
 /// <summary>
-/// Zero-Bloat flat stub: Eliminates all pointer hover/press scale hooks, composition timers, and shimmer animations.
+/// Legacy stub superseded by <see cref="WinCarePro.Shared.Animations.FluidAnimationHelper"/>.
 /// </summary>
+[Obsolete("Use WinCarePro.Shared.Animations.FluidAnimationHelper instead.")]
 public static class AnimationHelper
 {
     public static bool AreAnimationsEnabled() => WinCarePro.Shared.Animations.ReducedMotionHelper.AreAnimationsEnabled;

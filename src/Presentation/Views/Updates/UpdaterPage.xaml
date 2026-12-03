@@ -53,15 +53,6 @@
                     <VisualState.StateTriggers>
                         <AdaptiveTrigger MinWindowWidth="780" />
                     </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="HeaderCol1.Width" Value="0" />
-                        <Setter Target="HeaderTitlePanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Row)" Value="1" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Column)" Value="0" />
-                        <Setter Target="HeaderActionsPanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.HorizontalAlignment" Value="Left" />
-                        <Setter Target="HeaderActionsPanel.Margin" Value="0,10,0,0" />
-                    </VisualState.Setters>
                 </VisualState>
 
                 <!-- Narrow Layout: Viewport Width < 780px -->
@@ -70,15 +61,6 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <!-- Header Stacking -->
-                        <Setter Target="HeaderCol1.Width" Value="0" />
-                        <Setter Target="HeaderTitlePanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Row)" Value="1" />
-                        <Setter Target="HeaderActionsPanel.(Grid.Column)" Value="0" />
-                        <Setter Target="HeaderActionsPanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="HeaderActionsPanel.HorizontalAlignment" Value="Left" />
-                        <Setter Target="HeaderActionsPanel.Margin" Value="0,10,0,0" />
-
                         <!-- Toolbar Stacking -->
                         <Setter Target="ToolbarCol1.Width" Value="0" />
                         <Setter Target="ToolbarActionsPanel.(Grid.Row)" Value="1" />
@@ -97,69 +79,56 @@
             <RowDefinition Height="*" />    <!-- 3. Main Workspace -->
         </Grid.RowDefinitions>
 
-        <!-- ==================== 0. MODERN HEADER ==================== -->
-        <Grid x:Name="HeaderGrid" Grid.Row="0" Margin="0,0,0,14">
-            <Grid.RowDefinitions>
-                <RowDefinition x:Name="HeaderRow0" Height="Auto" />
-                <RowDefinition x:Name="HeaderRow1" Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="HeaderCol0" Width="*" />
-                <ColumnDefinition x:Name="HeaderCol1" Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!-- ==================== 0. UNIFIED AURA HEADER ==================== -->
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            IconGlyph="&#xE895;"
+            IconBackground="{StaticResource PrimaryAccentGradient}"
+            IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+            Title="{Binding Source='Software Updater', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='Apps &amp; packages updates via WinGet.', Converter={StaticResource TranslationConverter}}">
+            <controls:AuraPageHeader.RightContent>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Style="{StaticResource SecondaryGlassButtonStyle}" Height="34" Padding="12,0" CornerRadius="8" FontSize="11.5" FontWeight="SemiBold" Click="OnBackupDriversClick" ToolTipService.ToolTip="Backup Installed Hardware Drivers">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE74E;" FontSize="11.5" Foreground="{ThemeResource AppStatusInfoBrush}"/>
+                            <TextBlock Text="{Binding Source='Backup Drivers', Converter={StaticResource TranslationConverter}}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryGlassButtonStyle}" Height="34" Padding="12,0" CornerRadius="8" FontSize="11.5" FontWeight="SemiBold" Click="OnRestoreDriversClick" ToolTipService.ToolTip="Restore Drivers from Backup">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE777;" FontSize="11.5" Foreground="{ThemeResource AppStatusWarningBrush}"/>
+                            <TextBlock Text="{Binding Source='Restore Drivers', Converter={StaticResource TranslationConverter}}"/>
+                        </StackPanel>
+                    </Button>
 
-            <!-- Left: Title & Subtitle with Gradient Icon Badge (Standardized Aura Header) -->
-            <StackPanel x:Name="HeaderTitlePanel" Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                <Border Style="{StaticResource IconBadgeStyle}" Background="{StaticResource PrimaryAccentGradient}">
-                    <FontIcon Glyph="&#xE895;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Source='Software Updater', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderTitleStyle}" />
-                    <TextBlock Text="{Binding Source='Apps &amp; packages updates via WinGet.', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderSubtitleStyle}" TextTrimming="CharacterEllipsis" MaxWidth="380" />
+                    <!-- Scan Updates Button (Hero CTA) -->
+                    <Button x:Name="ScanUpdatesBtn" Style="{StaticResource PrimaryGradientButtonStyle}" Foreground="{ThemeResource AuraHeroOnAccentBrush}" Click="OnScanUpdatesClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,7" FontWeight="Bold" FontSize="12"
+                            AutomationProperties.Name="Scan for Updates"
+                            AutomationProperties.HelpText="Checks for software package updates via winget and Microsoft Store.">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ProgressRing x:Name="ScanUpdatesRing" IsActive="False" Visibility="Collapsed" Width="13" Height="13" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
+                            <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{ThemeResource AuraHeroOnAccentBrush}" />
+                            <TextBlock x:Name="ScanUpdatesText" Text="{Binding Source='Scan for Updates', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Update All Apps Hero Primary CTA (Only visible when there are pending updates) -->
+                    <Button x:Name="UpdateAllBtn" Style="{StaticResource AccentButtonStyle}" Background="{ThemeResource AppStatusGoodBrush}" Foreground="{ThemeResource AuraHeroOnAccentBrush}" Click="OnUpdateAllClick" Visibility="{x:Bind HasPendingUpdatesVisibility(ViewModel.PendingUpdatesCount, ViewModel.IsBusy), Mode=OneWay}" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,7" FontWeight="Bold" FontSize="12"
+                            AutomationProperties.Name="Update All Software"
+                            AutomationProperties.HelpText="Updates all applications with pending updates.">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ProgressRing x:Name="UpdateAllRing" IsActive="False" Visibility="Collapsed" Width="13" Height="13" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
+                            <FontIcon Glyph="&#xE896;" FontSize="12" Foreground="{ThemeResource AuraHeroOnAccentBrush}" />
+                            <TextBlock x:Name="UpdateAllText" Text="{x:Bind GetUpdateAllButtonText(ViewModel.PendingUpdatesCount), Mode=OneWay}" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-            </StackPanel>
-
-            <!-- Right: Action Buttons (Drivers + Scan + Update All) -->
-            <StackPanel x:Name="HeaderActionsPanel" Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button Style="{StaticResource SecondaryGlassButtonStyle}" Height="34" Padding="12,0" CornerRadius="8" FontSize="11.5" FontWeight="SemiBold" Click="OnBackupDriversClick" ToolTipService.ToolTip="Backup Installed Hardware Drivers">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE74E;" FontSize="11.5" Foreground="{ThemeResource AppStatusInfoBrush}"/>
-                        <TextBlock Text="{Binding Source='Backup Drivers', Converter={StaticResource TranslationConverter}}"/>
-                    </StackPanel>
-                </Button>
-                <Button Style="{StaticResource SecondaryGlassButtonStyle}" Height="34" Padding="12,0" CornerRadius="8" FontSize="11.5" FontWeight="SemiBold" Click="OnRestoreDriversClick" ToolTipService.ToolTip="Restore Drivers from Backup">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE777;" FontSize="11.5" Foreground="{ThemeResource AppStatusWarningBrush}"/>
-                        <TextBlock Text="{Binding Source='Restore Drivers', Converter={StaticResource TranslationConverter}}"/>
-                    </StackPanel>
-                </Button>
-
-                <!-- Scan Updates Button (Hero CTA) -->
-                <Button x:Name="ScanUpdatesBtn" Style="{StaticResource PrimaryGradientButtonStyle}" Foreground="White" Click="OnScanUpdatesClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,7" FontWeight="Bold" FontSize="12"
-                        AutomationProperties.Name="Scan for Updates"
-                        AutomationProperties.HelpText="Checks for software package updates via winget and Microsoft Store.">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ProgressRing x:Name="ScanUpdatesRing" IsActive="False" Visibility="Collapsed" Width="13" Height="13" Foreground="White" VerticalAlignment="Center"/>
-                        <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="White" />
-                        <TextBlock x:Name="ScanUpdatesText" Text="{Binding Source='Scan for Updates', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontWeight="Bold"/>
-                    </StackPanel>
-                </Button>
-
-                <!-- Update All Apps Hero Primary CTA (Only visible when there are pending updates) -->
-                <Button x:Name="UpdateAllBtn" Style="{StaticResource AccentButtonStyle}" Background="{ThemeResource AppStatusGoodBrush}" Foreground="White" Click="OnUpdateAllClick" Visibility="{x:Bind HasPendingUpdatesVisibility(ViewModel.PendingUpdatesCount, ViewModel.IsBusy), Mode=OneWay}" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,7" FontWeight="Bold" FontSize="12"
-                        AutomationProperties.Name="Update All Software"
-                        AutomationProperties.HelpText="Updates all applications with pending updates.">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ProgressRing x:Name="UpdateAllRing" IsActive="False" Visibility="Collapsed" Width="13" Height="13" Foreground="White" VerticalAlignment="Center"/>
-                        <FontIcon Glyph="&#xE896;" FontSize="12" Foreground="White" />
-                        <TextBlock x:Name="UpdateAllText" Text="{x:Bind GetUpdateAllButtonText(ViewModel.PendingUpdatesCount), Mode=OneWay}" FontWeight="Bold"/>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
+            </controls:AuraPageHeader.RightContent>
+        </controls:AuraPageHeader>
 
         <!-- ==================== 1. CONTEXTUAL STATUS BANNERS ==================== -->
-        <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,12" helpers:AnimationHelper.StaggerIndex="0">
+        <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,12">
             <!-- Summary / Post-Action Card -->
             <controls:InlineStatusCard
                 CardType="Summary"
@@ -188,8 +157,7 @@
             <Border x:Name="StatCard0" Grid.Row="0" Grid.Column="0"
                     Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="16" Padding="16,14"
-                    helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="5.0" helpers:Animation3DHelper.DepthZ="12">
+                    BorderThickness="1" CornerRadius="16" Padding="16,14">
                 <Grid ColumnSpacing="14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -242,8 +210,7 @@
             <Border x:Name="StatCard1" Grid.Row="0" Grid.Column="1"
                     Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="16" Padding="16,14"
-                    helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="5.0" helpers:Animation3DHelper.DepthZ="12">
+                    BorderThickness="1" CornerRadius="16" Padding="16,14">
                 <Grid RowSpacing="10">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -486,8 +453,7 @@
                         </ListView.ItemContainerStyle>
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="models:SoftwareUpdateInfo">
-                                <Border Background="{x:Bind CardBackgroundBrush, Mode=OneWay}" BorderBrush="{x:Bind CardBorderBrush, Mode=OneWay}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,3"
-                                        helpers:Animation3DHelper.Is3DTiltEnabled="True" helpers:Animation3DHelper.MaxTiltAngle="3.0" helpers:Animation3DHelper.DepthZ="8">
+                                <Border Background="{x:Bind CardBackgroundBrush, Mode=OneWay}" BorderBrush="{x:Bind CardBorderBrush, Mode=OneWay}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,3">
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />

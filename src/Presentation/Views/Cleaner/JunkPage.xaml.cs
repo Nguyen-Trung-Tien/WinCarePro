@@ -99,32 +99,7 @@ public sealed partial class JunkPage : Page
             }
         }
 
-        // 2. Header Action Buttons Panel
-        if (HeaderCol0 != null && HeaderCol1 != null && HeaderActionsPanel != null)
-        {
-            if (width >= 800)
-            {
-                HeaderCol0.Width = new GridLength(1, GridUnitType.Star);
-                HeaderCol1.Width = GridLength.Auto;
-                Grid.SetRow(HeaderActionsPanel, 0);
-                Grid.SetColumn(HeaderActionsPanel, 1);
-                Grid.SetColumnSpan(HeaderActionsPanel, 1);
-                HeaderActionsPanel.Margin = new Thickness(0);
-                HeaderActionsPanel.HorizontalAlignment = HorizontalAlignment.Right;
-            }
-            else
-            {
-                HeaderCol0.Width = new GridLength(1, GridUnitType.Star);
-                HeaderCol1.Width = new GridLength(0, GridUnitType.Pixel);
-                Grid.SetRow(HeaderActionsPanel, 1);
-                Grid.SetColumn(HeaderActionsPanel, 0);
-                Grid.SetColumnSpan(HeaderActionsPanel, 2);
-                HeaderActionsPanel.Margin = new Thickness(0, 12, 0, 0);
-                HeaderActionsPanel.HorizontalAlignment = HorizontalAlignment.Left;
-            }
-        }
-
-        // 3. Locking Apps Banner Actions
+        // 2. Locking Apps Banner Actions (Header responsiveness handled internally by AuraPageHeader)
         if (LockingCol2 != null && LockingActionsPanel != null)
         {
             if (width >= 800)

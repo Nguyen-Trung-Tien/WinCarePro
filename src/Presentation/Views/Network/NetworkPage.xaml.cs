@@ -104,6 +104,15 @@ public sealed partial class NetworkPage : Page
             TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
             TranslationManager.Instance.LanguageChanged += OnLanguageChanged;
             InitDohComboBox();
+
+            if (NetworkRefreshBtn != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(NetworkRefreshBtn);
+            }
+            if (MainPivot != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyStaggeredEntrance(new UIElement[] { MainPivot }, 25, 10f);
+            }
         }
         catch (Exception ex)
         {

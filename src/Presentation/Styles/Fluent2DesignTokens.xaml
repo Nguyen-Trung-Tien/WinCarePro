@@ -39,6 +39,60 @@
             <SolidColorBrush x:Key="V6GpuBrush" Color="#FF8B5CF6" />
             <SolidColorBrush x:Key="V6DiskBrush" Color="#FF10B981" />
             <SolidColorBrush x:Key="V6TrackBrush" Color="#1AFFFFFF" />
+
+            <!-- Unified Aura Semantic Accent & Badge Tokens (Dark Obsidian Mode) -->
+            <SolidColorBrush x:Key="AuraHeroOnAccentBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AuraAccentGoodBrush" Color="#FF10B981" />
+            <SolidColorBrush x:Key="AuraAccentWarningBrush" Color="#FFF59E0B" />
+            <SolidColorBrush x:Key="AuraAccentCriticalBrush" Color="#FFEF4444" />
+            <SolidColorBrush x:Key="AuraAccentInfoBrush" Color="#FF3B82F6" />
+            <SolidColorBrush x:Key="AuraAccentPurpleBrush" Color="#FF8B5CF6" />
+            <SolidColorBrush x:Key="AuraAccentIndigoBrush" Color="#FF6366F1" />
+            <SolidColorBrush x:Key="AuraAccentCyanBrush" Color="#FF06B6D4" />
+            <SolidColorBrush x:Key="AuraAccentPinkBrush" Color="#FFEC4899" />
+            <SolidColorBrush x:Key="AuraAccentNeutralBrush" Color="#FF94A3B8" />
+
+            <SolidColorBrush x:Key="AuraBadgeGoodBg" Color="#1810B981" />
+            <SolidColorBrush x:Key="AuraBadgeGoodBorder" Color="#3510B981" />
+            <SolidColorBrush x:Key="AuraBadgeGoodFg" Color="#FF10B981" />
+
+            <SolidColorBrush x:Key="AuraBadgeWarningBg" Color="#18F59E0B" />
+            <SolidColorBrush x:Key="AuraBadgeWarningBorder" Color="#35F59E0B" />
+            <SolidColorBrush x:Key="AuraBadgeWarningFg" Color="#FFF59E0B" />
+
+            <SolidColorBrush x:Key="AuraBadgeCriticalBg" Color="#18EF4444" />
+            <SolidColorBrush x:Key="AuraBadgeCriticalBorder" Color="#35EF4444" />
+            <SolidColorBrush x:Key="AuraBadgeCriticalFg" Color="#FFEF4444" />
+
+            <SolidColorBrush x:Key="AuraBadgeInfoBg" Color="#183B82F6" />
+            <SolidColorBrush x:Key="AuraBadgeInfoBorder" Color="#353B82F6" />
+            <SolidColorBrush x:Key="AuraBadgeInfoFg" Color="#FF60A5FA" />
+
+            <SolidColorBrush x:Key="AuraBadgePurpleBg" Color="#188B5CF6" />
+            <SolidColorBrush x:Key="AuraBadgePurpleBorder" Color="#358B5CF6" />
+            <SolidColorBrush x:Key="AuraBadgePurpleFg" Color="#FFA78BFA" />
+
+            <SolidColorBrush x:Key="AuraBadgeIndigoBg" Color="#186366F1" />
+            <SolidColorBrush x:Key="AuraBadgeIndigoBorder" Color="#356366F1" />
+            <SolidColorBrush x:Key="AuraBadgeIndigoFg" Color="#FF818CF8" />
+
+            <SolidColorBrush x:Key="AuraBadgeCyanBg" Color="#1806B6D4" />
+            <SolidColorBrush x:Key="AuraBadgeCyanBorder" Color="#3506B6D4" />
+            <SolidColorBrush x:Key="AuraBadgeCyanFg" Color="#FF22D3EE" />
+
+            <SolidColorBrush x:Key="AuraBadgePinkBg" Color="#18EC4899" />
+            <SolidColorBrush x:Key="AuraBadgePinkBorder" Color="#35EC4899" />
+            <SolidColorBrush x:Key="AuraBadgePinkFg" Color="#FFF472B6" />
+
+            <SolidColorBrush x:Key="AuraBadgeNeutralBg" Color="#140F6CBD" />
+            <SolidColorBrush x:Key="AuraBadgeNeutralBorder" Color="#300F6CBD" />
+            <SolidColorBrush x:Key="AuraBadgeNeutralFg" Color="#FF38BDF8" />
+
+            <SolidColorBrush x:Key="AuraTintGoodBrush" Color="#1210B981" />
+            <SolidColorBrush x:Key="AuraTintWarningBrush" Color="#12F59E0B" />
+            <SolidColorBrush x:Key="AuraTintCriticalBrush" Color="#12EF4444" />
+            <SolidColorBrush x:Key="AuraTintInfoBrush" Color="#123B82F6" />
+            <SolidColorBrush x:Key="AuraTintPurpleBrush" Color="#128B5CF6" />
         </ResourceDictionary>
 
         <!-- ==================== LIGHT MODE (MICA ALT NATIVE) ==================== -->
@@ -72,6 +126,60 @@
             <SolidColorBrush x:Key="V6GpuBrush" Color="#FF7C3AED" />
             <SolidColorBrush x:Key="V6DiskBrush" Color="#FF059669" />
             <SolidColorBrush x:Key="V6TrackBrush" Color="#0A000000" />
+
+            <!-- Unified Aura Semantic Accent & Badge Tokens (High-Contrast Light Mode) -->
+            <SolidColorBrush x:Key="AuraHeroOnAccentBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AuraAccentGoodBrush" Color="#FF059669" />
+            <SolidColorBrush x:Key="AuraAccentWarningBrush" Color="#FFD97706" />
+            <SolidColorBrush x:Key="AuraAccentCriticalBrush" Color="#FFDC2626" />
+            <SolidColorBrush x:Key="AuraAccentInfoBrush" Color="#FF2563EB" />
+            <SolidColorBrush x:Key="AuraAccentPurpleBrush" Color="#FF7C3AED" />
+            <SolidColorBrush x:Key="AuraAccentIndigoBrush" Color="#FF4F46E5" />
+            <SolidColorBrush x:Key="AuraAccentCyanBrush" Color="#FF0891B2" />
+            <SolidColorBrush x:Key="AuraAccentPinkBrush" Color="#FFDB2777" />
+            <SolidColorBrush x:Key="AuraAccentNeutralBrush" Color="#FF475569" />
+
+            <SolidColorBrush x:Key="AuraBadgeGoodBg" Color="#FFECFDF5" />
+            <SolidColorBrush x:Key="AuraBadgeGoodBorder" Color="#FFA7F3D0" />
+            <SolidColorBrush x:Key="AuraBadgeGoodFg" Color="#FF047857" />
+
+            <SolidColorBrush x:Key="AuraBadgeWarningBg" Color="#FFFFFBEB" />
+            <SolidColorBrush x:Key="AuraBadgeWarningBorder" Color="#FFFDE68A" />
+            <SolidColorBrush x:Key="AuraBadgeWarningFg" Color="#FFB45309" />
+
+            <SolidColorBrush x:Key="AuraBadgeCriticalBg" Color="#FFFEF2F2" />
+            <SolidColorBrush x:Key="AuraBadgeCriticalBorder" Color="#FFFECACA" />
+            <SolidColorBrush x:Key="AuraBadgeCriticalFg" Color="#FFDC2626" />
+
+            <SolidColorBrush x:Key="AuraBadgeInfoBg" Color="#FFEFF6FF" />
+            <SolidColorBrush x:Key="AuraBadgeInfoBorder" Color="#FFBFDBFE" />
+            <SolidColorBrush x:Key="AuraBadgeInfoFg" Color="#FF1D4ED8" />
+
+            <SolidColorBrush x:Key="AuraBadgePurpleBg" Color="#FFF5F3FF" />
+            <SolidColorBrush x:Key="AuraBadgePurpleBorder" Color="#FFDDD6FE" />
+            <SolidColorBrush x:Key="AuraBadgePurpleFg" Color="#FF6D28D9" />
+
+            <SolidColorBrush x:Key="AuraBadgeIndigoBg" Color="#FFEEF2FF" />
+            <SolidColorBrush x:Key="AuraBadgeIndigoBorder" Color="#FFC7D2FE" />
+            <SolidColorBrush x:Key="AuraBadgeIndigoFg" Color="#FF4338CA" />
+
+            <SolidColorBrush x:Key="AuraBadgeCyanBg" Color="#FFECFEFF" />
+            <SolidColorBrush x:Key="AuraBadgeCyanBorder" Color="#FFA5F3FC" />
+            <SolidColorBrush x:Key="AuraBadgeCyanFg" Color="#FF0E7490" />
+
+            <SolidColorBrush x:Key="AuraBadgePinkBg" Color="#FFFDF2F8" />
+            <SolidColorBrush x:Key="AuraBadgePinkBorder" Color="#FFFBCFE8" />
+            <SolidColorBrush x:Key="AuraBadgePinkFg" Color="#FFBE185D" />
+
+            <SolidColorBrush x:Key="AuraBadgeNeutralBg" Color="#FFF0F9FF" />
+            <SolidColorBrush x:Key="AuraBadgeNeutralBorder" Color="#FFBAE6FD" />
+            <SolidColorBrush x:Key="AuraBadgeNeutralFg" Color="#FF0369A1" />
+
+            <SolidColorBrush x:Key="AuraTintGoodBrush" Color="#10059669" />
+            <SolidColorBrush x:Key="AuraTintWarningBrush" Color="#10D97706" />
+            <SolidColorBrush x:Key="AuraTintCriticalBrush" Color="#10DC2626" />
+            <SolidColorBrush x:Key="AuraTintInfoBrush" Color="#102563EB" />
+            <SolidColorBrush x:Key="AuraTintPurpleBrush" Color="#107C3AED" />
         </ResourceDictionary>
 
         <!-- ==================== HIGH CONTRAST MODE ==================== -->
@@ -102,6 +210,52 @@
             <StaticResource x:Key="V6GpuBrush" ResourceKey="SystemColorHighlightBrush" />
             <StaticResource x:Key="V6DiskBrush" ResourceKey="SystemColorHighlightBrush" />
             <StaticResource x:Key="V6TrackBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+
+            <!-- Unified Aura Semantic Tokens (High Contrast) -->
+            <StaticResource x:Key="AuraHeroOnAccentBrush" ResourceKey="SystemColorHighlightTextBrush" />
+            <StaticResource x:Key="AuraAccentGoodBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraAccentWarningBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraAccentCriticalBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraAccentInfoBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraAccentPurpleBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraAccentIndigoBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraAccentCyanBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraAccentPinkBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraAccentNeutralBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+
+            <StaticResource x:Key="AuraBadgeGoodBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgeGoodBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgeGoodFg" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraBadgeWarningBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgeWarningBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgeWarningFg" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraBadgeCriticalBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgeCriticalBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgeCriticalFg" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraBadgeInfoBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgeInfoBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgeInfoFg" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraBadgePurpleBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgePurpleBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgePurpleFg" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraBadgeIndigoBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgeIndigoBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgeIndigoFg" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraBadgeCyanBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgeCyanBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgeCyanFg" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraBadgePinkBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgePinkBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgePinkFg" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="AuraBadgeNeutralBg" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBadgeNeutralBorder" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="AuraBadgeNeutralFg" ResourceKey="SystemColorHighlightBrush" />
+
+            <StaticResource x:Key="AuraTintGoodBrush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraTintWarningBrush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraTintCriticalBrush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraTintInfoBrush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraTintPurpleBrush" ResourceKey="SystemColorWindowBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

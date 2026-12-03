@@ -132,6 +132,10 @@ public sealed partial class MainPage : Page
         {
             ApplyNavTheme(ThemeManager.Instance.CurrentTheme);
             TranslationManager.Instance.Translate(this);
+            if (UserProfileButton != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(UserProfileButton);
+            }
         };
     }
 

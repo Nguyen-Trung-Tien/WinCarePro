@@ -19,6 +19,7 @@ namespace WinCarePro.Views;
 
 public sealed partial class SettingsPage : Page
 {
+    public WinCarePro.ViewModels.SettingsViewModel ViewModel { get; }
     private bool _loadingSettings = true; // Guard initialization events from saving settings early
     private DispatcherQueueTimer? _aboutTelemetryTimer;
 
@@ -34,6 +35,8 @@ public sealed partial class SettingsPage : Page
 
     public SettingsPage()
     {
+        ViewModel = (App.Services?.GetService(typeof(WinCarePro.ViewModels.SettingsViewModel)) as WinCarePro.ViewModels.SettingsViewModel)
+                    ?? new WinCarePro.ViewModels.SettingsViewModel();
         InitializeComponent();
         this.NavigationCacheMode = Microsoft.UI.Xaml.Navigation.NavigationCacheMode.Required;
 
@@ -68,22 +71,22 @@ public sealed partial class SettingsPage : Page
                 DeviceOsInfoText.Text = $"{Environment.OSVersion.VersionString} • {(Environment.Is64BitOperatingSystem ? "64-bit Architecture".T() : "32-bit Architecture".T())}";
             }
 
-            // Dynamically populate version tags from AppConstants
+            // Dynamically populate version tags from SettingsViewModel (SSOT)
             if (DistributionVersionBadge != null)
             {
-                DistributionVersionBadge.Text = WinCarePro.Core.AppConstants.DisplayVersion;
+                DistributionVersionBadge.Text = ViewModel.AppVersion;
             }
             if (AboutVersionBadge != null)
             {
-                AboutVersionBadge.Text = $"{WinCarePro.Core.AppConstants.DisplayVersion} {WinCarePro.Core.AppConstants.Codename}";
+                AboutVersionBadge.Text = ViewModel.VersionWithCodename;
             }
             if (AboutSystemBadge != null)
             {
-                AboutSystemBadge.Text = WinCarePro.Core.AppConstants.SystemBadgeText;
+                AboutSystemBadge.Text = ViewModel.SystemBadgeText;
             }
             if (WhatsNewBadgeText != null)
             {
-                WhatsNewBadgeText.Text = $"What's New in {WinCarePro.Core.AppConstants.DisplayVersion}".T();
+                WhatsNewBadgeText.Text = $"What's New in {ViewModel.AppVersion}".T();
             }
 
             // Sync with current theme on load
@@ -107,7 +110,22 @@ public sealed partial class SettingsPage : Page
                 WinCarePro.Infrastructure.Logging.CrashLogger.LogMessage("SettingsPage", $"NetworkChange registration skipped: {netEx.Message}");
             }
 
-            try { PulsingUpdateGlowAnimation?.Begin(); } catch { }
+            try { PulsingUpdateGlowAnimation?.Begin(); }
+            catch (Exception animEx) { WinCarePro.Infrastructure.Logging.CrashLogger.LogException("SettingsPage.PulsingUpdateGlowAnimation", animEx); }
+
+            if (LightThemeCard != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(LightThemeCard);
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(LightThemeCard);
+            }
+            if (DarkThemeCard != null)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(DarkThemeCard);
+                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(DarkThemeCard);
+            }
+            if (UpdateStatusCard != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(UpdateStatusCard);
+            if (AboutHeroCard != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(AboutHeroCard);
+            if (DeveloperPortfolioCard != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyCardHoverElevation(DeveloperPortfolioCard);
 
             // Start live process telemetry for About section
             UpdateAboutTelemetry();

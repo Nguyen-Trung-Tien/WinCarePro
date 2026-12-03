@@ -423,12 +423,16 @@ public sealed partial class SettingsPage
     {
         try
         {
-            Process.Start(new ProcessStartInfo
+            if (WinCarePro.Core.Helpers.ShellLauncher.LaunchMailto(
+                "mailto:trungtiennguyen910@gmail.com?subject=WinCare%20Pro%20Feedback",
+                "SettingsPage.OnEmailDeveloperClick"))
             {
-                FileName = "mailto:trungtiennguyen910@gmail.com?subject=WinCare%20Pro%20Feedback",
-                UseShellExecute = true
-            });
-            DbManager.LogAction("Launched default mail client for developer contact", "Settings", "Success");
+                DbManager.LogAction("Launched default mail client for developer contact", "Settings", "Success");
+            }
+            else
+            {
+                App.MainWindowInstance?.ShowToastNotification("Email Client Error".T(), "Could not launch default mail client.".T(), "Warning");
+            }
         }
         catch (Exception ex)
         {

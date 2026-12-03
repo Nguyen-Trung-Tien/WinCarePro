@@ -49,23 +49,14 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Clean Fluent Page Header (IconBadge + Title + Subtitle + Action Toolbar) -->
-        <Grid Grid.Row="0" Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                <Border Style="{StaticResource IconBadgeStyle}" Background="{StaticResource PrimaryAccentGradient}">
-                    <FontIcon Glyph="&#xE80F;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Source='System Dashboard', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderTitleStyle}"/>
-                    <TextBlock Text="{Binding Source='Live system metrics &amp; 1-click care.', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderSubtitleStyle}"/>
-                </StackPanel>
-            </StackPanel>
-        </Grid>
+        <!-- Clean Fluent Page Header (Unified AuraPageHeader) -->
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            IconGlyph="&#xE80F;"
+            IconBackground="{StaticResource PrimaryAccentGradient}"
+            IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
+            Title="{Binding Source='System Dashboard', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='Live system metrics &amp; 1-click care.', Converter={StaticResource TranslationConverter}}" />
 
         <!-- Main Scrollable Content -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -686,8 +677,8 @@
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
                                                         <StackPanel Orientation="Horizontal" Spacing="12" Grid.Column="0">
-                                                            <Border Width="28" Height="28" Background="#157F56D9" CornerRadius="14" VerticalAlignment="Center">
-                                                                <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource SystemAccentColor}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                            <Border Width="28" Height="28" Background="{ThemeResource AuraBadgePurpleBg}" CornerRadius="14" VerticalAlignment="Center">
+                                                                <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource AuraBadgePurpleFg}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                             </Border>
                                                             <TextBlock Text="{x:Bind}" TextWrapping="Wrap" FontSize="12" LineHeight="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
                                                         </StackPanel>

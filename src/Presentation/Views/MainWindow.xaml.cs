@@ -152,8 +152,7 @@ public sealed partial class MainWindow : Window
                 {
                     if (presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Minimized || !this.AppWindow.IsVisible)
                     {
-                        // Pause background animations and telemetry when minimized to keep CPU <= 0.3% & RAM <= 15MB
-                        WinCarePro.Core.Helpers.Animation3DHelper.StopAll3DScanEffects();
+                        // Pause background telemetry when minimized to keep CPU <= 0.3% & RAM <= 15MB
                         WinCarePro.ViewModels.DashboardViewModel.ActiveInstance?.StopMonitoring();
                     }
                     else if (presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Restored || presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Maximized)
@@ -695,8 +694,6 @@ public sealed partial class MainWindow : Window
             {
                 netPage.ViewModel?.Cleanup();
             }
-
-            WinCarePro.Core.Helpers.Animation3DHelper.StopAll3DScanEffects();
         }
         catch (Exception ex)
         {

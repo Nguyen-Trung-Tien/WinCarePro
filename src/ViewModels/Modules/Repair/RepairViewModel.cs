@@ -1022,6 +1022,12 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
         try
         {
+            var preflight = Core.Helpers.SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
+            if (!preflight.CanProceed && !string.IsNullOrWhiteSpace(preflight.WarningMessage))
+            {
+                LogText($"[Preflight] {preflight.WarningMessage}");
+            }
+
             CurrentScanStepText = repair ? "Running SFC Repair...".T() : "Running SFC Verification Scan...".T();
             LogText(CurrentScanStepText);
             await _repairEngine.RunSfcScanAsync(repair, _cts.Token);
@@ -1052,6 +1058,12 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
         try
         {
+            var preflight = Core.Helpers.SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
+            if (!preflight.CanProceed && !string.IsNullOrWhiteSpace(preflight.WarningMessage))
+            {
+                LogText($"[Preflight] {preflight.WarningMessage}");
+            }
+
             CurrentScanStepText = string.Format("Running DISM operation: {0}...".T(), mode);
             LogText(CurrentScanStepText);
             await _repairEngine.RunDismAsync(mode, _cts.Token);
@@ -1082,6 +1094,12 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
         try
         {
+            var preflight = Core.Helpers.SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
+            if (!preflight.CanProceed && !string.IsNullOrWhiteSpace(preflight.WarningMessage))
+            {
+                LogText($"[Preflight] {preflight.WarningMessage}");
+            }
+
             CurrentScanStepText = "Resetting Windows Update components...".T();
             await _repairEngine.RepairWindowsUpdateAsync(_cts.Token);
         }

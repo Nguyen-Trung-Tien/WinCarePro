@@ -80,7 +80,10 @@ public partial class NetworkEngine
                     return res.url;
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or TaskCanceledException)
+            {
+                // Endpoint race candidate failed or cancelled by faster winner
+            }
         }
         return endpoints[0];
     }
@@ -126,7 +129,14 @@ public partial class NetworkEngine
                         }
                     }
                 }
-                catch { }
+                catch (OperationCanceledException)
+                {
+                    // Expected cancellation when download test window completes
+                }
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException("NetworkEngine.SpeedTest.DownloadWorker", ex);
+                }
             }, cts.Token));
         }
 
@@ -156,7 +166,8 @@ public partial class NetworkEngine
         }
 
         cts.Cancel();
-        try { await Task.WhenAny(Task.WhenAll(tasks), Task.Delay(150)); } catch { }
+        try { await Task.WhenAny(Task.WhenAll(tasks), Task.Delay(150)); }
+        catch (OperationCanceledException) { /* Expected worker wind-down */ }
 
         stopwatch.Stop();
         double finalElapsedSec = Math.Max(0.1, stopwatch.Elapsed.TotalSeconds - 0.1);
@@ -215,7 +226,14 @@ public partial class NetworkEngine
                         }
                     }
                 }
-                catch { }
+                catch (OperationCanceledException)
+                {
+                    // Expected cancellation when upload test window completes
+                }
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException("NetworkEngine.SpeedTest.UploadWorker", ex);
+                }
             }, cts.Token));
         }
 
@@ -243,7 +261,8 @@ public partial class NetworkEngine
         }
 
         cts.Cancel();
-        try { await Task.WhenAny(Task.WhenAll(tasks), Task.Delay(150)); } catch { }
+        try { await Task.WhenAny(Task.WhenAll(tasks), Task.Delay(150)); }
+        catch (OperationCanceledException) { /* Expected worker wind-down */ }
 
         stopwatch.Stop();
         double finalElapsedSec = Math.Max(0.1, stopwatch.Elapsed.TotalSeconds - 0.1);

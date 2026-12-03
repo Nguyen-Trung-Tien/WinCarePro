@@ -98,4 +98,65 @@ public static class ShellLauncher
             return false;
         }
     }
+
+    /// <summary>
+    /// Launches a verified system executable (rooted or resolved from system directories) safely.
+    /// </summary>
+    public static bool LaunchSystemTool(string executableNameOrPath, string? workingDirectory = null, string context = "ShellLauncher.LaunchSystemTool")
+    {
+        if (string.IsNullOrWhiteSpace(executableNameOrPath)) return false;
+
+        try
+        {
+            string? resolved = Path.IsPathRooted(executableNameOrPath)
+                ? (File.Exists(executableNameOrPath) ? executableNameOrPath : null)
+                : ProcessRunner.ResolveSafeExecutablePath(executableNameOrPath);
+
+            if (string.IsNullOrEmpty(resolved) || !File.Exists(resolved))
+            {
+                return false;
+            }
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = resolved,
+                UseShellExecute = true,
+                WorkingDirectory = string.IsNullOrWhiteSpace(workingDirectory) ? Environment.SystemDirectory : workingDirectory
+            });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException(context, ex);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Launches a validated mailto: URI via the default mail client.
+    /// </summary>
+    public static bool LaunchMailto(string mailtoUri, string context = "ShellLauncher.LaunchMailto")
+    {
+        if (string.IsNullOrWhiteSpace(mailtoUri) ||
+            !Uri.TryCreate(mailtoUri, UriKind.Absolute, out var uri) ||
+            !uri.Scheme.Equals("mailto", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = uri.AbsoluteUri,
+                UseShellExecute = true
+            });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException(context, ex);
+            return false;
+        }
+    }
 }

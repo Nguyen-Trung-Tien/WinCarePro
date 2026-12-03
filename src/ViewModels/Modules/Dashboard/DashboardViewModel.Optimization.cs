@@ -410,7 +410,10 @@ public partial class DashboardViewModel
             {
                 Database.DbManager.AddNotification("Memory Boost Completed".T(), "Working sets trimmed and RAM optimized successfully.".T(), "Info");
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("DashboardViewModel.AddMemoryBoostNotification", ex);
+            }
         }
         catch (Exception ex)
         {

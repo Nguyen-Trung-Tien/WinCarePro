@@ -231,7 +231,10 @@ public class SoftwareUpdateInfo : INotifyPropertyChanged
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("SoftwareUpdateInfo.IsMajorVersionBump", ex);
+            }
             return false;
         }
     }
@@ -516,7 +519,10 @@ public class SoftwareUpdateInfo : INotifyPropertyChanged
                 return Color.FromArgb(255, r, g, b);
             }
         }
-        catch {}
+        catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException or OverflowException)
+        {
+            // Fallback to default blue accent for malformed color strings
+        }
         return Color.FromArgb(255, 59, 130, 246);
     }
 }

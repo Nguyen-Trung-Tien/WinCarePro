@@ -30,7 +30,10 @@ public class NetworkHistoryService : INetworkHistoryService
                 Directory.CreateDirectory(AppDataPath);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("NetworkHistoryService.ctor", ex);
+        }
     }
 
     public async Task SaveSpeedTestResultAsync(SpeedTestResult result)
@@ -49,7 +52,10 @@ public class NetworkHistoryService : INetworkHistoryService
                     }
                     SaveList(SpeedHistoryPath, list);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException("NetworkHistoryService.SaveSpeedTestResultAsync", ex);
+                }
             }
         });
     }
@@ -93,7 +99,10 @@ public class NetworkHistoryService : INetworkHistoryService
                     }
                     SaveList(DnsHistoryPath, list);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException("NetworkHistoryService.SaveDnsBenchmarkResultAsync", ex);
+                }
             }
         });
     }
@@ -166,6 +175,9 @@ public class NetworkHistoryService : INetworkHistoryService
             string json = JsonSerializer.Serialize(list);
             File.WriteAllText(filePath, json);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("NetworkHistoryService.SaveList", ex);
+        }
     }
 }

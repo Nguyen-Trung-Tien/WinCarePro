@@ -56,7 +56,10 @@ public partial class LockingAppService : ILockingAppService
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                // Protected or exited process executable path unavailable
+            }
             finally
             {
                 CloseHandle(hProcess);
@@ -107,7 +110,10 @@ public partial class LockingAppService : ILockingAppService
                                     }
                                 }
                             }
-                            catch {}
+                            catch (Exception ex)
+                            {
+                                Infrastructure.Logging.CrashLogger.LogException("LockingAppService.GetIcon", ex);
+                            }
 
                             var info = new LockingAppInfo
                             {
@@ -124,11 +130,15 @@ public partial class LockingAppService : ILockingAppService
                     {
                         foreach (var p in processes)
                         {
-                            try { p.Dispose(); } catch { }
+                            try { p.Dispose(); }
+                            catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException) { /* Process already disposed */ }
                         }
                     }
                 }
-                catch {}
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException($"LockingAppService.Probe({kvp.Key})", ex);
+                }
             }
             return lockingApps;
         });
@@ -224,7 +234,10 @@ public partial class LockingAppService : ILockingAppService
                     return GetDirectorySize(Path.Combine(appData, @"Code\Cache"));
             }
         }
-        catch {}
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("LockingAppService.GetEstimatedCacheSize", ex);
+        }
         return 0;
     }
 
@@ -244,7 +257,10 @@ public partial class LockingAppService : ILockingAppService
                 {
                     size += file.Length;
                 }
-                catch {}
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // File inaccessible or removed during size calculation
+                }
             }
 
             var dirs = info.GetDirectories();
@@ -254,10 +270,16 @@ public partial class LockingAppService : ILockingAppService
                 {
                     size += GetDirectorySize(dir.FullName);
                 }
-                catch {}
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Subdirectory inaccessible during size calculation
+                }
             }
         }
-        catch {}
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Cache folder inaccessible or removed during size calculation
+        }
         return size;
     }
 }

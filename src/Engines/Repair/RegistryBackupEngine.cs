@@ -325,19 +325,11 @@ public class RegistryBackupEngine
     {
         try
         {
-            string? rstruiPath = Core.Helpers.ProcessRunner.ResolveSafeExecutablePath("rstrui.exe");
-            if (string.IsNullOrEmpty(rstruiPath))
+            if (!Core.Helpers.ShellLauncher.LaunchSystemTool("rstrui.exe", Environment.SystemDirectory, "RegistryBackupEngine.LaunchRestoreWizard"))
             {
-                Database.DbManager.LogAction("Windows System Restore Wizard (rstrui.exe) not found on system.", "Backup & Restore", "Failed");
+                Database.DbManager.LogAction("Windows System Restore Wizard (rstrui.exe) could not be launched.", "Backup & Restore", "Failed");
                 return;
             }
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = rstruiPath,
-                UseShellExecute = true,
-                WorkingDirectory = Environment.SystemDirectory
-            });
             Database.DbManager.LogAction("Launched Windows System Restore Wizard", "Backup & Restore", "Success");
         }
         catch (Exception ex)

@@ -139,6 +139,14 @@ public partial class JunkCleanerEngine
         return WinCarePro.Core.Helpers.SafePathGuard.IsSafeToCleanDirectory(dirPath);
     }
 
+    /// <summary>
+    /// Safely deletes a validated file or directory via <see cref="SafeFileRecycler"/>, optionally moving it to the Recycle Bin.
+    /// </summary>
+    public static WinCarePro.Core.Models.OperationResult DeleteSafely(string path, bool sendToRecycleBin = true)
+    {
+        return SafeFileRecycler.Delete(path, sendToRecycleBin);
+    }
+
     private long ClearDirectoryRecursively(string path, CancellationToken token = default)
     {
         if (!IsDirectorySafeToClean(path) || !Directory.Exists(path)) return 0;
@@ -174,7 +182,10 @@ public partial class JunkCleanerEngine
             }
         }
         catch (OperationCanceledException) { throw; }
-        catch { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Directory enumeration denied or path removed concurrently
+        }
 
         // 2. Recurse into subdirectories (skipping junctions and symlinks)
         try
@@ -191,7 +202,10 @@ public partial class JunkCleanerEngine
                         continue;
                     }
                 }
-                catch { }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Attribute inspection failed; continue safe checks
+                }
 
                 bytesDeleted += ClearDirectoryRecursively(dir, token);
                 try
@@ -201,11 +215,17 @@ public partial class JunkCleanerEngine
                         Directory.Delete(dir, false); // only delete if directory is now empty and safe
                     }
                 }
-                catch { }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Directory still contains locked items or is in use
+                }
             }
         }
         catch (OperationCanceledException) { throw; }
-        catch { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Subdirectory enumeration denied or path removed concurrently
+        }
 
         return bytesDeleted;
     }
@@ -251,7 +271,10 @@ public partial class JunkCleanerEngine
                 }
             }
             catch (OperationCanceledException) { throw; }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Target directory enumeration denied or removed concurrently
+            }
         }, token);
         return bytesDeleted;
     }
@@ -288,7 +311,10 @@ public partial class JunkCleanerEngine
                 }
             }
             catch (OperationCanceledException) { throw; }
-            catch { }
+            catch (Exception ex)
+            {
+                CrashLogger.LogException("JunkCleanerEngine.ClearBrowserCachesAsync", ex);
+            }
         }
 
         return cleaned;
@@ -308,7 +334,10 @@ public partial class JunkCleanerEngine
                 count = Math.Max(0, info.i64NumItems);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("JunkCleanerEngine.GetRecycleBinCategory", ex);
+        }
 
         return new JunkCategory
         {
@@ -332,7 +361,10 @@ public partial class JunkCleanerEngine
         {
             SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("JunkCleanerEngine.ClearRecycleBin", ex);
+        }
     }
 
 }

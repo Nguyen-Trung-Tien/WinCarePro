@@ -291,7 +291,10 @@ public static class SafePathGuard
                     return false;
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+            {
+                // Reparse point resolution is best-effort on protected or non-existent paths
+            }
 
             try
             {
@@ -301,7 +304,10 @@ public static class SafePathGuard
                     return false;
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+            {
+                // Attribute lookup may fail for transient or access-denied paths; continue deeper checks
+            }
 
             if (File.Exists(fullPath))
             {
@@ -435,7 +441,10 @@ public static class SafePathGuard
                     return false;
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+            {
+                // Link target inspection is best-effort
+            }
 
             try
             {
@@ -448,7 +457,10 @@ public static class SafePathGuard
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+            {
+                // Directory attribute probe is best-effort
+            }
 
             return true;
         }
@@ -517,7 +529,10 @@ public static class SafePathGuard
                         filesDeleted++;
                     }
                 }
-                catch { }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // File locked or protected — safely skip without aborting directory sweep
+                }
             }
 
             if (recursive)
@@ -535,14 +550,23 @@ public static class SafePathGuard
                             {
                                 subDir.Delete(false); // Only delete if empty
                             }
-                            catch { }
+                            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                            {
+                                // Subdirectory still contains locked items or is in use
+                            }
                         }
                     }
-                    catch { }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // Subdirectory access denied or removed concurrently
+                    }
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("SafePathGuard.SafeCleanDirectoryWithStats", ex);
+        }
 
         return (deletedBytes, filesDeleted);
     }

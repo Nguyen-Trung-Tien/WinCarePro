@@ -248,7 +248,11 @@ public partial class SoftwareUpdaterEngine
 
                 using var registration = cancellationToken.Register(() =>
                 {
-                    try { if (!process.HasExited) process.Kill(true); } catch { }
+                    try { if (!process.HasExited) process.Kill(true); }
+                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                    {
+                        // Process already exited during cancellation
+                    }
                 });
 
                 var readTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
@@ -259,7 +263,11 @@ public partial class SoftwareUpdaterEngine
                 
                 if (completedTask != allTasks)
                 {
-                    try { if (!process.HasExited) process.Kill(true); } catch { }
+                    try { if (!process.HasExited) process.Kill(true); }
+                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                    {
+                        // Process already exited after timeout
+                    }
                     Log("Winget scan response delayed (>12s), transitioning to fast registry audit...");
                 }
                 else
@@ -405,7 +413,10 @@ public partial class SoftwareUpdaterEngine
                 return vInst < vAvail;
             }
         }
-        catch {}
+        catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException)
+        {
+            // Fallback to lexical comparison when version format is non-standard
+        }
         return string.Compare(installed, available, StringComparison.OrdinalIgnoreCase) < 0;
     }
 

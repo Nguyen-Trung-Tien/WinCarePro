@@ -45,7 +45,10 @@ public static class CrashLogger
                         File.Move(filePath, oldPath, true);
                     }
                 }
-                catch { }
+                catch (Exception rotEx)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[CrashLogger] Log rotation skipped: {rotEx.Message}");
+                }
 
                 File.AppendAllText(filePath, logEntry);
             }
@@ -83,7 +86,10 @@ public static class CrashLogger
                         File.Move(filePath, oldPath, true);
                     }
                 }
-                catch { }
+                catch (Exception rotEx)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[CrashLogger] App log rotation skipped: {rotEx.Message}");
+                }
 
                 File.AppendAllText(filePath, logEntry);
             }
@@ -92,7 +98,10 @@ public static class CrashLogger
                 FileLock.Release();
             }
         }
-        catch { }
+        catch (Exception writeEx)
+        {
+            System.Diagnostics.Debug.WriteLine($"[CrashLogger] Failed to write app log: {writeEx.Message}");
+        }
     }
 
     public static string Sanitize(string input)

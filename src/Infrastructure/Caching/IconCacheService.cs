@@ -67,7 +67,10 @@ public partial class IconCacheService
                                 files[i].Delete();
                             }
                         }
-                        catch { }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                        {
+                            // Cached icon file may currently be read-locked; skip pruning this entry
+                        }
                     }
                 }
             }

@@ -26,7 +26,10 @@ public class AuditLogService
                 Directory.CreateDirectory(logsDir);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("AuditLogService.ctor", ex);
+        }
 
         _logFilePath = Path.Combine(logsDir, "audit.log");
     }

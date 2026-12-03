@@ -528,10 +528,16 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
                                 appNames.Add(displayName);
                             }
                         }
-                        catch { }
+                        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+                        {
+                            // Restricted uninstall subkey safely skipped during app count probe
+                        }
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException("DashboardViewModel.CountInstalledApps", ex);
+                }
             }
         }
 

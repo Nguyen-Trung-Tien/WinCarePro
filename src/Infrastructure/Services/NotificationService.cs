@@ -81,7 +81,10 @@ public partial class NotificationService : INotificationService
             {
                 Database.DbManager.AddNotification(title, message, dbSeverity, showToast: false);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("NotificationService.EnqueueNotification.Db", ex);
+            }
         }
 
         // Check user settings for notifications filtering
@@ -184,7 +187,10 @@ public partial class NotificationService : INotificationService
                     return false;
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("NotificationService.ShouldShowNotification", ex);
+        }
         return true;
     }
 
@@ -275,7 +281,10 @@ public partial class NotificationService : INotificationService
             {
                 MessageBeep(0);
             } 
-            catch { }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or DllNotFoundException or EntryPointNotFoundException)
+            {
+                // System notification sound unavailable in headless or muted environments
+            }
         }
 
         string severityStr = item.Severity switch
@@ -327,7 +336,8 @@ public partial class NotificationService : INotificationService
     {
         if (toast.Tag is System.Threading.CancellationTokenSource cts)
         {
-            try { cts.Cancel(); cts.Dispose(); } catch { }
+            try { cts.Cancel(); cts.Dispose(); }
+            catch (ObjectDisposedException) { /* Timer CTS already disposed */ }
         }
 
         var newCts = new System.Threading.CancellationTokenSource();
@@ -354,7 +364,8 @@ public partial class NotificationService : INotificationService
 
         if (toast.Tag is System.Threading.CancellationTokenSource cts)
         {
-            try { cts.Cancel(); cts.Dispose(); } catch { }
+            try { cts.Cancel(); cts.Dispose(); }
+            catch (ObjectDisposedException) { /* Timer CTS already disposed */ }
             toast.Tag = null;
         }
 
@@ -387,7 +398,8 @@ public partial class NotificationService : INotificationService
 
         if (toast.Tag is System.Threading.CancellationTokenSource cts)
         {
-            try { cts.Cancel(); cts.Dispose(); } catch { }
+            try { cts.Cancel(); cts.Dispose(); }
+            catch (ObjectDisposedException) { /* Timer CTS already disposed */ }
             toast.Tag = null;
         }
 

@@ -86,7 +86,11 @@ public static class ProcessRunner
                 result.TimedOut = true;
                 result.ExitCode = -1;
                 result.Error = "Elevated process execution timed out.";
-                try { process.Kill(true); } catch { }
+                try { process.Kill(true); }
+                catch (Exception killEx) when (killEx is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                {
+                    // Process already exited or cannot be terminated
+                }
             }
         }
         catch (System.ComponentModel.Win32Exception w32Ex) when (w32Ex.NativeErrorCode == 1223)
@@ -278,7 +282,11 @@ public static class ProcessRunner
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
-                    try { process.Kill(true); process.WaitForExit(1000); } catch { }
+                    try { process.Kill(true); process.WaitForExit(1000); }
+                    catch (Exception killEx) when (killEx is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                    {
+                        // Process already exited
+                    }
                     throw;
                 }
 
@@ -289,7 +297,10 @@ public static class ProcessRunner
                     process.Kill(true);
                     process.WaitForExit(1000);
                 }
-                catch { }
+                catch (Exception killEx) when (killEx is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                {
+                    // Process already exited during timeout cleanup
+                }
                 result.ExitCode = -1;
                 result.Error = "Process execution timed out.";
             }
@@ -302,12 +313,14 @@ public static class ProcessRunner
                 var streamReadTasks = Task.WhenAll(outputTask, errorTask);
                 if (await Task.WhenAny(streamReadTasks, Task.Delay(2000)) != streamReadTasks)
                 {
-                    try { cts.Cancel(); } catch { }
+                    try { cts.Cancel(); }
+                    catch (ObjectDisposedException) { /* Token source already disposed */ }
                 }
             }
             else
             {
-                try { cts.Cancel(); } catch { }
+                try { cts.Cancel(); }
+                catch (ObjectDisposedException) { /* Token source already disposed */ }
                 await Task.WhenAll(
                     Task.WhenAny(outputTask, Task.Delay(500)),
                     Task.WhenAny(errorTask, Task.Delay(500))
@@ -324,7 +337,10 @@ public static class ProcessRunner
                     process.WaitForExit(1000);
                 }
             }
-            catch { }
+            catch (Exception killEx) when (killEx is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+            {
+                // Process already exited during cancellation
+            }
             throw;
         }
         catch (Exception ex)
@@ -339,7 +355,10 @@ public static class ProcessRunner
                     process.WaitForExit(1000);
                 }
             }
-            catch { }
+            catch (Exception killEx) when (killEx is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+            {
+                // Process already exited during error cleanup
+            }
         }
 
         result.Output = outputBuilder.ToString();

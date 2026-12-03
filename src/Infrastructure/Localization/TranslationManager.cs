@@ -63,7 +63,10 @@ public partial class TranslationManager
             int index = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings.LanguageIndex;
             CurrentLanguage = index == 1 ? AppLanguage.Vietnamese : AppLanguage.English;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("TranslationManager.LoadLanguageFromSettings", ex);
+        }
     }
 
     private static void CacheDynamicTranslation(string key, string translated)
@@ -732,7 +735,10 @@ public partial class TranslationManager
                             }
                         });
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        Infrastructure.Logging.CrashLogger.LogException("TranslationManager.TranslateWindow", ex);
+                    }
                 }
                 else
                 {
@@ -755,7 +761,10 @@ public partial class TranslationManager
                             Translate(page);
                         });
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        Infrastructure.Logging.CrashLogger.LogException("TranslationManager.TranslatePage", ex);
+                    }
                 }
                 else
                 {
@@ -772,7 +781,10 @@ public partial class TranslationManager
                 Translate(WinCarePro.App.MainWindowInstance.Content);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("TranslationManager.TranslateMainWindowFallback", ex);
+        }
     }
 
     public void TranslateSingleControl(DependencyObject parent)
@@ -796,7 +808,10 @@ public partial class TranslationManager
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("TranslationManager.TranslateInlines", ex);
+            }
 
             if (ShouldTranslate(tb, tb.Text))
             {
@@ -1211,7 +1226,10 @@ public partial class TranslationManager
         {
             count = VisualTreeHelper.GetChildrenCount(parent);
         }
-        catch { }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            // Element not yet in live visual tree; fall back to logical tree below
+        }
 
         if (count > 0)
         {
@@ -1225,7 +1243,10 @@ public partial class TranslationManager
                         TranslateInternal(child, visited);
                     }
                 }
-                catch { }
+                catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException or System.Runtime.InteropServices.COMException)
+                {
+                    // Child visual disconnected during traversal
+                }
             }
         }
         else
@@ -1275,7 +1296,10 @@ public partial class TranslationManager
                     TranslateInternal(lvbHeader, visited);
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+            {
+                // Logical child disconnected during translation pass
+            }
         }
     }
 

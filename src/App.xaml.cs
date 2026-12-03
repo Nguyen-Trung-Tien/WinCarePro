@@ -106,6 +106,8 @@ public partial class App : Application
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<INotificationService, NotificationService>();
         services.AddSingleton<ISystemSnapshotService, SystemSnapshotService>();
+        services.AddSingleton<ISmartFixService, SmartFixService>();
+        services.AddSingleton<UndoManagerService>();
         services.AddSingleton<IMaintenanceSchedulerService, MaintenanceSchedulerService>();
         services.AddSingleton<IBackgroundWatchdogService, BackgroundWatchdogService>();
         services.AddSingleton<TaskSchedulerService>(TaskSchedulerService.Instance);
@@ -131,6 +133,7 @@ public partial class App : Application
         services.AddTransient<UninstallViewModel>();
         services.AddTransient<RepairViewModel>();
         services.AddTransient<UpdaterViewModel>();
+        services.AddTransient<NotificationViewModel>();
         services.AddTransient<SettingsViewModel>();
 
         Services = services.BuildServiceProvider();

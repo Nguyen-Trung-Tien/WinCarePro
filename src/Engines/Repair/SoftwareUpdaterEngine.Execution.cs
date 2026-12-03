@@ -148,14 +148,22 @@ public partial class SoftwareUpdaterEngine
 
             using var reg = cancellationToken.Register(() =>
             {
-                try { if (!process.HasExited) process.Kill(true); } catch { }
+                try { if (!process.HasExited) process.Kill(true); }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                {
+                    // Process already exited during cancellation
+                }
             });
 
             var exitTask = process.WaitForExitAsync(cancellationToken);
             var completedTask = await Task.WhenAny(exitTask, Task.Delay(180000, cancellationToken));
             if (completedTask != exitTask)
             {
-                try { if (!process.HasExited) process.Kill(true); } catch {}
+                try { if (!process.HasExited) process.Kill(true); }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                {
+                    // Process already exited after timeout
+                }
                 throw new TimeoutException("Winget upgrade timed out.");
             }
 
@@ -506,7 +514,10 @@ public partial class SoftwareUpdaterEngine
                     File.Delete(filePath);
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("SoftwareUpdaterEngine.CleanupTempInstaller", ex);
+            }
         }
     }
 

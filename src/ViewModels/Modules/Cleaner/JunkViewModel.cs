@@ -284,7 +284,10 @@ public class JunkViewModel : ViewModelBase, IDisposable
             _scanCts?.Dispose();
             _scanCts = null;
         }
-        catch { }
+        catch (ObjectDisposedException)
+        {
+            // CancellationTokenSource already disposed during cleanup
+        }
         IsScanning = false;
         IsCleaning = false;
         SetOperationState(OperationState.Idle);
@@ -354,7 +357,10 @@ public class JunkViewModel : ViewModelBase, IDisposable
             _scanCts?.Cancel();
             _scanCts?.Dispose();
         }
-        catch { }
+        catch (ObjectDisposedException)
+        {
+            // Previous scan token already disposed
+        }
 
         _scanCts = new System.Threading.CancellationTokenSource();
         var token = _scanCts.Token;
@@ -661,7 +667,10 @@ public class JunkViewModel : ViewModelBase, IDisposable
             if (System.Diagnostics.Process.GetProcessesByName("firefox").Length > 0) running.Add("Mozilla Firefox");
             if (System.Diagnostics.Process.GetProcessesByName("opera").Length > 0) running.Add("Opera Browser");
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("JunkViewModel.CheckLockingApps", ex);
+        }
 
         if (running.Count > 0)
         {

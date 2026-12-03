@@ -110,11 +110,17 @@ public partial class JunkCleanerEngine
                             }
                         }
                         catch (OperationCanceledException) { throw; }
-                        catch { }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                        {
+                            // Individual file access denied or removed during scan
+                        }
                     }
                 }
                 catch (OperationCanceledException) { throw; }
-                catch { }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Directory enumeration denied during scan
+                }
 
                 // Enumerate sub-directories if recursive
                 if (recursive)
@@ -128,11 +134,17 @@ public partial class JunkCleanerEngine
                         }
                     }
                     catch (OperationCanceledException) { throw; }
-                    catch { }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // Subdirectory enumeration denied during scan
+                    }
                 }
             }
             catch (OperationCanceledException) { throw; }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Directory attribute probe denied during scan
+            }
         }
 
         return (bytes, cleanableBytes, lockedBytes, count, fileItems);
@@ -194,7 +206,10 @@ public partial class JunkCleanerEngine
                     count++;
                     allFiles.Add(new JunkFileItem { Path = path, SizeBytes = size, IsLocked = false });
                 }
-                catch { }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Single file metadata probe denied
+                }
             }
         }
 
@@ -301,7 +316,10 @@ public partial class JunkCleanerEngine
                             if (Directory.Exists(cache2)) browserPaths.Add(cache2);
                         }
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        Infrastructure.Logging.CrashLogger.LogException("JunkCleanerEngine.ScanFirefoxProfiles", ex);
+                    }
                 }
 
                 string primaryBrowserFolder = browserPaths.FirstOrDefault(Directory.Exists) ?? localAppData;
@@ -352,7 +370,10 @@ public partial class JunkCleanerEngine
                         thumbCat.TopFiles = thumbCat.TopFiles.OrderByDescending(f => f.SizeBytes).Take(50).ToList();
                         UpdateCategoryLockStatus(thumbCat, token);
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        Infrastructure.Logging.CrashLogger.LogException("JunkCleanerEngine.ScanIconCache", ex);
+                    }
                 }
                 ReportCategoryDone("Thumbnails");
                 return thumbCat;

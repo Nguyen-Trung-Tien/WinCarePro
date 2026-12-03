@@ -48,7 +48,10 @@ public partial class NetworkEngine
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("NetworkEngine.GetGatewayAddress", ex);
+        }
         return "Unknown";
     }
 
@@ -115,7 +118,10 @@ public partial class NetworkEngine
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("NetworkEngine.CheckIpStatus", ex);
+        }
         return (ipv4, ipv6);
     }
 
@@ -153,7 +159,10 @@ public partial class NetworkEngine
                         rttList.Add(rtt);
                     }
                 }
-                catch { }
+                catch (Exception ex) when (ex is PingException or System.Net.Sockets.SocketException or OperationCanceledException)
+                {
+                    // Probe timeout or unreachable ICMP target
+                }
                 await Task.Delay(40);
             }
 
@@ -178,7 +187,10 @@ public partial class NetworkEngine
                     return (0.0, httpLatency, 2.0);
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                // HTTP fallback probe timed out or offline
+            }
             return (100.0, 0.0, 0.0);
         }
 
@@ -378,7 +390,10 @@ public partial class NetworkEngine
                         }
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException("NetworkEngine.GetNetworkAdapters.IpProps", ex);
+                }
 
                 string speedStr = "Unknown";
                 if (ni.Speed > 0)
@@ -447,14 +462,20 @@ public partial class NetworkEngine
                     {
                         procDict[p.Id] = p.ProcessName;
                     }
-                    catch { }
+                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+                    {
+                        // Process exited during snapshot
+                    }
                     finally
                     {
                         p.Dispose();
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("NetworkEngine.GetActiveConnectionsNetstatFallback.ProcSnapshot", ex);
+            }
 
             var netstatResult = Core.Helpers.ProcessRunner.RunAsync("netstat.exe", new[] { "-ano" }, TimeSpan.FromSeconds(4)).GetAwaiter().GetResult();
             if (netstatResult.Success && !string.IsNullOrWhiteSpace(netstatResult.Output))

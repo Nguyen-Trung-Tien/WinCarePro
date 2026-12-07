@@ -188,6 +188,26 @@ public sealed partial class NetworkPage : Page
     }
 
     // ==================== HEADER ACTIONS ====================
+    private void OnNetworkRefreshInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        ViewModel.RetryNetworkCommand.Execute(null);
+    }
+
+    private void OnNetworkEscapeInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel.IsBusy)
+        {
+            args.Handled = true;
+            ViewModel.CancelOperationCommand.Execute(null);
+        }
+        else if (!string.IsNullOrWhiteSpace(ViewModel.ConnectionSearchQuery))
+        {
+            args.Handled = true;
+            ViewModel.ResetSocketFiltersCommand.Execute(null);
+        }
+    }
+
     private void OnRefreshClick(object sender, RoutedEventArgs e)
     {
         ViewModel.RefreshActiveAdapter();

@@ -174,6 +174,23 @@ public sealed partial class NotificationPage : Page
         }
     }
 
+    private async void OnNotificationsRefreshInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        await LoadNotificationsAsync();
+    }
+
+    private async void OnNotificationsEscapeInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (NotificationSearchBox != null && !string.IsNullOrWhiteSpace(NotificationSearchBox.Text))
+        {
+            args.Handled = true;
+            NotificationSearchBox.Text = string.Empty;
+            if (NotificationLevelFilter != null) NotificationLevelFilter.SelectedIndex = 0;
+            await LoadNotificationsAsync();
+        }
+    }
+
     private async System.Threading.Tasks.Task LoadNotificationsAsync()
     {
         if (NotificationSearchBox == null || NotificationLevelFilter == null || 

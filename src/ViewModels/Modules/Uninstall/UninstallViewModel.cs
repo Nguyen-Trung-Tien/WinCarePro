@@ -455,6 +455,8 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         }
         UpdateIsAllAppsSelectedState();
         UpdateSelectionMetrics();
+        UpdateCollectionState(_allApps.Count, FilteredApps.Count,
+            !string.IsNullOrWhiteSpace(SearchText) || SelectedFilterIndex != 0);
     }
 
     private void UpdateSelectionMetrics()
@@ -524,6 +526,8 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         }
 
         UpdateSelectionMetrics();
+        UpdateCollectionState(_allApps.Count, FilteredApps.Count,
+            !string.IsNullOrWhiteSpace(SearchText) || SelectedFilterIndex != 0);
 
         if (FilteredApps.Count > 0)
         {
@@ -546,6 +550,8 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         if (e.PropertyName == nameof(InstalledAppInfo.IsSelected))
         {
             UpdateSelectionMetrics();
+        UpdateCollectionState(_allApps.Count, FilteredApps.Count,
+            !string.IsNullOrWhiteSpace(SearchText) || SelectedFilterIndex != 0);
             UpdateIsAllAppsSelectedState();
         }
     }
@@ -945,6 +951,15 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private System.Windows.Input.ICommand? _scanAppsCommand;
+    public System.Windows.Input.ICommand ScanAppsCommand => _scanAppsCommand ??= new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(ScanAppsAsync);
+
+    private System.Windows.Input.ICommand? _cancelScanCommand;
+    public System.Windows.Input.ICommand CancelScanCommand => _cancelScanCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(CancelScan);
+
+    private System.Windows.Input.ICommand? _resetFiltersCommand;
+    public System.Windows.Input.ICommand ResetFiltersCommand => _resetFiltersCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(ResetFilters);
+
     public void ResetFilters()
     {
         SearchText = string.Empty;
@@ -960,6 +975,8 @@ public class UninstallViewModel : ViewModelBase, IDisposable
             app.IsSelected = !app.IsSelected;
         }
         UpdateSelectionMetrics();
+        UpdateCollectionState(_allApps.Count, FilteredApps.Count,
+            !string.IsNullOrWhiteSpace(SearchText) || SelectedFilterIndex != 0);
         UpdateIsAllAppsSelectedState();
     }
 
@@ -970,6 +987,8 @@ public class UninstallViewModel : ViewModelBase, IDisposable
             app.IsSelected = false;
         }
         UpdateSelectionMetrics();
+        UpdateCollectionState(_allApps.Count, FilteredApps.Count,
+            !string.IsNullOrWhiteSpace(SearchText) || SelectedFilterIndex != 0);
         UpdateIsAllAppsSelectedState();
     }
 

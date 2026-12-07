@@ -168,6 +168,21 @@ public sealed partial class DashboardPage : Page
         };
     }
 
+    private void OnDashboardRefreshInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        ViewModel?.RetryTelemetryCommand.Execute(null);
+    }
+
+    private void OnDashboardCancelInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel != null && (ViewModel.IsOptimizing || ViewModel.IsScanning))
+        {
+            args.Handled = true;
+            ViewModel.CancelActiveOperationCommand.Execute(null);
+        }
+    }
+
     public void UpdateExperienceMode(bool isPro)
     {
         DispatcherQueue?.TryEnqueue(() =>

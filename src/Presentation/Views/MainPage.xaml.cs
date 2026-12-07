@@ -366,6 +366,15 @@ public sealed partial class MainPage : Page
         UpdateSelectedNavItem();
     }
 
+    public ViewModels.IDirtyStateGuard? GetActiveDirtyStateGuard()
+    {
+        if (ContentFrame.Content is FrameworkElement fe && fe.DataContext is ViewModels.IDirtyStateGuard guard)
+        {
+            return guard;
+        }
+        return null;
+    }
+
     private void NavigateToPage(string tag)
     {
         Type? pageType = tag.ToLower() switch
@@ -386,28 +395,51 @@ public sealed partial class MainPage : Page
         {
             if (ContentFrame.CurrentSourcePageType == pageType) return;
 
-            // Senior Optimization: Release memory, event listeners, and timers of previously active page
-            CleanupActivePage();
-
-            try
+            var guard = GetActiveDirtyStateGuard();
+            if (guard != null && guard.HasUnsavedChanges)
             {
-                if (_animationsEnabled)
-                {
-                    var transition = new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo();
-                    ContentFrame.Navigate(pageType, null, transition);
-                }
-                else
-                {
-                    ContentFrame.Navigate(pageType, null, new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
-                }
+                _ = NavigateWithDirtyGuardAsync(tag, pageType, guard);
+                return;
+            }
 
-                // Set header text using the centralized UpdateHeader method
-                UpdateHeader();
-            }
-            catch (Exception ex)
+            ExecuteNavigation(tag, pageType);
+        }
+    }
+
+    private async System.Threading.Tasks.Task NavigateWithDirtyGuardAsync(string tag, Type pageType, ViewModels.IDirtyStateGuard guard)
+    {
+        bool canLeave = await guard.ConfirmLeaveAsync();
+        if (!canLeave)
+        {
+            UpdateSelectedNavItem();
+            return;
+        }
+        ExecuteNavigation(tag, pageType);
+    }
+
+    private void ExecuteNavigation(string tag, Type pageType)
+    {
+        // Senior Optimization: Release memory, event listeners, and timers of previously active page
+        CleanupActivePage();
+
+        try
+        {
+            if (_animationsEnabled)
             {
-                Infrastructure.Logging.CrashLogger.LogException($"MainPage.NavigateToPage({tag})", ex);
+                var transition = new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo();
+                ContentFrame.Navigate(pageType, null, transition);
             }
+            else
+            {
+                ContentFrame.Navigate(pageType, null, new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
+            }
+
+            // Set header text using the centralized UpdateHeader method
+            UpdateHeader();
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException($"MainPage.NavigateToPage({tag})", ex);
         }
     }
 

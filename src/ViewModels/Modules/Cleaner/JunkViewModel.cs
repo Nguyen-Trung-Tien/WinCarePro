@@ -366,6 +366,8 @@ public class JunkViewModel : ViewModelBase, IDisposable
         var token = _scanCts.Token;
 
         IsScanning = true;
+        IsLoading = true;
+        ClearErrorState();
         SetOperationState(OperationState.Running);
         IsCelebrationActive = false;
         IsLockingAlertDismissed = false;
@@ -441,6 +443,7 @@ public class JunkViewModel : ViewModelBase, IDisposable
             {
                 ProgressMessage = "Scan failed:".T() + " " + ex.Message;
                 SetOperationState(OperationState.Failed);
+                ApplyErrorResult(Core.Models.OperationResult.Fail(ex.Message, ex, "SYS_UNKNOWN_FAULT"));
             });
         }
         finally
@@ -448,6 +451,7 @@ public class JunkViewModel : ViewModelBase, IDisposable
             await RunOnUIActionAsync(() =>
             {
                 IsScanning = false;
+                IsLoading = false;
                 if (CurrentOperationState == OperationState.Running)
                 {
                     SetOperationState(OperationState.Completed);
@@ -631,8 +635,35 @@ public class JunkViewModel : ViewModelBase, IDisposable
             {
                 SelectedCategory = Categories.FirstOrDefault();
             }
+
+            UpdateCollectionState(_allCategories.Count, Categories.Count, !string.IsNullOrWhiteSpace(SearchQuery));
         });
     }
+
+    public void ResetFilters()
+    {
+        SearchQuery = string.Empty;
+        CurrentSort = JunkSortOption.SizeDesc;
+        ApplyFilters();
+    }
+
+    public void CancelScan()
+    {
+        try { _scanCts?.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
+    private System.Windows.Input.ICommand? _scanCommand;
+    public System.Windows.Input.ICommand ScanCommand => _scanCommand ??= new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(ScanAsync);
+
+    private System.Windows.Input.ICommand? _cancelScanCommand;
+    public System.Windows.Input.ICommand CancelScanCommand => _cancelScanCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(CancelScan);
+
+    private System.Windows.Input.ICommand? _resetFiltersCommand;
+    public System.Windows.Input.ICommand ResetFiltersCommand => _resetFiltersCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(ResetFilters);
+
+    private System.Windows.Input.ICommand? _openSelectedFolderCommand;
+    public System.Windows.Input.ICommand OpenSelectedFolderCommand => _openSelectedFolderCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSelectedFolder);
 
     public void DismissLockingAlert()
     {

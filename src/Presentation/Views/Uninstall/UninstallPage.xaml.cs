@@ -404,6 +404,29 @@ public sealed partial class UninstallPage : Page
         AppSearch?.SelectAll();
     }
 
+    private void OnUninstallEscapeInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel.IsBusy)
+        {
+            args.Handled = true;
+            ViewModel.CancelScanCommand.Execute(null);
+        }
+        else if (!string.IsNullOrWhiteSpace(ViewModel.SearchText) || ViewModel.SelectedFilterIndex != 0)
+        {
+            args.Handled = true;
+            ViewModel.ResetFiltersCommand.Execute(null);
+        }
+    }
+
+    private void OnUninstallDeleteInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (!ViewModel.IsBusy && ViewModel.SelectedApp != null)
+        {
+            args.Handled = true;
+            OnSingleUninstallClick(new Button { DataContext = ViewModel.SelectedApp }, new RoutedEventArgs());
+        }
+    }
+
     private void OnContextMenuUninstallClick(object sender, RoutedEventArgs e)
     {
         if (sender is MenuFlyoutItem item && item.DataContext is InstalledAppInfo app)

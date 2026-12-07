@@ -279,4 +279,137 @@ public class ViewModelBase : ObservableObject
     /// Override in derived ViewModels to raise OnPropertyChanged for dynamic .T() properties when language switches.
     /// </summary>
     protected virtual void OnLanguageChanged() { }
+
+    // ── Standardized Phase 4 5-State UI Contract ─────────────────────────────────────────
+    private bool _isLoading;
+    public bool IsLoading
+    {
+        get => _isLoading;
+        set
+        {
+            if (_isLoading != value)
+            {
+                SetPropertyOnUI(() => _isLoading, v => _isLoading = v, value);
+                OnPropertyChanged(nameof(IsPopulated));
+            }
+        }
+    }
+
+    private bool _isEmpty;
+    public bool IsEmpty
+    {
+        get => _isEmpty;
+        set
+        {
+            if (_isEmpty != value)
+            {
+                SetPropertyOnUI(() => _isEmpty, v => _isEmpty = v, value);
+                OnPropertyChanged(nameof(IsPopulated));
+            }
+        }
+    }
+
+    private bool _isFilteredEmpty;
+    public bool IsFilteredEmpty
+    {
+        get => _isFilteredEmpty;
+        set
+        {
+            if (_isFilteredEmpty != value)
+            {
+                SetPropertyOnUI(() => _isFilteredEmpty, v => _isFilteredEmpty = v, value);
+                OnPropertyChanged(nameof(IsPopulated));
+            }
+        }
+    }
+
+    private bool _hasError;
+    public bool HasError
+    {
+        get => _hasError;
+        set
+        {
+            if (_hasError != value)
+            {
+                SetPropertyOnUI(() => _hasError, v => _hasError = v, value);
+                OnPropertyChanged(nameof(IsPopulated));
+            }
+        }
+    }
+
+    private string _errorCode = string.Empty;
+    public string ErrorCode
+    {
+        get => _errorCode;
+        set => SetPropertyOnUI(() => _errorCode, v => _errorCode = v, value);
+    }
+
+    private string _errorMessage = string.Empty;
+    public string ErrorMessage
+    {
+        get => _errorMessage;
+        set => SetPropertyOnUI(() => _errorMessage, v => _errorMessage = v, value);
+    }
+
+    private string _correlationId = string.Empty;
+    public string CorrelationId
+    {
+        get => _correlationId;
+        set => SetPropertyOnUI(() => _correlationId, v => _correlationId = v, value);
+    }
+
+    public bool IsPopulated => !IsLoading && !HasError && !IsEmpty && !IsFilteredEmpty;
+
+    public void ClearErrorState()
+    {
+        RunOnUI(() =>
+        {
+            HasError = false;
+            ErrorCode = string.Empty;
+            ErrorMessage = string.Empty;
+            CorrelationId = string.Empty;
+        });
+    }
+
+    public void ApplyErrorResult(OperationResult? result, string? fallbackMessage = null)
+    {
+        RunOnUI(() =>
+        {
+            var code = result?.ErrorCode ?? string.Empty;
+            var translated = !string.IsNullOrWhiteSpace(code)
+                ? ErrorCodes.ToI18nKey(code).T()
+                : string.Empty;
+            var msg = !string.IsNullOrWhiteSpace(translated) && translated != ErrorCodes.ToI18nKey(code)
+                ? translated
+                : (!string.IsNullOrWhiteSpace(result?.Message) ? result.Message : (fallbackMessage ?? "OperationFailed".T()));
+
+            ErrorCode = code;
+            ErrorMessage = msg;
+            CorrelationId = result?.CorrelationId ?? Infrastructure.Logging.CrashLogger.CurrentCorrelationId ?? string.Empty;
+            HasError = true;
+            IsLoading = false;
+        });
+    }
+
+    public void UpdateCollectionState(int totalCount, int filteredCount, bool hasActiveFilter)
+    {
+        RunOnUI(() =>
+        {
+            if (totalCount <= 0)
+            {
+                IsEmpty = true;
+                IsFilteredEmpty = false;
+            }
+            else if (filteredCount <= 0 && hasActiveFilter)
+            {
+                IsEmpty = false;
+                IsFilteredEmpty = true;
+            }
+            else
+            {
+                IsEmpty = false;
+                IsFilteredEmpty = false;
+            }
+        });
+    }
 }

@@ -350,6 +350,35 @@ public sealed partial class JunkPage : Page
         await ViewModel.CloseLockingAppsAsync();
     }
 
+    private void OnJunkRefreshInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        ViewModel.ScanCommand.Execute(null);
+    }
+
+    private void OnJunkEscapeInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel.IsScanning)
+        {
+            args.Handled = true;
+            ViewModel.CancelScanCommand.Execute(null);
+        }
+        else if (!string.IsNullOrWhiteSpace(ViewModel.SearchQuery))
+        {
+            args.Handled = true;
+            ViewModel.ResetFiltersCommand.Execute(null);
+        }
+    }
+
+    private async void OnJunkDeleteInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (!ViewModel.IsScanning && !ViewModel.IsCleaning && ViewModel.Categories.Count > 0)
+        {
+            args.Handled = true;
+            await ViewModel.CleanAsync();
+        }
+    }
+
     private void UpdateProgressOverlayState()
     {
         if (ProgressOverlayGrid == null || FadeInProgress == null || FadeOutProgress == null) return;

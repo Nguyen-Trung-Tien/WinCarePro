@@ -68,6 +68,29 @@ public sealed partial class UpdaterPage : Page
         });
     }
 
+    private void OnUpdaterRefreshInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (!ViewModel.IsBusy)
+        {
+            args.Handled = true;
+            ViewModel.ScanUpdatesCommand.Execute(null);
+        }
+    }
+
+    private void OnUpdaterEscapeInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel.IsBusy)
+        {
+            args.Handled = true;
+            ViewModel.CancelOperationsCommand.Execute(null);
+        }
+        else if (!string.IsNullOrWhiteSpace(ViewModel.SearchText) || !ViewModel.SelectedStatusFilter.Equals("All", StringComparison.OrdinalIgnoreCase))
+        {
+            args.Handled = true;
+            ViewModel.ResetFiltersCommand.Execute(null);
+        }
+    }
+
     private async void OnScanUpdatesClick(object sender, RoutedEventArgs e)
     {
         var btn = ScanUpdatesBtn ?? (sender as Button);

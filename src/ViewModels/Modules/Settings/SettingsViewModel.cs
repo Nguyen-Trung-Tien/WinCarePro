@@ -8,8 +8,35 @@ namespace WinCarePro.ViewModels;
 /// ViewModel representing application settings, diagnostics, and environment metadata.
 /// Provides dynamic version resolution adhering to zero-hardcode directives.
 /// </summary>
-public class SettingsViewModel : ViewModelBase
+public class SettingsViewModel : ViewModelBase, IDirtyStateGuard
 {
+    private bool _hasUnsavedChanges;
+    public bool HasUnsavedChanges
+    {
+        get => _hasUnsavedChanges;
+        private set => SetPropertyOnUI(() => _hasUnsavedChanges, v => _hasUnsavedChanges = v, value);
+    }
+
+    public System.Func<System.Threading.Tasks.Task<bool>>? ConfirmLeaveHandler { get; set; }
+
+    public void MarkDirty() => HasUnsavedChanges = true;
+    public void MarkSaved() => HasUnsavedChanges = false;
+
+    public async System.Threading.Tasks.Task<bool> ConfirmLeaveAsync()
+    {
+        if (!HasUnsavedChanges) return true;
+        if (ConfirmLeaveHandler != null)
+        {
+            bool allowLeave = await ConfirmLeaveHandler();
+            if (allowLeave)
+            {
+                MarkSaved();
+            }
+            return allowLeave;
+        }
+        return true;
+    }
+
     /// <summary>
     /// Dynamically resolved application version using Assembly or Package identity.
     /// Strictly eliminates static hardcoded version strings.

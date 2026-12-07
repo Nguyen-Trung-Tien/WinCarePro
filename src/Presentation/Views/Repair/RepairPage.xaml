@@ -10,6 +10,11 @@
     xmlns:controls="using:WinCarePro.Presentation.Controls"
     mc:Ignorable="d">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" Invoked="OnRepairRefreshInvoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="OnRepairEscapeInvoked" />
+    </Page.KeyboardAccelerators>
+
     <Page.Transitions>
         <TransitionCollection>
             <NavigationThemeTransition>
@@ -128,6 +133,25 @@
 
         <!-- ==================== 1. CONTEXTUAL STATUS BANNERS ==================== -->
         <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,12">
+            <!-- Phase 4 5-State UI: Loading Skeleton -->
+            <controls:SkeletonCardControl Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+            <!-- Phase 4 5-State UI: Error State -->
+            <controls:ErrorStateCard
+                Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                RetryCommand="{x:Bind ViewModel.ScanDiagnosticsCommand}" />
+
+            <!-- Phase 4 5-State UI: Active Progress + Cancel -->
+            <controls:ExecutionProgressBanner
+                Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                StatusText="{x:Bind ViewModel.CurrentScanStepText, Mode=OneWay}"
+                IsIndeterminate="True"
+                CanCancel="True"
+                CancelCommand="{x:Bind ViewModel.CancelOperationCommand}" />
+
             <!-- Summary / Post-Action Card -->
             <controls:InlineStatusCard
                 CardType="Summary"

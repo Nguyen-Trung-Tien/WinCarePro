@@ -172,6 +172,24 @@ public sealed partial class RepairPage : Page
         }
     }
 
+    private void OnRepairRefreshInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel != null && !ViewModel.IsBusy)
+        {
+            args.Handled = true;
+            ViewModel.ScanDiagnosticsCommand.Execute(null);
+        }
+    }
+
+    private void OnRepairEscapeInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel != null && ViewModel.IsBusy)
+        {
+            args.Handled = true;
+            ViewModel.CancelOperationCommand.Execute(null);
+        }
+    }
+
     private async void OnScanDiagnosticsClick(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null) return;

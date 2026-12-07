@@ -544,6 +544,20 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         return appNames.Count; // Accurate installed app count (or 0 if registry query fails)
     }
 
+    private System.Windows.Input.ICommand? _retryTelemetryCommand;
+    public System.Windows.Input.ICommand RetryTelemetryCommand => _retryTelemetryCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(() =>
+    {
+        ClearErrorState();
+        StartMonitoring();
+    });
+
+    private System.Windows.Input.ICommand? _cancelActiveOperationCommand;
+    public System.Windows.Input.ICommand CancelActiveOperationCommand => _cancelActiveOperationCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(() =>
+    {
+        CancelOptimize();
+        try { _scanCts?.Cancel(); } catch (ObjectDisposedException) { }
+    });
+
     public void Dispose()
     {
         _isDisposed = true;

@@ -14,6 +14,9 @@
     <Page.KeyboardAccelerators>
         <KeyboardAccelerator Key="R" Modifiers="Control" Invoked="OnRefreshAcceleratorInvoked"/>
         <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnFindAcceleratorInvoked"/>
+        <KeyboardAccelerator Key="F5" Invoked="OnRefreshAcceleratorInvoked"/>
+        <KeyboardAccelerator Key="Escape" Invoked="OnUninstallEscapeInvoked"/>
+        <KeyboardAccelerator Key="Delete" Invoked="OnUninstallDeleteInvoked"/>
     </Page.KeyboardAccelerators>
 
     <Page.Transitions>
@@ -444,6 +447,14 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
+
+                        <!-- Phase 4 5-State UI: Error State -->
+                        <controls:ErrorStateCard
+                            Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                            CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                            RetryCommand="{x:Bind ViewModel.ScanAppsCommand}" />
 
                         <!-- Empty State Card (Visible when filter/search yields 0 apps and not busy) -->
                         <Border Visibility="{x:Bind ViewModel.IsEmptyState, Mode=OneWay}" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32,24" Margin="16">

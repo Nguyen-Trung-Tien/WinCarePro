@@ -136,10 +136,26 @@ public sealed partial class SettingsPage : Page
                 _aboutTelemetryTimer.Tick += (timerSender, timerArgs) => UpdateAboutTelemetry();
             }
             _aboutTelemetryTimer.Start();
+
+            ViewModel.ConfirmLeaveHandler = async () =>
+            {
+                var dialog = new ContentDialog
+                {
+                    Title = "Discard Unsaved Changes?".T(),
+                    Content = "You have unsaved changes. Are you sure you want to close without saving?".T(),
+                    PrimaryButtonText = "Discard".T(),
+                    CloseButtonText = "Keep Editing".T(),
+                    DefaultButton = ContentDialogButton.Close,
+                    XamlRoot = this.XamlRoot
+                };
+                var res = await WinCarePro.Presentation.Controls.Dialogs.AuraModalHelper.ShowSafeAsync(dialog, "SettingsPage.DirtyGuard");
+                return res == ContentDialogResult.Primary;
+            };
         };
 
         this.Unloaded += (s, e) =>
         {
+            ViewModel.ConfirmLeaveHandler = null;
             ThemeManager.Instance.ThemeChanged -= OnThemeChangedExternally;
             SettingsService.Instance.SettingsChanged -= OnSettingsChangedExternally;
             TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
@@ -181,6 +197,22 @@ public sealed partial class SettingsPage : Page
             {
                 SelectSection(10);
             }
+        }
+    }
+
+    private void OnSettingsSaveAcceleratorInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        ViewModel.MarkSaved();
+    }
+
+    private void OnSettingsEscapeAcceleratorInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel.HasUnsavedChanges)
+        {
+            args.Handled = true;
+            LoadSettingsToUI();
+            ViewModel.MarkSaved();
         }
     }
 

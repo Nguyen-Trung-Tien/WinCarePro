@@ -11,6 +11,11 @@
     mc:Ignorable="d"
     Background="Transparent">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" Invoked="OnNetworkRefreshInvoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="OnNetworkEscapeInvoked" />
+    </Page.KeyboardAccelerators>
+
     <Page.Transitions>
         <TransitionCollection>
             <NavigationThemeTransition>
@@ -98,6 +103,24 @@
 
         <!-- ==================== 1. CONTEXTUAL STATUS BANNERS ==================== -->
         <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,12">
+            <!-- Phase 4 5-State UI: Loading Skeleton -->
+            <controls:SkeletonCardControl Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+            <!-- Phase 4 5-State UI: Error State -->
+            <controls:ErrorStateCard
+                Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                RetryCommand="{x:Bind ViewModel.RetryNetworkCommand}" />
+
+            <!-- Phase 4 5-State UI: Active Progress + Cancel -->
+            <controls:ExecutionProgressBanner
+                Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                StatusText="{x:Bind ViewModel.DiagnosticsStatusText, Mode=OneWay}"
+                IsIndeterminate="True"
+                CanCancel="True"
+                CancelCommand="{x:Bind ViewModel.CancelOperationCommand}" />
             <!-- Summary / Post-Action Card -->
             <controls:InlineStatusCard
                 CardType="Summary"
@@ -1029,7 +1052,9 @@
                                 Visibility="{x:Bind EmptyStateVisibility(ViewModel.Connections.Count, ViewModel.IsBusy), Mode=OneWay}"
                                 IconGlyph="&#xE968;"
                                 Title="{Binding Source='No Active Sockets Detected', Converter={StaticResource TranslationConverter}}"
-                                Description="{Binding Source='No active TCP or UDP socket connections match the current filter.', Converter={StaticResource TranslationConverter}}" />
+                                Description="{Binding Source='No active TCP or UDP socket connections match the current filter.', Converter={StaticResource TranslationConverter}}"
+                                ActionText="{Binding Source='Reset Filters', Converter={StaticResource TranslationConverter}}"
+                                ActionCommand="{x:Bind ViewModel.ResetSocketFiltersCommand}" />
                         </Grid>
                     </Border>
                 </Grid>

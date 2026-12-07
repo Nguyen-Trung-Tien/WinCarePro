@@ -11,6 +11,11 @@
     UseLayoutRounding="True"
     mc:Ignorable="d">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" Invoked="OnNotificationsRefreshInvoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="OnNotificationsEscapeInvoked" />
+    </Page.KeyboardAccelerators>
+
     <Page.Resources>
         <CollectionViewSource x:Name="GroupedNotificationsCVS" IsSourceGrouped="True" />
     </Page.Resources>
@@ -379,6 +384,26 @@
                         <TextBlock Text="WinCare Pro Sentinel is continuously monitoring your system health." FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </StackPanel>
+
+                <!-- Phase 4 5-State UI: Loading Skeleton -->
+                <controls:SkeletonCardControl Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                <!-- Phase 4 5-State UI: Filtered Empty State -->
+                <controls:EmptyStateCard
+                    Visibility="{x:Bind ViewModel.IsFilteredEmpty, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                    IconGlyph="&#xE71C;"
+                    Title="{Binding Source='FilteredEmptyTitle', Converter={StaticResource TranslationConverter}}"
+                    Description="{Binding Source='FilteredEmptyDesc', Converter={StaticResource TranslationConverter}}"
+                    ActionText="{Binding Source='Reset Filters', Converter={StaticResource TranslationConverter}}"
+                    ActionCommand="{x:Bind ViewModel.ResetFiltersCommand}" />
+
+                <!-- Phase 4 5-State UI: Error State -->
+                <controls:ErrorStateCard
+                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                    ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                    ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                    CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                    RetryCommand="{x:Bind ViewModel.RefreshCommand}" />
             </Grid>
 
             <!-- SECTION 2: ACTIVITY LOGS & OPERATIONS TIMELINE -->

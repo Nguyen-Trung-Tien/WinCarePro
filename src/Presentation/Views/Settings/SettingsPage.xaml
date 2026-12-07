@@ -11,6 +11,11 @@
     xmlns:controls="using:WinCarePro.Presentation.Controls"
     mc:Ignorable="d">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="OnSettingsSaveAcceleratorInvoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="OnSettingsEscapeAcceleratorInvoked" />
+    </Page.KeyboardAccelerators>
+
     <Page.Resources>
         <Storyboard x:Name="PulsingUpdateGlowAnimation" AutoReverse="True" RepeatBehavior="Forever">
             <DoubleAnimation Storyboard.TargetName="UpdateCardGlow" Storyboard.TargetProperty="Opacity" From="0.08" To="0.32" Duration="0:0:1.8">

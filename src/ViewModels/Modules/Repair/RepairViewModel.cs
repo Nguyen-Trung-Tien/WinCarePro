@@ -363,6 +363,12 @@ public class RepairViewModel : ViewModelBase, IDisposable
         Cleanup();
     }
 
+    private System.Windows.Input.ICommand? _scanDiagnosticsCommand;
+    public System.Windows.Input.ICommand ScanDiagnosticsCommand => _scanDiagnosticsCommand ??= new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(RunDiagnosticsScanAsync);
+
+    private System.Windows.Input.ICommand? _cancelOperationCommand;
+    public System.Windows.Input.ICommand CancelOperationCommand => _cancelOperationCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(CancelCurrentOperation);
+
     public void CancelCurrentOperation()
     {
         // Capture volatile reference to prevent race condition with async finally blocks

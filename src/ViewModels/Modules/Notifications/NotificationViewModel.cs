@@ -76,6 +76,12 @@ public class NotificationViewModel : ViewModelBase
     public ObservableCollection<NotificationGroup> GroupedNotifications { get; } = new();
     public ObservableCollection<LogEntry> Logs { get; } = new();
 
+    private System.Windows.Input.ICommand? _refreshCommand;
+    public System.Windows.Input.ICommand RefreshCommand => _refreshCommand ??= new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(() => LoadNotificationsAsync());
+
+    private System.Windows.Input.ICommand? _resetFiltersCommand;
+    public System.Windows.Input.ICommand ResetFiltersCommand => _resetFiltersCommand ??= new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(() => LoadNotificationsAsync(null, "All"));
+
     public async Task<OperationResult<List<NotificationGroup>>> LoadNotificationsAsync(
         string? search = null,
         string? levelTag = "All",
@@ -85,6 +91,8 @@ public class NotificationViewModel : ViewModelBase
         {
             SetOperationState(OperationState.Running);
             IsBusy = true;
+            IsLoading = true;
+            ClearErrorState();
 
             var (groups, total, unread) = await Task.Run(() =>
             {
@@ -125,6 +133,9 @@ public class NotificationViewModel : ViewModelBase
                     GroupedNotifications.Add(g);
                 }
                 IsAlertsEmpty = groups.Count == 0;
+                bool hasFilter = !string.IsNullOrWhiteSpace(search) ||
+                                 (!string.IsNullOrWhiteSpace(levelTag) && !levelTag.Equals("All", StringComparison.OrdinalIgnoreCase));
+                UpdateCollectionState(total, groups.Sum(g => g.Count), hasFilter);
             });
 
             SetOperationState(OperationState.Completed);
@@ -139,16 +150,19 @@ public class NotificationViewModel : ViewModelBase
         {
             CrashLogger.LogException("NotificationViewModel.LoadNotificationsAsync", ex);
             SetOperationState(OperationState.Failed);
+            var failResult = OperationResult<List<NotificationGroup>>.Fail(ex.Message, ex, "DB_QUERY_FAILED");
+            ApplyErrorResult(failResult);
             await RunOnUIActionAsync(() =>
             {
                 GroupedNotifications.Clear();
                 IsAlertsEmpty = true;
             });
-            return OperationResult<List<NotificationGroup>>.Fail(ex.Message, ex);
+            return failResult;
         }
         finally
         {
             IsBusy = false;
+            IsLoading = false;
             SetOperationState(OperationState.Idle);
         }
     }

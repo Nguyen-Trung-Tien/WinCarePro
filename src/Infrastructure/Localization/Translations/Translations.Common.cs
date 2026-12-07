@@ -658,5 +658,25 @@ public partial class TranslationManager
         if (en != null) en["Try clearing or adjusting your search filter."] = "Try clearing or adjusting your search filter.";
         vi["Follow System"] = "Theo hệ thống";
         if (en != null) en["Follow System"] = "Follow System";
+
+        // Phase 4: Vertical Slices 5-State UI & Context Menus
+        vi["NoJunkFoundTitle"] = "Hệ thống sạch sẽ";
+        if (en != null) en["NoJunkFoundTitle"] = "System is clean";
+        vi["NoJunkFoundDesc"] = "Chưa phát hiện tệp rác hoặc dữ liệu tạm thời cần dọn dẹp.";
+        if (en != null) en["NoJunkFoundDesc"] = "No junk files or temporary caches detected yet.";
+        vi["FilteredEmptyTitle"] = "Không tìm thấy kết quả phù hợp";
+        if (en != null) en["FilteredEmptyTitle"] = "No matching results";
+        vi["FilteredEmptyDesc"] = "Không có mục nào khớp với bộ lọc hoặc từ khóa hiện tại.";
+        if (en != null) en["FilteredEmptyDesc"] = "No items match your current filter or search query.";
+        vi["Reset Filters"] = "Xóa bộ lọc";
+        if (en != null) en["Reset Filters"] = "Reset Filters";
+        vi["Open Folder"] = "Mở thư mục";
+        if (en != null) en["Open Folder"] = "Open Folder";
+        vi["Rescan"] = "Quét lại";
+        if (en != null) en["Rescan"] = "Rescan";
+        vi["OperationFailed"] = "Thao tác thất bại";
+        if (en != null) en["OperationFailed"] = "Operation failed";
+        vi["Scan Now"] = "Quét ngay";
+        if (en != null) en["Scan Now"] = "Scan Now";
     }
 }

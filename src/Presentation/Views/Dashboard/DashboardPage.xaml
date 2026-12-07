@@ -15,6 +15,11 @@
     mc:Ignorable="d"
     NavigationCacheMode="Required">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" Invoked="OnDashboardRefreshInvoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="OnDashboardCancelInvoked" />
+    </Page.KeyboardAccelerators>
+
     <Page.Transitions>
         <TransitionCollection>
             <NavigationThemeTransition>
@@ -61,6 +66,25 @@
         <!-- Main Scrollable Content -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="10">
+
+                <!-- Phase 4 5-State UI: Loading Skeleton -->
+                <controls:SkeletonCardControl Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                <!-- Phase 4 5-State UI: Error State with CorrelationId & Retry -->
+                <controls:ErrorStateCard
+                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                    ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                    ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                    CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                    RetryCommand="{x:Bind ViewModel.RetryTelemetryCommand}" />
+
+                <!-- Phase 4 5-State UI: Active Background Progress + Cancel -->
+                <controls:ExecutionProgressBanner
+                    Visibility="{x:Bind ViewModel.IsOptimizing, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                    StatusText="{x:Bind ViewModel.ScanStatus, Mode=OneWay}"
+                    IsIndeterminate="True"
+                    CanCancel="True"
+                    CancelCommand="{x:Bind ViewModel.CancelActiveOperationCommand}" />
 
                 <!-- Contextual Status Banners (1-Click Care Summary Banner shown dynamically after optimization) -->
                 <StackPanel Spacing="8" Margin="4,0,4,8"

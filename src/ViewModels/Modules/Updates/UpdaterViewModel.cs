@@ -388,6 +388,20 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
         TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
     }
 
+    private System.Windows.Input.ICommand? _scanUpdatesCommand;
+    public System.Windows.Input.ICommand ScanUpdatesCommand => _scanUpdatesCommand ??= new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(ScanUpdatesAsync);
+
+    private System.Windows.Input.ICommand? _cancelOperationsCommand;
+    public System.Windows.Input.ICommand CancelOperationsCommand => _cancelOperationsCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(CancelOperations);
+
+    private System.Windows.Input.ICommand? _resetFiltersCommand;
+    public System.Windows.Input.ICommand ResetFiltersCommand => _resetFiltersCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(() =>
+    {
+        SearchText = string.Empty;
+        SelectedStatusFilter = "All";
+        ApplyFilters();
+    });
+
     public void CancelOperations()
     {
         if (_operationCts != null && !_operationCts.IsCancellationRequested)
@@ -488,6 +502,9 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
         }
 
         UpdateStatistics();
+        UpdateCollectionState(_allUpdates.Count, Updates.Count,
+            !string.IsNullOrWhiteSpace(SearchText) ||
+            !SelectedStatusFilter.Equals("All", StringComparison.OrdinalIgnoreCase));
     }
 
     private void OnAppPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

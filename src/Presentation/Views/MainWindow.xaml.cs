@@ -620,6 +620,15 @@ public sealed partial class MainWindow : Window
             }
             else
             {
+                if (RootFrame?.Content is MainPage mp)
+                {
+                    var guard = mp.GetActiveDirtyStateGuard();
+                    if (guard != null && guard.HasUnsavedChanges)
+                    {
+                        _ = ConfirmDirtyGuardAndCloseAsync(guard);
+                        return;
+                    }
+                }
                 CleanupTrayIcon();
                 _forceClose = true;
                 this.Close();
@@ -630,6 +639,23 @@ public sealed partial class MainWindow : Window
             CleanupTrayIcon();
             _forceClose = true;
             this.Close();
+        }
+    }
+
+    private async System.Threading.Tasks.Task ConfirmDirtyGuardAndCloseAsync(ViewModels.IDirtyStateGuard guard)
+    {
+        try
+        {
+            if (await guard.ConfirmLeaveAsync())
+            {
+                CleanupTrayIcon();
+                _forceClose = true;
+                this.Close();
+            }
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("MainWindow.ConfirmDirtyGuardAndCloseAsync", ex);
         }
     }
 

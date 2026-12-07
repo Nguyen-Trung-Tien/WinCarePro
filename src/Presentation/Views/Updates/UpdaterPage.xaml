@@ -11,6 +11,11 @@
     xmlns:controls="using:WinCarePro.Presentation.Controls"
     mc:Ignorable="d">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" Invoked="OnUpdaterRefreshInvoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="OnUpdaterEscapeInvoked" />
+    </Page.KeyboardAccelerators>
+
     <Page.Transitions>
         <TransitionCollection>
             <NavigationThemeTransition>
@@ -588,6 +593,31 @@
             <Border Visibility="{x:Bind IsListLoading(ViewModel.Updates.Count, ViewModel.IsBusy), Mode=OneWay}" Padding="12">
                 <controls:SkeletonCardControl />
             </Border>
+
+            <!-- Phase 4 5-State UI: Filtered Empty State -->
+            <controls:EmptyStateCard
+                Visibility="{x:Bind ViewModel.IsFilteredEmpty, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                IconGlyph="&#xE71C;"
+                Title="{Binding Source='FilteredEmptyTitle', Converter={StaticResource TranslationConverter}}"
+                Description="{Binding Source='FilteredEmptyDesc', Converter={StaticResource TranslationConverter}}"
+                ActionText="{Binding Source='Reset Filters', Converter={StaticResource TranslationConverter}}"
+                ActionCommand="{x:Bind ViewModel.ResetFiltersCommand}" />
+
+            <!-- Phase 4 5-State UI: Error State -->
+            <controls:ErrorStateCard
+                Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                RetryCommand="{x:Bind ViewModel.ScanUpdatesCommand}" />
+
+            <!-- Phase 4 5-State UI: Active Progress + Cancel -->
+            <controls:ExecutionProgressBanner
+                Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                StatusText="{x:Bind ViewModel.ProgressMessage, Mode=OneWay}"
+                IsIndeterminate="True"
+                CanCancel="True"
+                CancelCommand="{x:Bind ViewModel.CancelOperationsCommand}" />
 
             <!-- Empty State (Aura Glass Synced) -->
             <Grid Visibility="{x:Bind IsListEmpty(ViewModel.Updates.Count, ViewModel.IsBusy), Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,20">

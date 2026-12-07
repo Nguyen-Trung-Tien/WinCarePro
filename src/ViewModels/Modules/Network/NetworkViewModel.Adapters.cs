@@ -206,6 +206,9 @@ public partial class NetworkViewModel
                     }
                     OnPropertyChanged(nameof(IsConnectionsEmpty));
                     OnPropertyChanged(nameof(ActiveConnectionsCount));
+                    UpdateCollectionState(_rawConnections.Count, Connections.Count,
+                        !string.IsNullOrWhiteSpace(_connectionSearchQuery) ||
+                        !(_connectionFilterCategory ?? "All").Equals("All", StringComparison.OrdinalIgnoreCase));
 
                     // Populate TopProcesses from raw connections (grouped by application)
                     var topGrouped = _rawConnections
@@ -364,4 +367,21 @@ public partial class NetworkViewModel
         OnPropertyChanged(nameof(ConnectionSortAscending));
         ApplyConnectionFilter();
     }
+
+    private System.Windows.Input.ICommand? _resetSocketFiltersCommand;
+    public System.Windows.Input.ICommand ResetSocketFiltersCommand => _resetSocketFiltersCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(ResetSocketFilters);
+
+    private System.Windows.Input.ICommand? _retryNetworkCommand;
+    public System.Windows.Input.ICommand RetryNetworkCommand => _retryNetworkCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(() =>
+    {
+        ClearErrorState();
+        RefreshActiveAdapter();
+        RefreshTelemetryOnDemand();
+    });
+
+    private System.Windows.Input.ICommand? _cancelOperationCommand;
+    public System.Windows.Input.ICommand CancelOperationCommand => _cancelOperationCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(() =>
+    {
+        try { _cts?.Cancel(); } catch (ObjectDisposedException) { }
+    });
 }

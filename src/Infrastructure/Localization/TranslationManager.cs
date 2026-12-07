@@ -119,6 +119,13 @@ public partial class TranslationManager
 
         if (language == AppLanguage.English)
         {
+            // 0. Explicit English override (e.g. symbolic i18n keys like Err_*)
+            if (_cultureTranslations.TryGetValue("en-US", out var enDict) &&
+                enDict.TryGetValue(key, out var explicitEn))
+            {
+                return explicitEn;
+            }
+
             // 1. Direct match (already English key)
             if (_translations.ContainsKey(key)) return key;
 

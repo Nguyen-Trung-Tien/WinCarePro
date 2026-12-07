@@ -105,10 +105,11 @@ public class SystemSnapshotService : ISystemSnapshotService
         return regRestored;
     }
 
-    public async Task<bool> DeleteSnapshotAsync(string snapshotId)
+    public async Task<bool> DeleteSnapshotAsync(string snapshotId, CancellationToken ct = default)
     {
         return await Task.Run(() =>
         {
+            ct.ThrowIfCancellationRequested();
             string metadataFile = Path.Combine(SnapshotMetadataDir, $"{snapshotId}.txt");
             if (File.Exists(metadataFile) && WinCarePro.Core.Helpers.SafePathGuard.IsSafeToDelete(metadataFile))
             {
@@ -124,6 +125,6 @@ public class SystemSnapshotService : ISystemSnapshotService
                 }
             }
             return false;
-        });
+        }, ct);
     }
 }

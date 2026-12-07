@@ -114,6 +114,8 @@ public partial class App : Application
         services.AddSingleton<IconCacheService>();
         services.AddSingleton<ServiceSafetyService>();
         services.AddSingleton<AuditLogService>();
+        services.AddSingleton<Core.Interfaces.ISecretStore, Infrastructure.Security.DpapiSecretStore>();
+        services.AddSingleton<Core.Interfaces.IBackgroundTaskRunner, Infrastructure.Services.BackgroundTaskRunner>();
 
         // Register engines in DI
         services.AddSingleton<Engines.JunkCleanerEngine>();

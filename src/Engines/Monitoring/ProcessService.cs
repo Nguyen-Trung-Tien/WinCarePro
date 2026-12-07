@@ -159,9 +159,9 @@ public partial class ProcessService
         return true;
     }
 
-    public async Task<List<ProcessInfo>> GetRunningProcessesAsync()
+    public async Task<List<ProcessInfo>> GetRunningProcessesAsync(CancellationToken ct = default)
     {
-        if (!await _querySemaphore.WaitAsync(2000))
+        if (!await _querySemaphore.WaitAsync(2000, ct))
         {
             return new List<ProcessInfo>();
         }
@@ -471,8 +471,9 @@ public partial class ProcessService
         }
     }
 
-    public async Task<bool> TerminateProcessTreeAsync(int parentPid, string name)
+    public async Task<bool> TerminateProcessTreeAsync(int parentPid, string name, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (!IsActionAllowed(name, parentPid, out var reason))
         {
             Database.DbManager.LogAction($"Terminate Process Tree PID {parentPid} Blocked: {reason}", "Process Manager", "Blocked");
@@ -481,6 +482,7 @@ public partial class ProcessService
 
         return await Task.Run(() =>
         {
+            ct.ThrowIfCancellationRequested();
             try
             {
                 KillProcessTree(parentPid);
@@ -492,7 +494,7 @@ public partial class ProcessService
                 Database.DbManager.LogAction($"Terminate Process Tree {name} (PID {parentPid}) Failed: {ex.Message}", "Process Manager", "Failed");
                 return false;
             }
-        });
+        }, ct);
     }
 
     public bool SuspendProcess(int pid, string name)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using WinCarePro.Infrastructure.Logging;
 
 namespace WinCarePro.Core.Models;
 
@@ -28,6 +29,8 @@ public class OperationResult
     public string Message { get; set; } = string.Empty;
     public string? Details { get; set; }
     public string? ErrorCode { get; set; }
+    public string I18nKey => ErrorCodes.ToI18nKey(ErrorCode);
+    public string? CorrelationId { get; set; } = CrashLogger.CurrentCorrelationId;
     public Exception? Exception { get; set; }
     public List<string> Warnings { get; set; } = new();
     public List<string> Errors { get; set; } = new();
@@ -103,12 +106,21 @@ public class OperationResult
         return res;
     }
 
+    public static OperationResult FailCode(string errorCode, string? details = null, Exception? ex = null, TimeSpan duration = default, IEnumerable<string>? errors = null)
+    {
+        var res = Fail(details ?? ErrorCodes.ToI18nKey(errorCode), ex, errorCode, details, duration, errors);
+        res.CorrelationId = CrashLogger.CurrentCorrelationId;
+        return res;
+    }
+
     public static OperationResult CancelledResult(string message = "Operation was cancelled by user.", TimeSpan duration = default)
     {
         return new OperationResult
         {
             Status = OperationStatus.Cancelled,
             Message = message,
+            ErrorCode = ErrorCodes.OpCancelled,
+            CorrelationId = CrashLogger.CurrentCorrelationId,
             Duration = duration
         };
     }
@@ -199,12 +211,21 @@ public class OperationResult<T> : OperationResult
         return res;
     }
 
+    public static new OperationResult<T> FailCode(string errorCode, string? details = null, Exception? ex = null, TimeSpan duration = default, IEnumerable<string>? errors = null)
+    {
+        var res = Fail(details ?? ErrorCodes.ToI18nKey(errorCode), ex, errorCode, details, duration, errors);
+        res.CorrelationId = CrashLogger.CurrentCorrelationId;
+        return res;
+    }
+
     public static new OperationResult<T> CancelledResult(string message = "Operation was cancelled by user.", TimeSpan duration = default)
     {
         return new OperationResult<T>
         {
             Status = OperationStatus.Cancelled,
             Message = message,
+            ErrorCode = ErrorCodes.OpCancelled,
+            CorrelationId = CrashLogger.CurrentCorrelationId,
             Duration = duration,
             Data = default
         };

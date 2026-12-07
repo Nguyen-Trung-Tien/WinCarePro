@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Win32;
 using WinCarePro.Core.Helpers;
@@ -9,51 +10,57 @@ namespace WinCarePro.Engines;
 
 public partial class NetworkEngine
 {
-    public async Task<bool> FlushDnsAsync()
+    public async Task<bool> FlushDnsAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Flushing DNS cache...");
         bool ok = await RunProcessAsync("ipconfig.exe", "/flushdns");
         Database.DbManager.LogAction("Flush DNS", "Network Repair", ok ? "Success" : "Failed");
         return ok;
     }
 
-    public async Task<bool> ResetWinsockAsync()
+    public async Task<bool> ResetWinsockAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Resetting Winsock Catalog (requires restart)...");
         bool ok = await RunProcessAsync("netsh.exe", "winsock", "reset");
         Database.DbManager.LogAction("Reset Winsock", "Network Repair", ok ? "Success" : "Failed");
         return ok;
     }
 
-    public async Task<bool> ResetTcpIpAsync()
+    public async Task<bool> ResetTcpIpAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Resetting TCP/IP stack...");
         bool ok = await RunProcessAsync("netsh.exe", "int", "ip", "reset");
         Database.DbManager.LogAction("Reset TCP/IP", "Network Repair", ok ? "Success" : "Failed");
         return ok;
     }
 
-    public async Task<bool> ReleaseRenewIpAsync()
+    public async Task<bool> ReleaseRenewIpAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Releasing IP Address...");
         await RunProcessAsync("ipconfig.exe", "/release");
-        await Task.Delay(1000);
+        await Task.Delay(1000, ct);
         Log("Renewing IP Address...");
         bool ok = await RunProcessAsync("ipconfig.exe", "/renew");
         Database.DbManager.LogAction("Release/Renew IP", "Network Repair", ok ? "Success" : "Failed");
         return ok;
     }
 
-    public async Task<bool> ResetFirewallAsync()
+    public async Task<bool> ResetFirewallAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Resetting Windows Firewall to defaults...");
         bool ok = await RunProcessAsync("netsh.exe", "advfirewall", "reset");
         Database.DbManager.LogAction("Reset Firewall", "Network Repair", ok ? "Success" : "Failed");
         return ok;
     }
 
-    public async Task<bool> ResetProxyAsync()
+    public async Task<bool> ResetProxyAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Resetting proxy settings...");
         try
         {
@@ -79,8 +86,9 @@ public partial class NetworkEngine
         }
     }
 
-    public async Task<bool> RestartNetworkAdapterAsync()
+    public async Task<bool> RestartNetworkAdapterAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Attempting network adapters restart...");
         try
         {
@@ -90,7 +98,8 @@ public partial class NetworkEngine
                 new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | Restart-NetAdapter -Confirm:$false" },
                 TimeSpan.FromSeconds(45),
                 onOutput: Log,
-                onError: Log
+                onError: Log,
+                cancellationToken: ct
             );
             if (result.ExitCode != 0 && !ProcessRunner.IsRunningAsAdministrator())
             {
@@ -149,8 +158,9 @@ public partial class NetworkEngine
         }
     }
 
-    public async Task<bool> ResetHostsFileAsync()
+    public async Task<bool> ResetHostsFileAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Resetting Hosts file to system defaults...");
         try
         {
@@ -172,7 +182,7 @@ public partial class NetworkEngine
             string defaultHosts = "# Created by WinCare Pro Network Repair Tools\r\n" +
                                  "127.0.0.1       localhost\r\n" +
                                  "::1             localhost\r\n";
-            await File.WriteAllTextAsync(hostsPath, defaultHosts);
+            await File.WriteAllTextAsync(hostsPath, defaultHosts, ct);
             Log("Hosts file successfully reset to defaults.");
             Database.DbManager.LogAction("Reset Hosts File", "Network Repair", "Success");
             return true;
@@ -185,16 +195,18 @@ public partial class NetworkEngine
         }
     }
 
-    public async Task<bool> OptimizeTcpAutoTuningAsync()
+    public async Task<bool> OptimizeTcpAutoTuningAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Optimizing TCP Window Auto-Tuning level...");
         bool ok = await RunProcessAsync("netsh.exe", "int", "tcp", "set", "global", "autotuninglevel=normal");
         Database.DbManager.LogAction("Optimize TCP AutoTuning", "Network Repair", ok ? "Success" : "Failed");
         return ok;
     }
 
-    public async Task<bool> DisableEnergyEfficientEthernetAsync()
+    public async Task<bool> DisableEnergyEfficientEthernetAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Disabling network adapter energy saving features (Green/EEE)...");
         try
         {
@@ -205,7 +217,8 @@ public partial class NetworkEngine
                 new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script },
                 TimeSpan.FromSeconds(45),
                 onOutput: Log,
-                onError: Log
+                onError: Log,
+                cancellationToken: ct
             );
             if (result.ExitCode == 0)
             {
@@ -226,8 +239,9 @@ public partial class NetworkEngine
         return false;
     }
 
-    public async Task<bool> IsDohEnabledAsync()
+    public async Task<bool> IsDohEnabledAsync(CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log("Checking DNS over HTTPS (DoH) status...");
         try
         {
@@ -235,7 +249,8 @@ public partial class NetworkEngine
             var result = await ProcessRunner.RunAsync(
                 "powershell.exe",
                 new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script },
-                TimeSpan.FromSeconds(15)
+                TimeSpan.FromSeconds(15),
+                cancellationToken: ct
             );
             return !string.IsNullOrWhiteSpace(result.Output) && result.Output.Contains("Enabled");
         }
@@ -246,8 +261,9 @@ public partial class NetworkEngine
         }
     }
 
-    public async Task<bool> SetDohSettingsAsync(bool enable, string primaryDns, string secondaryDns, string dohTemplate)
+    public async Task<bool> SetDohSettingsAsync(bool enable, string primaryDns, string secondaryDns, string dohTemplate, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         string actionName = enable ? "Enable DoH" : "Disable DoH";
         Log(enable ? $"Enabling DNS over HTTPS with primary: {primaryDns}, template: {dohTemplate}..." : "Disabling DNS over HTTPS and resetting DNS to automatic (DHCP)...");
         
@@ -312,8 +328,9 @@ public partial class NetworkEngine
         }
     }
 
-    public async Task<bool> TestDohLatencyAndFallbackAsync(string primaryDns, int timeoutMs = 2000)
+    public async Task<bool> TestDohLatencyAndFallbackAsync(string primaryDns, int timeoutMs = 2000, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log($"Testing DoH Server latency for {primaryDns}...");
         try
         {

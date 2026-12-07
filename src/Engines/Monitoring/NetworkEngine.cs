@@ -125,7 +125,7 @@ public partial class NetworkEngine
         return (ipv4, ipv6);
     }
 
-    public async Task<(double packetLossPercent, double avgLatencyMs, double jitterMs)> AnalyzePingQualityAsync(string target = "1.1.1.1", int count = 3)
+    public async Task<(double packetLossPercent, double avgLatencyMs, double jitterMs)> AnalyzePingQualityAsync(string target = "1.1.1.1", int count = 3, CancellationToken ct = default)
     {
         int packetsSent = 0;
         int packetsReceived = 0;
@@ -147,6 +147,7 @@ public partial class NetworkEngine
 
             for (int i = 0; i < count; i++)
             {
+                ct.ThrowIfCancellationRequested();
                 try
                 {
                     packetsSent++;
@@ -161,9 +162,10 @@ public partial class NetworkEngine
                 }
                 catch (Exception ex) when (ex is PingException or System.Net.Sockets.SocketException or OperationCanceledException)
                 {
+                    if (ct.IsCancellationRequested) throw;
                     // Probe timeout or unreachable ICMP target
                 }
-                await Task.Delay(40);
+                await Task.Delay(40, ct);
             }
 
             if (packetsReceived > 0)

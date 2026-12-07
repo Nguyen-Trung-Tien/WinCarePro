@@ -39,13 +39,13 @@ public class UndoManagerService
         if (snapshot == null)
         {
             DbManager.LogAction("Rollback Rejected: Snapshot entry is null.", "UndoManager", "Failed");
-            return WinCarePro.Core.Models.OperationResult.Fail("Snapshot entry is null.");
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.ValidationInvalidInput, "Snapshot entry is null.");
         }
 
         if (string.IsNullOrWhiteSpace(snapshot.KeyName))
         {
             DbManager.LogAction("Rollback Rejected: Snapshot KeyName is null or whitespace.", "UndoManager", "Failed");
-            return WinCarePro.Core.Models.OperationResult.Fail("Snapshot KeyName is null or whitespace.");
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.ValidationInvalidInput, "Snapshot KeyName is null or whitespace.");
         }
 
         // Special handling for SystemTweak category snapshots (legacy)
@@ -59,7 +59,7 @@ public class UndoManagerService
         if (lastSlash <= 0 || lastSlash >= snapshot.KeyName.Length - 1)
         {
             DbManager.LogAction($"Rollback Rejected: Malformed snapshot KeyName '{snapshot.KeyName}'.", "UndoManager", "Failed");
-            return WinCarePro.Core.Models.OperationResult.Fail($"Malformed snapshot KeyName '{snapshot.KeyName}'.");
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.ValidationInvalidInput, $"Malformed snapshot KeyName '{snapshot.KeyName}'.");
         }
 
         string keyPath = snapshot.KeyName.Substring(0, lastSlash).Trim();
@@ -68,7 +68,7 @@ public class UndoManagerService
         if (string.IsNullOrWhiteSpace(valName))
         {
             DbManager.LogAction($"Rollback Rejected: Empty value name in snapshot '{snapshot.KeyName}'.", "UndoManager", "Failed");
-            return WinCarePro.Core.Models.OperationResult.Fail("Value name cannot be empty for rollback.");
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.ValidationInvalidInput, "Value name cannot be empty for rollback.");
         }
 
         bool isDelete = string.IsNullOrEmpty(snapshot.OriginalValue);
@@ -77,19 +77,19 @@ public class UndoManagerService
         if (!WinCarePro.Core.Helpers.SafeRegistryGuard.IsSafeToModifyKey(keyPath))
         {
             DbManager.LogAction($"Rollback Blocked: Protected registry key '{keyPath}' rejected by SafeRegistryGuard.", "UndoManager", "Blocked");
-            return WinCarePro.Core.Models.OperationResult.Fail($"Operation blocked: Registry key '{keyPath}' is protected.");
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, $"Operation blocked: Registry key '{keyPath}' is protected.");
         }
 
         if (!WinCarePro.Core.Helpers.SafeRegistryGuard.IsSafeToModifyValue(keyPath, valName))
         {
             DbManager.LogAction($"Rollback Blocked: Protected registry value '{valName}' under '{keyPath}' rejected by SafeRegistryGuard.", "UndoManager", "Blocked");
-            return WinCarePro.Core.Models.OperationResult.Fail($"Operation blocked: Registry value '{valName}' is protected.");
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, $"Operation blocked: Registry value '{valName}' is protected.");
         }
 
         if (isDelete && !WinCarePro.Core.Helpers.SafeRegistryGuard.IsSafeToDeleteValue(keyPath, valName))
         {
             DbManager.LogAction($"Rollback Blocked: Value '{valName}' under '{keyPath}' is protected against deletion.", "UndoManager", "Blocked");
-            return WinCarePro.Core.Models.OperationResult.Fail($"Operation blocked: Value '{valName}' is protected against deletion.");
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, $"Operation blocked: Value '{valName}' is protected against deletion.");
         }
 
         RegistryKey baseKey;
@@ -108,7 +108,7 @@ public class UndoManagerService
         else
         {
             DbManager.LogAction($"Rollback Rejected: Unsupported registry hive in '{snapshot.KeyName}'.", "UndoManager", "Failed");
-            return WinCarePro.Core.Models.OperationResult.Fail($"Unsupported registry hive in '{snapshot.KeyName}'.");
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.ValidationInvalidInput, $"Unsupported registry hive in '{snapshot.KeyName}'.");
         }
 
         try
@@ -117,7 +117,7 @@ public class UndoManagerService
             if (targetKey == null)
             {
                 DbManager.LogAction($"Rollback Failed: Subkey '{subPath}' could not be opened writable.", "UndoManager", "Failed");
-                return WinCarePro.Core.Models.OperationResult.Fail($"Subkey '{subPath}' could not be opened writable.");
+                return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.IoPathBlocked, $"Subkey '{subPath}' could not be opened writable.");
             }
 
             if (isDelete)
@@ -142,7 +142,7 @@ public class UndoManagerService
         catch (Exception ex)
         {
             DbManager.LogAction($"Rollback Failed: {snapshot.KeyName} - {ex.Message}", "UndoManager", "Failed");
-            return WinCarePro.Core.Models.OperationResult.Fail($"Rollback failed: {ex.Message}", ex);
+            return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.InternalUnexpected, $"Rollback failed: {ex.Message}", ex);
         }
     }
 

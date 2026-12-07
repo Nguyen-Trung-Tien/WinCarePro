@@ -48,9 +48,9 @@ public class RegistryBackupEngine
     }
 
     // Registry Backup
-    public async Task<bool> CreateRegistryBackupAsync(string name)
+    public async Task<bool> CreateRegistryBackupAsync(string name, CancellationToken ct = default)
     {
-        if (!await _backupSemaphore.WaitAsync(2000))
+        if (!await _backupSemaphore.WaitAsync(2000, ct))
         {
             Database.DbManager.LogAction("Registry backup timed out acquiring lock", "Registry Tools", "Timeout");
             return false;
@@ -69,7 +69,7 @@ public class RegistryBackupEngine
             try
             {
                 // 1. We export HKCU hive (user settings) which is safe and easy, and does not require exclusive locks
-                var result = await ProcessRunner.RunAsync("reg.exe", new[] { "export", "HKCU", backupFile, "/y" }, TimeSpan.FromSeconds(10));
+                var result = await ProcessRunner.RunAsync("reg.exe", new[] { "export", "HKCU", backupFile, "/y" }, TimeSpan.FromSeconds(10), cancellationToken: ct);
                 bool success = result.ExitCode == 0;
 
                 // 2. Export key HKLM paths we modify and append them to the backup file
@@ -202,11 +202,11 @@ public class RegistryBackupEngine
         }
     }
 
-    public async Task<bool> RestoreRegistryBackupAsync(string filePath)
+    public async Task<bool> RestoreRegistryBackupAsync(string filePath, CancellationToken ct = default)
     {
         if (!File.Exists(filePath)) return false;
 
-        if (!await _backupSemaphore.WaitAsync(2000))
+        if (!await _backupSemaphore.WaitAsync(2000, ct))
         {
             Database.DbManager.LogAction("Registry restore timed out acquiring lock", "Registry Tools", "Timeout");
             return false;
@@ -215,7 +215,7 @@ public class RegistryBackupEngine
         try
         {
             // Verify header to ensure valid .reg backup file
-            string firstLine = (await File.ReadAllLinesAsync(filePath)).FirstOrDefault() ?? "";
+            string firstLine = (await File.ReadAllLinesAsync(filePath, ct)).FirstOrDefault() ?? "";
             if (!firstLine.Trim().StartsWith("Windows Registry Editor", StringComparison.OrdinalIgnoreCase) &&
                 !firstLine.Trim().StartsWith("REGEDIT", StringComparison.OrdinalIgnoreCase))
             {
@@ -223,7 +223,7 @@ public class RegistryBackupEngine
                 return false;
             }
 
-            var result = await ProcessRunner.RunAsync("reg.exe", new[] { "import", filePath }, TimeSpan.FromSeconds(15));
+            var result = await ProcessRunner.RunAsync("reg.exe", new[] { "import", filePath }, TimeSpan.FromSeconds(15), cancellationToken: ct);
             bool success = result.ExitCode == 0;
             Database.DbManager.LogAction($"Restored Registry Backup: {Path.GetFileName(filePath)}", "Registry Tools", success ? "Success" : "Failed");
             return success;

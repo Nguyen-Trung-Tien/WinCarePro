@@ -578,4 +578,90 @@ public static class SafePathGuard
     {
         return SafeCleanDirectoryWithStats(dirPath, recursive).deletedBytes;
     }
+
+    /// <summary>
+    /// Pre-flight guard for file write operations: blocks path traversal, system/protected directories,
+    /// Reparse Points, oversized payloads, and insufficient disk space.
+    /// </summary>
+    public static Models.OperationResult CanWriteFile(string rawPath, long maxBytes = 100L * 1024 * 1024, long? requiredBytes = null)
+    {
+        if (string.IsNullOrWhiteSpace(rawPath) || rawPath.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+        {
+            return Models.OperationResult.FailCode(Models.ErrorCodes.ValidationInvalidInput, "Target file path is null or contains invalid characters.");
+        }
+
+        if (rawPath.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            return Models.OperationResult.FailCode(Models.ErrorCodes.IoPathBlocked, "UNC network paths are blocked for local file writes.");
+        }
+
+        if (requiredBytes.HasValue && (requiredBytes.Value < 0 || requiredBytes.Value > maxBytes))
+        {
+            return Models.OperationResult.FailCode(Models.ErrorCodes.ValidationInvalidInput, $"Requested write size ({requiredBytes.Value} bytes) exceeds limit ({maxBytes} bytes).");
+        }
+
+        string normalized;
+        try
+        {
+            normalized = Path.GetFullPath(rawPath);
+        }
+        catch (Exception ex)
+        {
+            return Models.OperationResult.FailCode(Models.ErrorCodes.ValidationInvalidInput, ex.Message, ex);
+        }
+
+        if (!IsPathSafeForDeletion(normalized))
+        {
+            return Models.OperationResult.FailCode(Models.ErrorCodes.IoPathBlocked, $"Target path '{normalized}' is protected against modification.");
+        }
+
+        try
+        {
+            if (File.Exists(normalized))
+            {
+                var attrs = File.GetAttributes(normalized);
+                if (attrs.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    return Models.OperationResult.FailCode(Models.ErrorCodes.IoPathBlocked, "Target file is a Reparse Point / Symlink.");
+                }
+                if (attrs.HasFlag(FileAttributes.ReadOnly))
+                {
+                    return Models.OperationResult.FailCode(Models.ErrorCodes.IoFileLocked, "Target file is marked ReadOnly.");
+                }
+            }
+
+            string? parentDir = Path.GetDirectoryName(normalized);
+            if (!string.IsNullOrEmpty(parentDir) && Directory.Exists(parentDir))
+            {
+                var dirAttrs = File.GetAttributes(parentDir);
+                if (dirAttrs.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    return Models.OperationResult.FailCode(Models.ErrorCodes.IoPathBlocked, "Target parent directory is a Reparse Point / Symlink.");
+                }
+            }
+
+            if (requiredBytes.HasValue && requiredBytes.Value > 0)
+            {
+                string? root = Path.GetPathRoot(normalized);
+                if (!string.IsNullOrEmpty(root))
+                {
+                    var drive = new DriveInfo(root);
+                    if (drive.IsReady && drive.AvailableFreeSpace < requiredBytes.Value)
+                    {
+                        return Models.OperationResult.FailCode(Models.ErrorCodes.IoDiskFull, $"Insufficient free space on {root}.");
+                    }
+                }
+            }
+
+            return Models.OperationResult.Ok();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Models.OperationResult.FailCode(Models.ErrorCodes.OsPermElevationRequired, ex.Message, ex);
+        }
+        catch (IOException ex)
+        {
+            return Models.OperationResult.FailCode(Models.ErrorCodes.IoFileLocked, ex.Message, ex);
+        }
+    }
 }

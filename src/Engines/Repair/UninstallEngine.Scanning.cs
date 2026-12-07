@@ -238,8 +238,9 @@ public partial class UninstallEngine
         return appList.OrderBy(x => x.DisplayName).ToList();
     }
 
-    public async Task<bool> UninstallStoreAppAsync(string packageFullName)
+    public async Task<bool> UninstallStoreAppAsync(string packageFullName, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         Log($"Removing Microsoft Store package: {packageFullName}");
         bool uwpSuccess = false;
         try
@@ -283,7 +284,7 @@ public partial class UninstallEngine
                 "-Command", $"Remove-AppxPackage -Package '{safePackage}'"
             };
 
-            var runResult = await WinCarePro.Core.Helpers.ProcessRunner.RunAsync(psExe, args, TimeSpan.FromSeconds(30));
+            var runResult = await WinCarePro.Core.Helpers.ProcessRunner.RunAsync(psExe, args, TimeSpan.FromSeconds(30), cancellationToken: ct);
             if (runResult.Success && runResult.ExitCode == 0)
             {
                 Log("Successfully uninstalled Microsoft Store package via PowerShell fallback.");

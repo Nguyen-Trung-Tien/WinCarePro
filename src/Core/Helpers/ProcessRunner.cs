@@ -13,6 +13,7 @@ public class ProcessResult
     public int ExitCode { get; set; }
     public string Output { get; set; } = "";
     public string Error { get; set; } = "";
+    public string? ErrorCode { get; set; }
     public bool TimedOut { get; set; }
     public bool Success => ExitCode == 0 && !TimedOut;
 }
@@ -85,6 +86,7 @@ public static class ProcessRunner
                 if (cancellationToken.IsCancellationRequested) throw;
                 result.TimedOut = true;
                 result.ExitCode = -1;
+                result.ErrorCode = Models.ErrorCodes.NetTimeout;
                 result.Error = "Elevated process execution timed out.";
                 try { process.Kill(true); }
                 catch (Exception killEx) when (killEx is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
@@ -97,7 +99,8 @@ public static class ProcessRunner
         {
             // ERROR_CANCELLED (User cancelled the UAC prompt)
             result.ExitCode = 1223;
-            result.Error = "Thao tác đã bị hủy bởi người dùng (Từ chối quyền Quản trị viên).";
+            result.ErrorCode = Models.ErrorCodes.OsPermUacCancelled;
+            result.Error = Models.ErrorCodes.ToI18nKey(Models.ErrorCodes.OsPermUacCancelled);
         }
         catch (Exception ex)
         {

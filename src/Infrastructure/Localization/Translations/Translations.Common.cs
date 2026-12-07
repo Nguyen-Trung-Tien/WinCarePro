@@ -600,5 +600,39 @@ public partial class TranslationManager
         vi["Open menu for theme, user guide, and power controls."] = "Mở menu giao diện, hướng dẫn sử dụng và điều khiển nguồn.";
         vi["Open notification center and review recent system alerts."] = "Mở trung tâm thông báo và xem lại các cảnh báo hệ thống gần đây.";
         vi["Dismisses this alert toast."] = "Đóng thẻ thông báo này.";
+
+        // Phase 2 Standardized Error Codes (ErrorCodes -> Err_* 1:1 Parity)
+        vi["Err_IoPathBlocked"] = "Đường dẫn bị chặn bởi lá chắn an toàn hệ thống.";
+        if (en != null) en["Err_IoPathBlocked"] = "Path blocked by system safety guard.";
+        vi["Err_IoFileLocked"] = "Tệp đang được tiến trình khác sử dụng.";
+        if (en != null) en["Err_IoFileLocked"] = "File is locked by another process.";
+        vi["Err_IoDiskFull"] = "Không đủ dung lượng đĩa để hoàn tất thao tác.";
+        if (en != null) en["Err_IoDiskFull"] = "Insufficient disk space to complete operation.";
+        vi["Err_OsPermElevationRequired"] = "Thao tác yêu cầu quyền Quản trị viên (Administrator).";
+        if (en != null) en["Err_OsPermElevationRequired"] = "Administrator privileges are required for this operation.";
+        vi["Err_OsPermUacCancelled"] = "Thao tác đã bị hủy vì người dùng từ chối cấp quyền UAC.";
+        if (en != null) en["Err_OsPermUacCancelled"] = "Operation cancelled because the UAC prompt was declined.";
+        vi["Err_RegKeyBlocked"] = "Khóa Registry được bảo vệ và đã bị chặn sửa đổi.";
+        if (en != null) en["Err_RegKeyBlocked"] = "Protected registry key blocked from modification.";
+        vi["Err_RegBackupFailed"] = "Không thể sao lưu Registry trước khi chỉnh sửa; thao tác đã bị hủy.";
+        if (en != null) en["Err_RegBackupFailed"] = "Pre-edit registry backup failed; operation aborted.";
+        vi["Err_SvcProtected"] = "Dịch vụ Windows cốt lõi được bảo vệ và không thể dừng hoặc vô hiệu hóa.";
+        if (en != null) en["Err_SvcProtected"] = "Protected core Windows service cannot be stopped or disabled.";
+        vi["Err_DbLockTimeout"] = "Cơ sở dữ liệu SQLite bận vượt quá thời gian chờ.";
+        if (en != null) en["Err_DbLockTimeout"] = "SQLite database lock timeout exceeded.";
+        vi["Err_DbMigrationFailed"] = "Nâng cấp lược đồ cơ sở dữ liệu thất bại và đã khôi phục bản sao lưu.";
+        if (en != null) en["Err_DbMigrationFailed"] = "Database schema migration failed and backup was restored.";
+        vi["Err_ValidationInvalidInput"] = "Dữ liệu đầu vào không hợp lệ hoặc bị từ chối bởi bộ lọc an toàn.";
+        if (en != null) en["Err_ValidationInvalidInput"] = "Input data is invalid or rejected by safety validation.";
+        vi["Err_NetOffline"] = "Không có kết nối mạng khả dụng.";
+        if (en != null) en["Err_NetOffline"] = "No active network connection available.";
+        vi["Err_NetTimeout"] = "Yêu cầu mạng hoặc tác vụ đã hết thời gian chờ.";
+        if (en != null) en["Err_NetTimeout"] = "Network request or operation timed out.";
+        vi["Err_SecSignatureInvalid"] = "Chữ ký số hoặc mã băm bảo mật của gói tin không hợp lệ.";
+        if (en != null) en["Err_SecSignatureInvalid"] = "Payload digital signature or security hash is invalid.";
+        vi["Err_OpCancelled"] = "Tác vụ đã bị hủy theo yêu cầu của người dùng.";
+        if (en != null) en["Err_OpCancelled"] = "Operation was cancelled by user.";
+        vi["Err_InternalUnexpected"] = "Đã xảy ra lỗi nội bộ không mong muốn. Vui lòng kiểm tra nhật ký sự cố.";
+        if (en != null) en["Err_InternalUnexpected"] = "An unexpected internal error occurred. Please check the crash log.";
     }
 }

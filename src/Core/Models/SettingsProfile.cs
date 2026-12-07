@@ -4,6 +4,9 @@ namespace WinCarePro.Models;
 
 public class SettingsProfile
 {
+    public const int CurrentSchemaVersion = 1;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public string Theme { get; set; } = "Dark";
     public bool AutoScan { get; set; }
     public string ReportFormat { get; set; } = "TXT";
@@ -68,5 +71,22 @@ public class SettingsProfile
         if (key == "CustomToken") return Infrastructure.Security.CryptoHelper.UnprotectString(EncryptedCustomToken);
         if (key == "BackupPassword") return Infrastructure.Security.CryptoHelper.UnprotectString(EncryptedBackupPassword);
         return string.Empty;
+    }
+
+    public void ValidateAndNormalize()
+    {
+        if (SchemaVersion < 1) SchemaVersion = CurrentSchemaVersion;
+        if (string.IsNullOrWhiteSpace(Theme)) Theme = "Dark";
+        if (string.IsNullOrWhiteSpace(ReportFormat)) ReportFormat = "TXT";
+        if (LanguageIndex is < 0 or > 1) LanguageIndex = 0;
+        if (string.IsNullOrWhiteSpace(AccentColor)) AccentColor = "Default";
+        if (string.IsNullOrWhiteSpace(BackdropType)) BackdropType = "MicaAlt";
+        TransparencyLevel = Math.Clamp(TransparencyLevel, 0.0, 100.0);
+        if (MaintenanceFrequencyIndex is < 0 or > 2) MaintenanceFrequencyIndex = 1;
+        if (TelemetryIntervalIndex is < 0 or > 3) TelemetryIntervalIndex = 1;
+        if (PerformanceHistoryDurationIndex is < 0 or > 2) PerformanceHistoryDurationIndex = 0;
+        if (AutoCleanupTriggerSizeGB < 0.1) AutoCleanupTriggerSizeGB = 5.0;
+        ConfirmationAlertsLevel = Math.Clamp(ConfirmationAlertsLevel, 0.0, 3.0);
+        NotificationThreshold = Math.Clamp(NotificationThreshold, 1.0, 100.0);
     }
 }

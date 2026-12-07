@@ -24,7 +24,7 @@ public class DbManager
 
     private static volatile bool _isWalModeConfigured;
 
-    private static SqliteConnection CreateAndOpenConnection()
+    public static SqliteConnection CreateAndOpenConnection()
     {
         var connection = new SqliteConnection(ConnectionString);
         try
@@ -157,7 +157,38 @@ public class DbManager
 
     private const int CurrentSchemaVersion = 3;
 
-    private static void ApplyMigrations(SqliteConnection connection)
+    public static string? BackupBeforeMigration(SqliteConnection connection, long currentVersion)
+    {
+        if (currentVersion <= 0 || currentVersion >= CurrentSchemaVersion) return null;
+
+        string dbFile = connection.DataSource;
+        if (string.IsNullOrWhiteSpace(dbFile) ||
+            dbFile.Equals(":memory:", StringComparison.OrdinalIgnoreCase) ||
+            !File.Exists(dbFile))
+        {
+            return null;
+        }
+
+        try
+        {
+            using (var walCmd = new SqliteCommand("PRAGMA wal_checkpoint(TRUNCATE);", connection))
+            {
+                walCmd.ExecuteNonQuery();
+            }
+
+            string backupPath = $"{dbFile}.v{currentVersion}.{DateTime.Now:yyyyMMdd_HHmmss_fff}.bak";
+            File.Copy(dbFile, backupPath, overwrite: true);
+            Infrastructure.Logging.CrashLogger.LogMessage("DbManager.MigrationBackup", $"Created pre-migration backup: {backupPath}");
+            return backupPath;
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("DbManager.MigrationBackup", ex);
+            return null;
+        }
+    }
+
+    public static void ApplyMigrations(SqliteConnection connection)
     {
         long currentVersion = 0;
         using (var cmd = new SqliteCommand("PRAGMA user_version;", connection))
@@ -168,6 +199,8 @@ public class DbManager
                 currentVersion = v;
             }
         }
+
+        BackupBeforeMigration(connection, currentVersion);
 
         if (currentVersion < 1)
         {

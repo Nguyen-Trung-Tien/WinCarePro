@@ -41,14 +41,16 @@ public class SettingsService : ISettingsService, IDisposable
 
     public void LoadSettings()
     {
+        string raw = string.Empty;
         try
         {
-            string raw = DbManager.GetSettings();
+            raw = DbManager.GetSettings();
             if (!string.IsNullOrEmpty(raw))
             {
                 var profile = JsonSerializer.Deserialize<SettingsProfile>(raw);
                 if (profile != null)
                 {
+                    profile.ValidateAndNormalize();
                     lock (_lock)
                     {
                         _currentSettings = profile;
@@ -56,16 +58,55 @@ public class SettingsService : ISettingsService, IDisposable
                     SettingsChanged?.Invoke(this, new SettingsChangedEventArgs(_currentSettings));
                     return;
                 }
+
+                BackupCorruptSettings(raw);
+                Infrastructure.Logging.CrashLogger.LogMessage("SettingsService.LoadSettings", "Deserialized settings profile was null; restored defaults.");
             }
+        }
+        catch (JsonException jsonEx)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("SettingsService.LoadSettings.CorruptJson", jsonEx);
+            BackupCorruptSettings(raw);
+            var fallback = new SettingsProfile();
+            fallback.ValidateAndNormalize();
+            lock (_lock)
+            {
+                _currentSettings = fallback;
+            }
+            PersistToDatabase(CloneSettings(fallback));
+            SettingsChanged?.Invoke(this, new SettingsChangedEventArgs(fallback));
+            return;
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[SettingsService] Failed to load settings: {ex.Message}");
+            Infrastructure.Logging.CrashLogger.LogException("SettingsService.LoadSettings", ex);
         }
 
+        var defaultProfile = new SettingsProfile();
+        defaultProfile.ValidateAndNormalize();
         lock (_lock)
         {
-            _currentSettings = new SettingsProfile();
+            _currentSettings = defaultProfile;
+        }
+    }
+
+    public static string? BackupCorruptSettings(string rawJson, string? backupDir = null)
+    {
+        if (string.IsNullOrWhiteSpace(rawJson)) return null;
+        try
+        {
+            string targetDir = string.IsNullOrWhiteSpace(backupDir)
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinCarePro")
+                : backupDir;
+            Directory.CreateDirectory(targetDir);
+            string backupPath = Path.Combine(targetDir, $"settings.corrupt.{DateTime.Now:yyyyMMdd_HHmmss_fff}.bak");
+            File.WriteAllText(backupPath, rawJson);
+            return backupPath;
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("SettingsService.BackupCorruptSettings", ex);
+            return null;
         }
     }
 

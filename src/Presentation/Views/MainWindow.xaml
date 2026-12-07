@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:WinCarePro"
     xmlns:helpers="using:WinCarePro.Core.Helpers"
+    xmlns:controls="using:WinCarePro.Presentation.Controls"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Title="WinCarePro"
     mc:Ignorable="d">
@@ -148,6 +149,26 @@
                             <TextBlock x:Name="ClockText" Text="--:--" FontSize="11.5" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular" AutomationProperties.Name="System Clock" AutomationProperties.LiveSetting="Polite"/>
                         </StackPanel>
 
+                        <!-- Compact Background Job Pill -->
+                        <Button x:Name="BackgroundJobPill"
+                                Visibility="Collapsed"
+                                Style="{StaticResource TelemetryChipButtonStyle}"
+                                CornerRadius="4"
+                                Click="NotificationButton_Click"
+                                ToolTipService.ToolTip="Active background task"
+                                AutomationProperties.Name="Background job status">
+                            <Border Background="{ThemeResource AuraBadgeInfoBg}"
+                                    BorderBrush="{ThemeResource AuraBadgeInfoBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="7,2.5">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <ProgressRing Width="10" Height="10" IsActive="True" Foreground="{ThemeResource AuraBadgeInfoFg}" />
+                                    <TextBlock x:Name="BackgroundJobPillText" Text="Working..." FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource AuraBadgeInfoFg}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </Button>
+
                         <!-- Notifications with Badge -->
                         <Button x:Name="NotificationButton" Style="{StaticResource DateTimeFlyoutCalendarButtonStyle}" Width="28" Height="28" CornerRadius="8" Padding="0" Click="NotificationButton_Click" ToolTipService.ToolTip="Notifications" AutomationProperties.Name="Notifications" AutomationProperties.HelpText="Open notification center and review recent system alerts.">
                             <Grid>
@@ -288,6 +309,13 @@
                 </StackPanel>
             </StackPanel>
         </Grid>
+
+        <!-- Phase 3: Ctrl+K Command Palette Overlay -->
+        <controls:CommandPaletteOverlay x:Name="CommandPalette"
+                                        Grid.Row="0"
+                                        Grid.RowSpan="2"
+                                        Canvas.ZIndex="90"
+                                        CommandExecuted="OnCommandPaletteExecuted" />
     </Grid>
 </Window>
 

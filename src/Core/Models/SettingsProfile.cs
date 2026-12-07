@@ -26,6 +26,13 @@ public class SettingsProfile
     public bool EnableAnimations { get; set; } = true;
     public bool IsProMode { get; set; } = false; // false = Simple Mode (default), true = Pro Mode
 
+    // Window Shell Bounds Persistence (validated against DisplayArea on restore)
+    public int? WindowLeft { get; set; }
+    public int? WindowTop { get; set; }
+    public int? WindowWidth { get; set; }
+    public int? WindowHeight { get; set; }
+    public bool IsWindowMaximized { get; set; } = false;
+
     // Auto Maintenance
     public double AutoCleanupTriggerSizeGB { get; set; } = 5.0;
     public bool TriggerSmartBoost { get; set; } = true;
@@ -76,7 +83,13 @@ public class SettingsProfile
     public void ValidateAndNormalize()
     {
         if (SchemaVersion < 1) SchemaVersion = CurrentSchemaVersion;
-        if (string.IsNullOrWhiteSpace(Theme)) Theme = "Dark";
+        if (string.IsNullOrWhiteSpace(Theme) ||
+            (!Theme.Equals("Dark", StringComparison.OrdinalIgnoreCase) &&
+             !Theme.Equals("Light", StringComparison.OrdinalIgnoreCase) &&
+             !Theme.Equals("System", StringComparison.OrdinalIgnoreCase)))
+        {
+            Theme = "Dark";
+        }
         if (string.IsNullOrWhiteSpace(ReportFormat)) ReportFormat = "TXT";
         if (LanguageIndex is < 0 or > 1) LanguageIndex = 0;
         if (string.IsNullOrWhiteSpace(AccentColor)) AccentColor = "Default";

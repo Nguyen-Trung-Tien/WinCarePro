@@ -93,6 +93,19 @@
             <SolidColorBrush x:Key="AuraTintCriticalBrush" Color="#12EF4444" />
             <SolidColorBrush x:Key="AuraTintInfoBrush" Color="#123B82F6" />
             <SolidColorBrush x:Key="AuraTintPurpleBrush" Color="#128B5CF6" />
+
+            <!-- Phase 3: Window Inactive, Solid Fallback & Focus Visible Tokens (Dark) -->
+            <SolidColorBrush x:Key="AuraCanvasSolidBrush" Color="#FF0D0F14" />
+            <SolidColorBrush x:Key="AuraSurface0Brush" Color="#FF11141B" />
+            <SolidColorBrush x:Key="AuraSurface2Brush" Color="#FF1E2330" />
+            <SolidColorBrush x:Key="AuraSurface3Brush" Color="#FF242A3A" />
+            <SolidColorBrush x:Key="AuraBorderHairlineBrush" Color="#FF262C3D" />
+            <SolidColorBrush x:Key="WindowInactiveCanvasBrush" Color="#FF0F1117" />
+            <SolidColorBrush x:Key="WindowInactiveSurface0Brush" Color="#FF12141B" />
+            <SolidColorBrush x:Key="WindowInactiveBorderBrush" Color="#FF1D2230" />
+            <SolidColorBrush x:Key="WindowInactiveTextPrimaryBrush" Color="#FFA6B0C3" />
+            <SolidColorBrush x:Key="WindowInactiveTextSecondaryBrush" Color="#FF6E788E" />
+            <SolidColorBrush x:Key="FocusVisibleBorderBrush" Color="#FF00C6FF" />
         </ResourceDictionary>
 
         <!-- ==================== LIGHT MODE (MICA ALT NATIVE) ==================== -->
@@ -180,6 +193,19 @@
             <SolidColorBrush x:Key="AuraTintCriticalBrush" Color="#10DC2626" />
             <SolidColorBrush x:Key="AuraTintInfoBrush" Color="#102563EB" />
             <SolidColorBrush x:Key="AuraTintPurpleBrush" Color="#107C3AED" />
+
+            <!-- Phase 3: Window Inactive, Solid Fallback & Focus Visible Tokens (Light) -->
+            <SolidColorBrush x:Key="AuraCanvasSolidBrush" Color="#FFF4F6FA" />
+            <SolidColorBrush x:Key="AuraSurface0Brush" Color="#FFECEFF5" />
+            <SolidColorBrush x:Key="AuraSurface2Brush" Color="#FFF8FAFC" />
+            <SolidColorBrush x:Key="AuraSurface3Brush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AuraBorderHairlineBrush" Color="#FFDCE2EE" />
+            <SolidColorBrush x:Key="WindowInactiveCanvasBrush" Color="#FFF7F8FB" />
+            <SolidColorBrush x:Key="WindowInactiveSurface0Brush" Color="#FFF0F2F7" />
+            <SolidColorBrush x:Key="WindowInactiveBorderBrush" Color="#FFE5E9F2" />
+            <SolidColorBrush x:Key="WindowInactiveTextPrimaryBrush" Color="#FF4B5563" />
+            <SolidColorBrush x:Key="WindowInactiveTextSecondaryBrush" Color="#FF6B7280" />
+            <SolidColorBrush x:Key="FocusVisibleBorderBrush" Color="#FF0066CC" />
         </ResourceDictionary>
 
         <!-- ==================== HIGH CONTRAST MODE ==================== -->
@@ -256,6 +282,19 @@
             <StaticResource x:Key="AuraTintCriticalBrush" ResourceKey="SystemColorWindowBrush" />
             <StaticResource x:Key="AuraTintInfoBrush" ResourceKey="SystemColorWindowBrush" />
             <StaticResource x:Key="AuraTintPurpleBrush" ResourceKey="SystemColorWindowBrush" />
+
+            <!-- Phase 3: Window Inactive, Solid Fallback & Focus Visible Tokens (HighContrast) -->
+            <StaticResource x:Key="AuraCanvasSolidBrush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraSurface0Brush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraSurface2Brush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraSurface3Brush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="AuraBorderHairlineBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="WindowInactiveCanvasBrush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="WindowInactiveSurface0Brush" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="WindowInactiveBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="WindowInactiveTextPrimaryBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="WindowInactiveTextSecondaryBrush" ResourceKey="SystemColorGrayTextColorBrush" />
+            <StaticResource x:Key="FocusVisibleBorderBrush" ResourceKey="SystemColorHighlightBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -451,6 +490,14 @@
         <Setter Property="Height" Value="1" />
         <Setter Property="Fill" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
         <Setter Property="Opacity" Value="0.25" />
+    </Style>
+
+    <!-- Phase 3: Vietnamese-Ready Font & Tabular Numerals -->
+    <FontFamily x:Key="AuraFontFamily">Segoe UI Variable, Segoe UI</FontFamily>
+
+    <Style x:Key="TabularMetricTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AuraFontFamily}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
 </ResourceDictionary>

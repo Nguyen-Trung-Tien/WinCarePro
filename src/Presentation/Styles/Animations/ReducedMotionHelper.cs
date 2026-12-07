@@ -13,6 +13,8 @@ public static class ReducedMotionHelper
     private static UISettings? _uiSettings;
     private static bool _animationsEnabled = true;
 
+    public static event EventHandler? SystemAnimationsEnabledChanged;
+
     static ReducedMotionHelper()
     {
         try
@@ -25,11 +27,13 @@ public static class ReducedMotionHelper
                 _uiSettings.AnimationsEnabledChanged += (s, e) =>
                 {
                     _animationsEnabled = s.AnimationsEnabled;
+                    SystemAnimationsEnabledChanged?.Invoke(null, EventArgs.Empty);
                 };
             }
         }
-        catch
+        catch (Exception ex)
         {
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("ReducedMotionHelper.ctor", ex);
             _animationsEnabled = true;
         }
     }
@@ -41,6 +45,7 @@ public static class ReducedMotionHelper
     {
         get
         {
+            if (!_animationsEnabled) return false;
             try
             {
                 if (!WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings.EnableAnimations)
@@ -48,7 +53,10 @@ public static class ReducedMotionHelper
                     return false;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("ReducedMotionHelper.AreAnimationsEnabled", ex);
+            }
             return true;
         }
     }

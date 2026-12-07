@@ -49,6 +49,13 @@ WinCare Pro features a premium Fluent 2.0 design system codenamed **Aura Glass**
 8. **Lifecycle & Memory Discipline:**
    - Detach all event handlers (`Loaded`, `Unloaded`, `PointerMoved`, etc.) in the `Unloaded` event.
    - Pause or stop canvas/composition animations when navigating away from the page.
+9. **Window Shell, Inactive & Reduced Motion:**
+   - Enforce DPI-aware `MinWidth=960, MinHeight=640` via `WM_GETMINMAXINFO` and clamp restored window bounds against `DisplayArea`.
+   - Support `Dark / Light / System` themes, solid fallback when `UISettings.AdvancedEffectsEnabled == false`, and `Window Inactive` tokens when `WindowActivationState.Deactivated`.
+   - Always check `ReducedMotionHelper.AreAnimationsEnabled` (both OS `UISettings.AnimationsEnabled` and app setting) and collapse transitions to `0ms` when disabled.
+10. **0-Emoji & ErrorStateCard Contract:**
+   - Never use Unicode emojis in product UI; use `FontIcon` (`Segoe Fluent Icons`) or `PathIcon` inside `IconBadge`.
+   - Surface operational errors via `ErrorStateCard` with localized `ErrorCode`, copyable `CorrelationId`, and `Retry` action.
 
 ---
 

@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Diagnostics;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -97,29 +98,92 @@ public sealed partial class MainWindow : Window
         }
         catch { }
 
-        // Subclass window to enforce minimum bounds (1280 x 800)
+        // Subclass window to enforce minimum bounds (960 x 640 DIPs)
         SubclassWindow();
 
-        // Center window on active monitor screen with standard dimensions (1560x920)
-        CenterOnScreen(1560, 920);
+        // Restore persisted bounds (clamped to active DisplayArea) or center at 1560x920
+        RestoreOrCenterWindowBounds();
+
+        // Handle Window Active / Inactive visual desaturation
+        this.Activated += OnWindowActivated;
+
+        CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Register<WinCarePro.Core.Models.BackgroundJobStatusMessage>(this, (r, msg) =>
+        {
+            DispatcherQueue?.TryEnqueue(() =>
+            {
+                if (BackgroundJobPill != null && BackgroundJobPillText != null)
+                {
+                    BackgroundJobPill.Visibility = msg.IsRunning ? Visibility.Visible : Visibility.Collapsed;
+                    BackgroundJobPillText.Text = string.IsNullOrWhiteSpace(msg.Label) ? "Working..." : msg.Label;
+                }
+            });
+        });
 
         // Extends page content into the top caption bar
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleDragArea);
 
-        // Manual preview key handler for Ctrl + K and Ctrl + F to focus search / command bar
+        // Manual preview key handler for global Phase 3 shortcuts (Ctrl+K, Ctrl+F, Ctrl+S, Ctrl+,, F5, Esc, Ctrl+1..7)
         if (this.Content is FrameworkElement rootElem)
         {
             rootElem.PreviewKeyDown += (s, e) =>
             {
+                if (e.Key == Windows.System.VirtualKey.Escape)
+                {
+                    if (CommandPalette != null && CommandPalette.IsOpen)
+                    {
+                        CommandPalette.Close();
+                        e.Handled = true;
+                        return;
+                    }
+                    if (SearchBox != null && !string.IsNullOrEmpty(SearchBox.Text))
+                    {
+                        SearchBox.Text = string.Empty;
+                        e.Handled = true;
+                    }
+                    return;
+                }
+
+                if (e.Key == Windows.System.VirtualKey.F5)
+                {
+                    CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new WinCarePro.Core.Models.RefreshActivePageMessage());
+                    e.Handled = true;
+                    return;
+                }
+
                 var ctrlState = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Control);
                 bool isCtrlDown = (ctrlState & Windows.UI.Core.CoreVirtualKeyStates.Down) == Windows.UI.Core.CoreVirtualKeyStates.Down;
                 if (!isCtrlDown) return;
 
-                if (e.Key == Windows.System.VirtualKey.F || e.Key == Windows.System.VirtualKey.K)
+                if (e.Key == Windows.System.VirtualKey.K)
+                {
+                    if (CommandPalette != null)
+                    {
+                        CommandPalette.Toggle();
+                    }
+                    else
+                    {
+                        SearchBox?.Focus(FocusState.Programmatic);
+                    }
+                    e.Handled = true;
+                }
+                else if (e.Key == Windows.System.VirtualKey.F)
                 {
                     SearchBox?.Focus(FocusState.Programmatic);
                     e.Handled = true;
+                }
+                else if (e.Key == Windows.System.VirtualKey.S)
+                {
+                    CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new WinCarePro.Core.Models.SaveSettingsRequestMessage());
+                    e.Handled = true;
+                }
+                else if ((int)e.Key == 188) // OEM Comma: Ctrl+,
+                {
+                    if (RootFrame?.Content is MainPage settingsMainPage)
+                    {
+                        settingsMainPage.NavigateToPageExternal("settings");
+                        e.Handled = true;
+                    }
                 }
                 else
                 {
@@ -217,6 +281,111 @@ public sealed partial class MainWindow : Window
         if (SearchBox != null)
         {
             SearchBox.PlaceholderText = "Search tools, diagnostics, settings... (Ctrl + K)".T();
+        }
+    }
+
+    private void OnCommandPaletteExecuted(object? sender, string targetTag)
+    {
+        if (!string.IsNullOrWhiteSpace(targetTag) && RootFrame?.Content is MainPage mainPage)
+        {
+            mainPage.NavigateToPageExternal(targetTag);
+        }
+    }
+
+    private void OnWindowActivated(object sender, WindowActivatedEventArgs args)
+    {
+        bool isActive = args.WindowActivationState != WindowActivationState.Deactivated;
+        try
+        {
+            if (TitleBarGrid != null)
+            {
+                TitleBarGrid.Opacity = isActive ? 1.0 : 0.72;
+            }
+            if (AmbientAuraMesh != null && AmbientAuraMesh.Visibility == Visibility.Visible)
+            {
+                AmbientAuraMesh.Opacity = isActive ? 0.12 : 0.04;
+            }
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("MainWindow.OnWindowActivated", ex);
+        }
+    }
+
+    private void RestoreOrCenterWindowBounds()
+    {
+        try
+        {
+            var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_hwnd);
+            var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
+            if (appWindow == null) return;
+
+            var settings = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings;
+            var allAreas = Microsoft.UI.Windowing.DisplayArea.FindAll();
+            var workAreas = new List<WinCarePro.Core.Helpers.WindowBoundsHelper.BoundsRect>();
+            for (int i = 0; i < allAreas.Count; i++)
+            {
+                var wa = allAreas[i].WorkArea;
+                workAreas.Add(new WinCarePro.Core.Helpers.WindowBoundsHelper.BoundsRect(wa.X, wa.Y, wa.Width, wa.Height));
+            }
+
+            var primaryDisplay = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(windowId, Microsoft.UI.Windowing.DisplayAreaFallback.Primary)
+                ?? Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(windowId, Microsoft.UI.Windowing.DisplayAreaFallback.Nearest);
+
+            if (primaryDisplay != null)
+            {
+                var pwa = primaryDisplay.WorkArea;
+                var primaryRect = new WinCarePro.Core.Helpers.WindowBoundsHelper.BoundsRect(pwa.X, pwa.Y, pwa.Width, pwa.Height);
+                var clamped = WinCarePro.Core.Helpers.WindowBoundsHelper.ClampToWorkAreas(
+                    settings.WindowLeft,
+                    settings.WindowTop,
+                    settings.WindowWidth,
+                    settings.WindowHeight,
+                    workAreas,
+                    primaryRect);
+
+                appWindow.MoveAndResize(new Windows.Graphics.RectInt32(clamped.X, clamped.Y, clamped.Width, clamped.Height));
+
+                if (settings.IsWindowMaximized && appWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+                {
+                    presenter.Maximize();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("MainWindow.RestoreOrCenterWindowBounds", ex);
+            CenterOnScreen(1560, 920);
+        }
+    }
+
+    private void SaveWindowBounds()
+    {
+        try
+        {
+            var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_hwnd);
+            var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
+            if (appWindow == null) return;
+
+            var settingsService = WinCarePro.Services.Implementations.SettingsService.Instance;
+            var settings = settingsService.CurrentSettings;
+
+            if (appWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+            {
+                settings.IsWindowMaximized = presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Maximized;
+                if (presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Restored)
+                {
+                    settings.WindowLeft = appWindow.Position.X;
+                    settings.WindowTop = appWindow.Position.Y;
+                    settings.WindowWidth = appWindow.Size.Width;
+                    settings.WindowHeight = appWindow.Size.Height;
+                }
+            }
+            _ = settingsService.SaveSettingsAsync(settings);
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("MainWindow.SaveWindowBounds", ex);
         }
     }
 
@@ -429,6 +598,7 @@ public sealed partial class MainWindow : Window
 
     private void AppWindow_Closing(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs args)
     {
+        SaveWindowBounds();
         if (_forceClose)
         {
             CleanupTrayIcon();

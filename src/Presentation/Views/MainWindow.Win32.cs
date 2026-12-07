@@ -43,6 +43,9 @@ public sealed partial class MainWindow : Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool MessageBeep(uint uType);
 
+    [LibraryImport("user32.dll")]
+    private static partial uint GetDpiForWindow(IntPtr hwnd);
+
     private const int GWL_WNDPROC = -4;
     private const uint WM_GETMINMAXINFO = 0x0024;
 
@@ -249,9 +252,11 @@ public sealed partial class MainWindow : Window
         {
             var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
 
-            // Set minimum track sizing constraints (800 x 600 px)
-            mmi.ptMinTrackSize.x = 800;
-            mmi.ptMinTrackSize.y = 600;
+            // Enforce DPI-aware minimum track sizing constraints (960 x 640 DIPs)
+            uint dpi = GetDpiForWindow(_hwnd);
+            double scale = dpi > 0 ? dpi / 96.0 : 1.0;
+            mmi.ptMinTrackSize.x = (int)Math.Round(WinCarePro.Core.Helpers.WindowBoundsHelper.DefaultMinWidth * scale);
+            mmi.ptMinTrackSize.y = (int)Math.Round(WinCarePro.Core.Helpers.WindowBoundsHelper.DefaultMinHeight * scale);
 
             Marshal.StructureToPtr(mmi, lParam, false);
             return IntPtr.Zero;

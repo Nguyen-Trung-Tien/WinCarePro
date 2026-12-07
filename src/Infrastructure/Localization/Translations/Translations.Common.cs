@@ -634,5 +634,29 @@ public partial class TranslationManager
         if (en != null) en["Err_OpCancelled"] = "Operation was cancelled by user.";
         vi["Err_InternalUnexpected"] = "Đã xảy ra lỗi nội bộ không mong muốn. Vui lòng kiểm tra nhật ký sự cố.";
         if (en != null) en["Err_InternalUnexpected"] = "An unexpected internal error occurred. Please check the crash log.";
+
+        // Phase 3: Shared Controls, Command Palette & Theme Modes
+        vi["Operation Failed"] = "Thao tác thất bại";
+        if (en != null) en["Operation Failed"] = "Operation Failed";
+        vi["Retry"] = "Thử lại";
+        if (en != null) en["Retry"] = "Retry";
+        vi["Copy Correlation ID"] = "Sao chép mã đối chiếu";
+        if (en != null) en["Copy Correlation ID"] = "Copy Correlation ID";
+        vi["Discard Unsaved Changes?"] = "Hủy các thay đổi chưa lưu?";
+        if (en != null) en["Discard Unsaved Changes?"] = "Discard Unsaved Changes?";
+        vi["You have unsaved changes. Are you sure you want to close without saving?"] = "Bạn có thay đổi chưa lưu. Bạn có chắc muốn đóng mà không lưu?";
+        if (en != null) en["You have unsaved changes. Are you sure you want to close without saving?"] = "You have unsaved changes. Are you sure you want to close without saving?";
+        vi["Discard"] = "Hủy bỏ";
+        if (en != null) en["Discard"] = "Discard";
+        vi["Keep Editing"] = "Tiếp tục sửa";
+        if (en != null) en["Keep Editing"] = "Keep Editing";
+        vi["Filter items..."] = "Lọc mục...";
+        if (en != null) en["Filter items..."] = "Filter items...";
+        vi["No Matching Results"] = "Không có kết quả phù hợp";
+        if (en != null) en["No Matching Results"] = "No Matching Results";
+        vi["Try clearing or adjusting your search filter."] = "Thử xóa hoặc điều chỉnh bộ lọc tìm kiếm.";
+        if (en != null) en["Try clearing or adjusting your search filter."] = "Try clearing or adjusting your search filter.";
+        vi["Follow System"] = "Theo hệ thống";
+        if (en != null) en["Follow System"] = "Follow System";
     }
 }

@@ -14,10 +14,13 @@ public partial class ThemeManager
 
     private readonly List<WeakReference<Window>> _registeredWindows = new();
     private readonly List<WeakReference<Page>> _registeredPages = new();
+    private readonly Windows.UI.ViewManagement.UISettings? _uiSettings;
 
     public ElementTheme CurrentTheme { get; private set; } = ElementTheme.Dark;
+    public string ThemePreference { get; private set; } = "Dark"; // Dark, Light, System
     public bool IsDark => CurrentTheme == ElementTheme.Dark;
     public string CurrentAccent { get; private set; } = "Default";
+    public bool IsTransparencyEnabled => _uiSettings?.AdvancedEffectsEnabled ?? true;
 
     /// <summary>
     /// Gets whether Reduced Motion is requested by the user or system accessibility settings.
@@ -49,7 +52,86 @@ public partial class ThemeManager
         return isDark ? Color.FromArgb(255, 15, 108, 189) : Color.FromArgb(255, 2, 132, 199);
     }
 
-    private ThemeManager() { }
+    private ThemeManager()
+    {
+        try
+        {
+            _uiSettings = new Windows.UI.ViewManagement.UISettings();
+            _uiSettings.ColorValuesChanged += OnSystemColorValuesChanged;
+            if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+            {
+                _uiSettings.AdvancedEffectsEnabledChanged += OnSystemAdvancedEffectsChanged;
+            }
+            WinCarePro.Shared.Animations.ReducedMotionHelper.SystemAnimationsEnabledChanged += (_, _) =>
+            {
+                NotifyMotionPreferenceChanged();
+            };
+        }
+        catch (Exception ex)
+        {
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("ThemeManager.ctor", ex);
+        }
+    }
+
+    private void OnSystemColorValuesChanged(Windows.UI.ViewManagement.UISettings sender, object args)
+    {
+        if (string.Equals(ThemePreference, "System", StringComparison.OrdinalIgnoreCase))
+        {
+            ApplyThemePreference("System");
+        }
+    }
+
+    private void OnSystemAdvancedEffectsChanged(Windows.UI.ViewManagement.UISettings sender, object args)
+    {
+        if (App.MainWindowInstance is MainWindow win)
+        {
+            win.DispatcherQueue?.TryEnqueue(() =>
+            {
+                string preferredBackdrop = Implementations.SettingsService.Instance.CurrentSettings?.BackdropType ?? "";
+                if (!IsTransparencyEnabled)
+                {
+                    win.SetBackdropType("solid");
+                }
+                else
+                {
+                    win.SetBackdropType(string.IsNullOrEmpty(preferredBackdrop) || preferredBackdrop.Equals("default", StringComparison.OrdinalIgnoreCase)
+                        ? (IsDark ? "micaalt" : "mica")
+                        : preferredBackdrop);
+                }
+                win.ApplyTransparency(win.CurrentTransparencyLevel);
+            });
+        }
+    }
+
+    public ElementTheme ResolveEffectiveTheme(string? preference)
+    {
+        if (string.Equals(preference, "Light", StringComparison.OrdinalIgnoreCase))
+            return ElementTheme.Light;
+        if (string.Equals(preference, "System", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var bg = _uiSettings?.GetColorValue(Windows.UI.ViewManagement.UIColorType.Background);
+                if (bg.HasValue)
+                {
+                    // Light background has high luminance
+                    bool isOsLight = (bg.Value.R + bg.Value.G + bg.Value.B) > 382;
+                    return isOsLight ? ElementTheme.Light : ElementTheme.Dark;
+                }
+            }
+            catch (Exception ex)
+            {
+                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("ThemeManager.ResolveEffectiveTheme", ex);
+            }
+        }
+        return ElementTheme.Dark;
+    }
+
+    public void ApplyThemePreference(string? preference)
+    {
+        ThemePreference = string.IsNullOrWhiteSpace(preference) ? "Dark" : preference;
+        ApplyTheme(ResolveEffectiveTheme(ThemePreference));
+    }
 
     public void RegisterWindow(Window window)
     {
@@ -106,7 +188,11 @@ public partial class ThemeManager
                 win.MainRootGrid.RequestedTheme = theme;
                 win.MainThemeIcon.Glyph = (theme == ElementTheme.Dark) ? "\uE708" : "\uE706";
                 string preferredBackdrop = Implementations.SettingsService.Instance.CurrentSettings?.BackdropType ?? "";
-                if (string.IsNullOrEmpty(preferredBackdrop) || preferredBackdrop.Equals("default", StringComparison.OrdinalIgnoreCase))
+                if (!IsTransparencyEnabled)
+                {
+                    win.SetBackdropType("solid");
+                }
+                else if (string.IsNullOrEmpty(preferredBackdrop) || preferredBackdrop.Equals("default", StringComparison.OrdinalIgnoreCase))
                 {
                     win.SetBackdropType((theme == ElementTheme.Dark) ? "micaalt" : "mica");
                 }

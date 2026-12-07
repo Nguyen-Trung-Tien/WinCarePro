@@ -27,12 +27,14 @@ public sealed partial class MainWindow : Window
         try
         {
             var settings = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings;
-            bool isDark = !string.Equals(settings.Theme, "Light", StringComparison.OrdinalIgnoreCase);
+            var effectiveTheme = ThemeManager.Instance.ResolveEffectiveTheme(settings.Theme);
+            bool isDark = effectiveTheme == ElementTheme.Dark;
             
-            RootGrid.RequestedTheme = isDark ? ElementTheme.Dark : ElementTheme.Light;
+            RootGrid.RequestedTheme = effectiveTheme;
             ThemeIcon.Glyph = isDark ? "\uE708" : "\uE706";
             
             ApplyAppTheme(isDark);
+            ThemeManager.Instance.ApplyThemePreference(settings.Theme);
             if (_themeAccentChangedHandler != null)
             {
                 ThemeManager.Instance.AccentChanged -= _themeAccentChangedHandler;
@@ -69,6 +71,16 @@ public sealed partial class MainWindow : Window
         if (RootGrid == null) return;
         
         bool isDark = ThemeManager.Instance.CurrentTheme == ElementTheme.Dark;
+        if (!ThemeManager.Instance.IsTransparencyEnabled || string.Equals(CurrentBackdropType, "solid", StringComparison.OrdinalIgnoreCase))
+        {
+            RootGrid.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(
+                isDark ? Windows.UI.Color.FromArgb(255, 13, 15, 20) : Windows.UI.Color.FromArgb(255, 244, 246, 250));
+            if (RootFrame?.Content is MainPage mpSolid)
+            {
+                mpSolid.UpdateNavTransparencyAndBackdrop(10.0, "solid");
+            }
+            return;
+        }
         
         // Transparency level ranges from 10% to 100%.
         // At 10% (minimum transparency): solid/crisp contrast (alpha = 175)
@@ -307,7 +319,11 @@ public sealed partial class MainWindow : Window
             CurrentBackdropType = normalized;
 
             // Avoid tearing down DWM swapchain surface if the underlying backdrop can be reused
-            if (normalized == "acrylic")
+            if (normalized == "solid" || !ThemeManager.Instance.IsTransparencyEnabled)
+            {
+                this.SystemBackdrop = null;
+            }
+            else if (normalized == "acrylic")
             {
                 if (this.SystemBackdrop is not Microsoft.UI.Xaml.Media.DesktopAcrylicBackdrop)
                 {

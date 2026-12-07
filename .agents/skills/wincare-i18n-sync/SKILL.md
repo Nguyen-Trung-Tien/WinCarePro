@@ -37,4 +37,7 @@ WinCare Pro features full native bilingual capabilities across Vietnamese (`vi-V
    Before submitting code with UI additions, always run:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .agents/skills/wincare-i18n-sync/scripts/verify-i18n-parity.ps1
+   powershell -ExecutionPolicy Bypass -File scripts/check-i18n.ps1
    ```
+4. **Locale-Aware Formatting:**
+   - Always format dates, times, currency, and byte sizes using `TranslationManager.Instance.CurrentCulture` (`vi-VN` / `en-US`) via `FormatHelper`, never `CultureInfo.InvariantCulture` for user-facing display.

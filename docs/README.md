@@ -69,6 +69,14 @@ graph TD
 | **09** | [**09. Build, Deployment & CI/CD**](09_BUILD_DEPLOYMENT_AND_PACKAGING.md)            | Self-Contained x64 compilation, Inno Setup 6 packaging, Auto-Update configuration, and GitHub Actions CI.                             | _DevOps, Release Managers_   |
 | **10** | [**10. Developer Onboarding Guide**](10_DEVELOPER_ONBOARDING_GUIDE.md)               | Visual Studio 2022 setup, C# 13 coding standards, step-by-step new module implementation guide.                                       | _New Developers_             |
 | **11** | [**11. End-User Manual**](11_USER_MANUAL_VI.md)                                      | End-user operations handbook: PC cleanup, gaming acceleration, system restoration, FAQ.                                               | _End Users, Support Team_    |
+| **12** | [**12. Project Brief & Architectural Critique**](12_PROJECT_BRIEF_AND_CRITIQUE.md)   | Phase 0 topology (`LOCAL_EMBEDDED`), `.NET 10 LTS` stack, KPIs, and Desktop Architectural Critique & Trade-offs.                      | _Architects, Leads_          |
+| **13** | [**13. PRD & Functional Specifications**](13_PRD_FUNCTIONAL_SPECS.md)                | Functional specs, acceptance criteria, `OperationState` machine, and NFRs across all 8 modules.                                       | _Product, Developers_        |
+| **14** | [**14. Security, Privilege & Supply Chain**](14_SECURITY_PRIVILEGE_AND_SUPPLY_CHAIN.md) | DPAPI (`CryptoHelper`), OS guards, `ON_DEMAND_ELEVATION`, and `Directory.Packages.props` + `NuGetAudit` policy.                   | _Security Engineers_         |
+| **15** | [**15. Database Schema & SQLite WAL**](15_DATABASE_SCHEMA_AND_WAL.md)                | Complete 7-table Mermaid ERD, WAL PRAGMAs, DPAPI vs SQLCipher decision, and append-only migration safety.                             | _Data & Core Devs_           |
+| **16** | [**16. Service Contracts & Error Codes**](16_SERVICE_CONTRACTS_AND_ERROR_CODES.md)   | `OperationResult<T>` contract, standardized `ERROR_CODES` -> `TranslationManager` i18n mapping, Engine & Messenger inventory.         | _Engine & VM Developers_     |
+| **17** | [**17. Design System & Theme Advisor**](17_DESIGN_SYSTEM_THEME_ADVISOR.md)           | Locked Option A (**WinCare Aura Glass**), Dark/Light/Window-Inactive/High-Contrast HEX palettes, Multi-DPI, 0 Emoji, shortcuts.      | _UI/UX Designers & Devs_     |
+| **18** | [**18. Page-by-Page Blueprint**](18_PAGE_BY_PAGE_BLUEPRINT.md)                       | Compact/Medium/Expanded layouts and mandatory 5 UI States across all 8 pages + Shell.                                                 | _Frontend & QA Engineers_    |
+| **19** | [**19. Implementation Roadmap (Phase 1–5)**](19_IMPLEMENTATION_ROADMAP.md)           | Phase 1–5 execution plan with measurable Definition of Done (DoD) and [ADRs](adr/).                                                   | _Tech Leads, All Devs_       |
 
 ---
 

@@ -76,6 +76,7 @@ graph TD
 | **09** | [**09. Registry & OS Native Interop**](09_REGISTRY_AND_OS_INTEROP_RULES.md) | SafeRegistryGuard depth checks, root hive protection, mandatory pre-mutation `.reg` backups, `SafeHandle` discipline. | 🔴 **Mandatory (100%)** |
 | **10** | [**10. Incident Management & Logging**](10_INCIDENT_MANAGEMENT_AND_LOGGING_RULES.md) | Audit Log vs Crash Logger segregation, Zero-PII sanitization, 5MB log rotation (30-day retention), global crash hooks. | 🔴 **Mandatory (100%)** |
 | **11** | [**11. AI Agent Efficiency & Precision**](11_AI_AGENT_EFFICIENCY_AND_PRECISION_RULES.md) | Prompt/output token economy, targeted slicing (30-60 lines), minimal-anchor patching, log suppression, API verification. | 🔴 **Mandatory (100%)** |
+| **12** | [**12. File Permission Matrix & Quality Gates**](12_FILE_PERMISSION_AND_QUALITY_GATES.md) | 4-Tier File Permission Matrix (Read/Write, Create-Only, Read-Only, Deny-All), Conventional Commits, unified `verify` gate. | 🔴 **Mandatory (100%)** |
 
 ---
 

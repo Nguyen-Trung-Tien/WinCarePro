@@ -74,6 +74,16 @@ graph TD
 | **11** | [`wincare-version-bumper`](wincare-version-bumper/SKILL.md) | `scripts/bump-version.ps1`<br/>`scripts/verify-version-sync.ps1`<br/>`examples/AppVersionSyncExample.cs`<br/>`resources/version-synchronization-matrix.md` | Software version upgrade & release management: atomic SemVer synchronization across AppConstants, manifests, installer, update feed & xUnit tests. |
 | **12** | [`wincare-release-notes`](wincare-release-notes/SKILL.md) | `scripts/new-release-note.ps1`<br/>`resources/release-note-template.md` | Isolated per-version release notes at `docs/releases/vX.Y.Z.md` + `RELEASE_NOTES.md` index maintenance (never bundle notes in one file). |
 
+### Phase 0 Companion Aliases (Multi-IDE Standard)
+
+| Skill Name | Primary WinCare Playbook(s) | Scope |
+| :--- | :--- | :--- |
+| [`core-service-module`](core-service-module/SKILL.md) | `wincare-module-creator`, `wincare-safe-ops`, `wincare-error-resilience` | Core Engine/Service creation with `OperationResult<T>`, `CancellationToken`, and OS guards. |
+| [`desktop-ui-feature`](desktop-ui-feature/SKILL.md) | `wincare-ui-aura`, `wincare-concurrency-guard` | Aura Glass XAML views, 5 UI states, `RunOnUI()`, virtualization, and `Unloaded` cleanup. |
+| [`db-migration-safe`](db-migration-safe/SKILL.md) | `wincare-db-wal` | Append-only SQLite WAL migrations, `.db` pre-backup, and `lock (_dbLock)`. |
+| [`i18n-sync`](i18n-sync/SKILL.md) | `wincare-i18n-sync` | `vi-VN` <-> `en-US` dictionary parity and `TranslationConverter` binding. |
+| [`desktop-qa-memory-audit`](desktop-qa-memory-audit/SKILL.md) | `wincare-test-verifier`, `wincare-token-guard` | Targeted xUnit verification, memory/handle leak audit, and `NuGetAudit` CVE gate. |
+
 ---
 
 ## ⚡ Agent Operational Execution Workflow

@@ -1,0 +1,19 @@
+---
+description: WinCare Pro Suite — Master AI Agent Governance & Architecture Rules
+globs:
+alwaysApply: true
+---
+
+# WinCare Pro Suite — Cursor Governance Rule
+
+Always obey [AGENTS.md](../../AGENTS.md) and the 12 rulebooks in [.agents/rules/README.md](../../.agents/rules/README.md).
+
+## Non-Negotiable Invariants
+1. **Priority:** `Safety > Correctness > Security > Stability > Performance > Maintainability > UX > Aesthetics`.
+2. **4-Tier Architecture:** `Presentation (XAML) -> ViewModel -> Engines -> Infrastructure/Core`. Zero WinUI types in `Engines/` or `Core/`.
+3. **OS Guards:** Always use `SafePathGuard`, `SafeRegistryGuard` (+ `RegistryBackupEngine`), `ProcessRunner` (`ArgumentList`, never `cmd.exe /c`), `ServiceSafetyService`, and `CryptoHelper` (DPAPI).
+4. **Concurrency:** Marshal UI updates via `ViewModelBase.RunOnUI()`. Never use `.Result`/`.Wait()`. Propagate `CancellationToken` and reset `IsBusy` in `finally`.
+5. **SQLite WAL:** Guard all `DbManager` queries with `lock (_dbLock)`.
+6. **i18n:** Zero hardcoded UI strings; register `vi-VN` and `en-US` pairs in `TranslationManager.Translations.cs`.
+7. **4-Tier File Permissions:** Respect [.agents/rules/12_FILE_PERMISSION_AND_QUALITY_GATES.md](../../.agents/rules/12_FILE_PERMISSION_AND_QUALITY_GATES.md) (never read/write `.env`, `.pfx`, `.snk`, or private keys).
+8. **Token Economy:** Use targeted `grep_search` + narrow line reads and minimal-anchor edits (Rule 11).

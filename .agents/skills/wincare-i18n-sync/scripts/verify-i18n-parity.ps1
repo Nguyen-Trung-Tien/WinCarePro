@@ -9,7 +9,7 @@
 #>
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path "$PSScriptRoot\..\..\..\.."
-$transFile = Join-Path $root "Services\TranslationService\TranslationManager.Translations.cs"
+$transFile = Join-Path $root "src\Infrastructure\Localization\TranslationManager.Translations.cs"
 
 if (-not (Test-Path $transFile)) {
     Write-Error "Could not find $transFile"

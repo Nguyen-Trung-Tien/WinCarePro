@@ -13,11 +13,11 @@ public class PolarisFullStackHardeningTests
     [Fact]
     public void PolarisV600_MetadataAndVersion_StrictCompliance()
     {
-        Assert.Equal("6.1.0", AppConstants.VersionString);
-        Assert.Equal("Vega", AppConstants.Codename);
-        Assert.Equal("v6.1.0", AppConstants.DisplayVersion);
-        Assert.Contains("Vega", AppConstants.SystemBadgeText);
-        Assert.Equal("6.1.0", AppConstants.DefaultVersionString);
+        Assert.Equal("6.2.0", AppConstants.VersionString);
+        Assert.Equal("Altair", AppConstants.Codename);
+        Assert.Equal("v6.2.0", AppConstants.DisplayVersion);
+        Assert.Contains("Altair", AppConstants.SystemBadgeText);
+        Assert.Equal("6.2.0", AppConstants.DefaultVersionString);
     }
 
     [Fact]

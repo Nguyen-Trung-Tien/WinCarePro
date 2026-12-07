@@ -1,12 +1,12 @@
 {
-    "version": "6.1.0",
-    "url":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0/WinCareProSetup.exe",
-    "downloadUrl":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0/WinCareProSetup.exe",
-    "sha256":  "b789094ea5c89e51a16e75ca3821b96d35f5a3c951bba5dcbbf782da3e2715a1",
-    "changelog":  "Cập nhật v6.1.0 (Vega — Unified Aura UI, GPU Motion \u0026 Clean Architecture): Đồng bộ AuraPageHeader trên 8/8 trang, hoàn thiện Dark/Light Theme tokens, nâng cấp GPU Composition FluidAnimationHelper, nối SafePreflightGuard/SafeFileRecycler/SafeAsyncExtensions và tách NotificationViewModel.",
-    "beta_version":  "6.1.0-beta",
-    "beta_url":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0-beta/WinCareProSetup_Beta.exe",
-    "beta_downloadUrl":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.1.0-beta/WinCareProSetup_Beta.exe",
-    "beta_sha256":  "b789094ea5c89e51a16e75ca3821b96d35f5a3c951bba5dcbbf782da3e2715a1",
-    "beta_changelog":  "WinCare Pro v6.1.0 (Vega Release)"
+    "version":  "6.2.0",
+    "url":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.2.0/WinCareProSetup.exe",
+    "downloadUrl":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.2.0/WinCareProSetup.exe",
+    "sha256":  "71a06824c5055485a3b1e20bb275ce3efa72d48db08c982b4e143801a38855cd",
+    "changelog":  "Cập nhật v6.2.0 (Altair — Phase 5 Hardening, Audit \u0026 Stability Release): Hoàn thiện cổng kiểm toán Phase 5 (Memory/Threading, Security, Boundary \u0026 UI Contracts), loại bỏ ScrollViewer lồng thừa trên Dashboard, chuẩn hóa 492/492 xUnit tests và đóng gói Self-Contained x64.",
+    "beta_version":  "6.2.0-beta",
+    "beta_url":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.2.0-beta/WinCareProSetup_Beta.exe",
+    "beta_downloadUrl":  "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v6.2.0-beta/WinCareProSetup_Beta.exe",
+    "beta_sha256":  "71a06824c5055485a3b1e20bb275ce3efa72d48db08c982b4e143801a38855cd",
+    "beta_changelog":  "WinCare Pro v6.2.0 (Altair Release)"
 }

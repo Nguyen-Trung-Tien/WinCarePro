@@ -80,6 +80,8 @@ After bumping the version:
    ```
 3. **Author Per-Version Release Documentation:**
    - Populate the newly generated `docs/releases/v<NewVersion>.md` via `wincare-release-notes` — **NEVER** write multi-paragraph release notes directly into root [`RELEASE_NOTES.md`](../../RELEASE_NOTES.md) (keep it as an index table only).
+   - Update `changelog` / `beta_changelog` text in `build/update.json`, the footer in `RELEASE_NOTES.md`, and the module header in `docs/00_AI_SYMBOL_INDEX.md`.
+   - Ensure regression tests reference `AppConstants` SSOT properties rather than hardcoded version/codename literals.
    - Add a concise version section to [`CHANGELOG.md`](../../CHANGELOG.md).
    - Update header badges in [`AGENTS.md`](../../AGENTS.md) and [`README.md`](../../README.md).
 

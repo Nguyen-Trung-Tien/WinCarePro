@@ -45,10 +45,10 @@ public class VegaV610UpgradeTests
     public void SettingsViewModel_ResolvesV610VegaMetadata()
     {
         var vm = new SettingsViewModel();
-        Assert.Equal("v6.1.0", vm.AppVersion);
-        Assert.Equal("v6.1.0 Vega", vm.VersionWithCodename);
-        Assert.Contains("6.1.0", vm.SystemBadgeText);
-        Assert.Contains("Vega", vm.SystemBadgeText);
+        Assert.Equal(AppConstants.DisplayVersion, vm.AppVersion);
+        Assert.Equal($"{AppConstants.DisplayVersion} {AppConstants.Codename}", vm.VersionWithCodename);
+        Assert.Contains(AppConstants.VersionString, vm.SystemBadgeText);
+        Assert.Contains(AppConstants.Codename, vm.SystemBadgeText);
     }
 
     [Fact]

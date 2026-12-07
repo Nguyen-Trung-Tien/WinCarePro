@@ -5,6 +5,7 @@
 
 | Phiên bản | Codename | Ngày phát hành | Ghi chú phát hành |
 | :--- | :--- | :--- | :--- |
+| **v6.2.0** | `Altair` | 07/12/2026 | [Phase 5 Hardening, Audit & Stability Release](docs/releases/v6.2.0.md) |
 | **v6.1.0** | `Vega` | 03/12/2026 | [Unified Aura UI, GPU Motion & Clean Architecture](docs/releases/v6.1.0.md) |
 | **v6.0.0** | `Polaris` | 11/11/2026 | [Polaris Next-Gen Architecture & Unified Dynamic Ecosystem](docs/releases/v6.0.0.md) |
 | **v5.2.0** | `Polaris` | 06/11/2026 | [Aura Fluidic 3.0 & Intelligent Diagnostic Sentinel Suite](docs/releases/v5.2.0.md) |
@@ -12,5 +13,5 @@
 ---
 
 <div align="center">
-  <sub>WinCare Pro Suite v6.1.0 Vega • Phát triển bởi <b>Nguyễn Trung Tiến</b></sub>
+  <sub>WinCare Pro Suite v6.2.0 Altair • Phát triển bởi <b>Nguyễn Trung Tiến</b></sub>
 </div>

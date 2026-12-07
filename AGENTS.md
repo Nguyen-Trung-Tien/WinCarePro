@@ -1,6 +1,6 @@
 # 🤖 WinCare Pro Suite — AI Agent Operational Directive
 
-> **Version:** v6.1.0 (Codename: Vega) | **Target Platform:** Windows 10/11 x64  
+> **Version:** v6.2.0 (Codename: Altair) | **Target Platform:** Windows 10/11 x64  
 > **Core Stack:** .NET 10.0 • C# 13 • Windows App SDK (WinUI 3) • SQLite 3 WAL • CommunityToolkit.Mvvm  
 > **Deep Reference Docs:** [AI Symbol Index & Architecture Map](docs/00_AI_SYMBOL_INDEX.md) • [11 Technical Rulebooks](.agents/rules/README.md) • [11 Technical Architecture Chapters](docs/README.md) • [12 Specialized Skills](.agents/skills/README.md)
 

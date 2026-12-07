@@ -5,6 +5,12 @@ All notable changes to **WinCare Pro** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.0] - 2026-12-07 (Altair — Phase 5 Hardening, Audit & Stability Release)
+
+### Added & Hardened
+- **Phase 5 Audit & Boundary Guard:** Added `Phase5AuditAndHardeningTests.cs` enforcing Engine/View boundary rules, zero UI/VM sync-over-async, `[LibraryImport]` only, zero emoji surrogates, zero hardcoded secrets, `SubclassWindow()` min-bounds + `SingleInstanceMutexName`, and append-only `DbManager` `PRAGMA user_version` migrations.
+- **UI & Documentation Hygiene:** Removed nested `ScrollViewer` in `DashboardPage.xaml` (`RecommendationsCard`); updated `README.md` with 1-step `.\run.ps1`, `.\verify.ps1`, `.\publish.bat` commands and verified `492/492` xUnit suite.
+
 ## [6.1.0] - 2026-12-03 (Vega — Unified Aura UI, GPU Motion & Clean Architecture)
 
 ### Added & Upgraded

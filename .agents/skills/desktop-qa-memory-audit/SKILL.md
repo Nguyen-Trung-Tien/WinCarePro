@@ -15,3 +15,5 @@ This skill delegates to WinCare Pro's canonical QA and token-guard playbooks:
 2. Verify `dotnet build WinCarePro.sln -c Debug -v q --nologo` yields 0 Errors, 0 Warnings.
 3. Run `dotnet list WinCarePro.sln package --vulnerable --include-transitive`.
 4. Run `dotnet test WinCarePro.Tests/WinCarePro.Tests.csproj -p:Platform=x64 --logger "console;verbosity=minimal"` (100% Passed).
+5. Exclude `\\(bin|obj)\\` when scanning `src/` with PowerShell `Get-ChildItem -Recurse` to avoid `Microsoft.UI.Xaml` access errors and duplicate hits.
+6. Note `build\publish.bat` ends with `timeout /t 3` (exits `1` under non-interactive input redirection); verify `PublishOutput\WinCarePro.exe` creation after publish.

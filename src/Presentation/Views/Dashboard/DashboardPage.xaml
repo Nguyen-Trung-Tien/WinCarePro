@@ -687,8 +687,7 @@
                                 <TextBlock Text="Suggested optimization actions" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
                             </StackPanel>
 
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <StackPanel Spacing="12">
+                            <StackPanel Grid.Row="1" Spacing="12">
                                     <TextBlock Text="No recommendations. Run a full scan to evaluate your PC health." Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" Visibility="{x:Bind GetVisibility(ViewModel.Recommendations.Count), Mode=OneWay}" Margin="0,16,0,0" TextAlignment="Center" />
 
                                     <ItemsControl ItemsSource="{x:Bind ViewModel.Recommendations, Mode=OneWay}">
@@ -714,7 +713,6 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
-                            </ScrollViewer>
                         </Grid>
                     </Border>
 

@@ -62,7 +62,7 @@ All engines operate completely isolated from WinUI 3, accept `CancellationToken 
 
 ---
 
-## 🖥️ 3. WinCare Pro v6.1.0 Presentation Modules (ViewModel & View)
+## 🖥️ 3. WinCare Pro v6.2.0 Presentation Modules (ViewModel & View)
 
 | Module | ViewModel | View (XAML) |
 | :--- | :--- | :--- |

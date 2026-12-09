@@ -45,6 +45,7 @@ graph TD
     R09["09. Registry & OS Interop<br/>(09_REGISTRY_AND_OS_INTEROP_RULES.md)"]:::sec
     R10["10. Incident Logging & Privacy<br/>(10_INCIDENT_MANAGEMENT_AND_LOGGING_RULES.md)"]:::thread
     R11["11. AI Agent Efficiency & Precision<br/>(11_AI_AGENT_EFFICIENCY_AND_PRECISION_RULES.md)"]:::code
+    R12["12. Lean Production Invariants<br/>(12_LEAN_PRODUCTION_INVARIANTS.md)"]:::arch
 
     Index --> R01
     Index --> R02
@@ -57,6 +58,7 @@ graph TD
     Index --> R09
     Index --> R10
     Index --> R11
+    Index --> R12
 ```
 
 ---

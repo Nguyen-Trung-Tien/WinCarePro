@@ -372,6 +372,10 @@ public sealed partial class MainPage : Page
         {
             return guard;
         }
+        if (ContentFrame.Content is SettingsPage sp)
+        {
+            return sp.ViewModel;
+        }
         return null;
     }
 

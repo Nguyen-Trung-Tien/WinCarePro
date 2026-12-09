@@ -88,3 +88,14 @@ WinCare Pro features a premium Fluent 2.0 design system codenamed **Aura Glass**
 5. **Anti-Scroll & Virtualization:**
    - Never nest a `ListView`/`ItemsRepeater` inside an outer vertical `ScrollViewer`; enforce `HorizontalScrollBarVisibility="Disabled"` and `ItemsStackPanel` for lists `> 50` items.
 
+---
+
+## 🛡️ 4. Phase 4 Vertical Slice Contract (Mandatory for Every Module)
+
+1. **5 UI States (`StateViewContainer`):** Bind `UiViewState` (`Loading`, `Empty`, `FilteredEmpty` + `ResetFilterCommand`, `Error` + `CorrelationId` + `RetryCommand`, `Populated`).
+2. **Cancelable `IsBusy`:** Lock long-running commands with `IsBusy`, reset deterministically in `finally`, and wire **Cancel** (`Esc`) to `CancellationTokenSource.Cancel()`.
+3. **Virtualization & Single Scroll:** Use virtualized `ListView` for large lists; never apply heavy blur inside row templates; never nest vertical `ScrollViewer`s.
+4. **Destructive Guard & Native UX:** Gate system/destructive actions with `ConfirmDangerDialog.ShowAsync(...)` + `AuditLogService.LogAction(...)`; implement `IDirtyStateGuard` on settings/edit forms; provide right-click `ContextFlyout` and `F5` / `Esc` / `Delete` shortcuts.
+5. **Lifecycle Cleanup:** In both `OnNavigatedFrom` and `Unloaded`, detach handlers (`-=`), cancel/dispose `CancellationTokenSource`, and pause Composition / `LiveChartsCore` animations.
+6. **100% i18n & 0 Emoji:** Zero hardcoded display strings; register both `vi-VN` and `en-US` in `TranslationManager.Translations.*.cs`.
+

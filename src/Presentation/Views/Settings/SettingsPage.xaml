@@ -13,6 +13,7 @@
 
     <Page.KeyboardAccelerators>
         <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="OnSettingsSaveAcceleratorInvoked" />
+        <KeyboardAccelerator Key="F5" Invoked="OnSettingsRefreshAcceleratorInvoked" />
         <KeyboardAccelerator Key="Escape" Invoked="OnSettingsEscapeAcceleratorInvoked" />
     </Page.KeyboardAccelerators>
 
@@ -1041,12 +1042,94 @@
                                             <FontIcon Glyph="&#xE898;" FontSize="13" Foreground="{ThemeResource AuraAccentWarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Spacing="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Export Diagnostics (JSON)" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock Text="Sanitized bundle for debugging" FontSize="10.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+                                            <TextBlock Text="{Binding Source='Export Diagnostics (JSON)', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="{Binding Source='Sanitized bundle for debugging', Converter={StaticResource TranslationConverter}}" FontSize="10.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Button>
                             </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Inline Audit Logs & Diagnostics Viewer (Phase 4) -->
+                    <Border Background="{ThemeResource GlassCardBackgroundBrush}" BorderBrush="{ThemeResource SpecularGlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Source='Audit Logs &amp; Diagnostics', Converter={StaticResource TranslationConverter}}" FontSize="15" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Source='System operation history &amp; local diagnostic logs', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Click="OnRefreshAuditLogsClick" Padding="10,6" CornerRadius="6" Style="{StaticResource StandardSecondaryButtonStyle}" ToolTipService.ToolTip="F5">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE72C;" FontSize="12"/>
+                                        <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" FontSize="11.5"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" Command="{x:Bind ViewModel.CancelAuditLogsCommand}" Visibility="{x:Bind ViewModel.IsLoadingAuditLogs, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Padding="10,6" CornerRadius="6" Style="{StaticResource StandardSecondaryButtonStyle}">
+                                    <TextBlock Text="{Binding Source='Cancel', Converter={StaticResource TranslationConverter}}" FontSize="11.5"/>
+                                </Button>
+                                <Button Grid.Column="3" Command="{x:Bind ViewModel.OpenLogsFolderCommand}" Padding="10,6" CornerRadius="6" Style="{ThemeResource AccentButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE8B7;" FontSize="12"/>
+                                        <TextBlock Text="{Binding Source='Open Logs Folder', Converter={StaticResource TranslationConverter}}" FontSize="11.5"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <TextBox x:Name="AuditLogFilterBox"
+                                     Text="{x:Bind ViewModel.AuditLogFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     PlaceholderText="{Binding Source='Filter audit logs by module, action, target, or outcome...', Converter={StaticResource TranslationConverter}}"
+                                     CornerRadius="8"/>
+
+                            <controls:StateViewContainer
+                                State="{x:Bind ViewModel.AuditLogsUiState, Mode=OneWay}"
+                                EmptyIconGlyph="&#xE81C;"
+                                EmptyTitle="{Binding Source='No Audit Logs Found', Converter={StaticResource TranslationConverter}}"
+                                EmptyDescription="{Binding Source='System operations and security events will appear here.', Converter={StaticResource TranslationConverter}}"
+                                FilteredEmptyTitle="{Binding Source='No Matching Audit Logs', Converter={StaticResource TranslationConverter}}"
+                                ResetFilterCommand="{x:Bind ViewModel.ResetAuditFilterCommand}"
+                                ErrorCode="{x:Bind ViewModel.AuditErrorCode, Mode=OneWay}"
+                                ErrorMessage="{x:Bind ViewModel.AuditErrorMessage, Mode=OneWay}"
+                                CorrelationId="{x:Bind ViewModel.AuditCorrelationId, Mode=OneWay}"
+                                RetryCommand="{x:Bind ViewModel.RetryAuditLogsCommand}">
+                                <ListView ItemsSource="{x:Bind ViewModel.FilteredAuditLogs, Mode=OneWay}"
+                                          SelectionMode="Single"
+                                          ScrollViewer.VerticalScrollMode="Disabled"
+                                          ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <ListView.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Text="{Binding Source='Open Logs Folder', Converter={StaticResource TranslationConverter}}" Command="{x:Bind ViewModel.OpenLogsFolderCommand}">
+                                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8B7;"/></MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" Click="OnRefreshAuditLogsClick">
+                                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE72C;"/></MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </ListView.ContextFlyout>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Padding="8,8" ColumnSpacing="10" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="130"/>
+                                                    <ColumnDefinition Width="110"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="90"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding TimestampUtc}" FontSize="11" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Module}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Action}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding Outcome}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </controls:StateViewContainer>
                         </StackPanel>
                     </Border>
                 </StackPanel>

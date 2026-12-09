@@ -549,7 +549,24 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     {
         ClearErrorState();
         StartMonitoring();
+        OnPropertyChanged(nameof(DiagnosticsUiState));
     });
+
+    public WinCarePro.Presentation.Controls.UiViewState DiagnosticsUiState
+    {
+        get
+        {
+            if (HasError) return WinCarePro.Presentation.Controls.UiViewState.Error;
+            if (IsScanning && DiagnosticItems.Count == 0) return WinCarePro.Presentation.Controls.UiViewState.Loading;
+            if (DiagnosticItems.Count == 0) return WinCarePro.Presentation.Controls.UiViewState.Empty;
+            return WinCarePro.Presentation.Controls.UiViewState.Populated;
+        }
+    }
+
+    public void RefreshDiagnosticsUiState()
+    {
+        RunOnUI(() => OnPropertyChanged(nameof(DiagnosticsUiState)));
+    }
 
     private System.Windows.Input.ICommand? _cancelActiveOperationCommand;
     public System.Windows.Input.ICommand CancelActiveOperationCommand => _cancelActiveOperationCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(() =>

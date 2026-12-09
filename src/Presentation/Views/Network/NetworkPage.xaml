@@ -994,7 +994,14 @@
                             </Grid>
 
                             <!-- Virtualized Sockets -->
-                            <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.Connections, Mode=OneWay}" SelectionMode="None">
+                            <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.Connections, Mode=OneWay}" SelectionMode="Single">
+                                <ListView.ContextFlyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" Click="OnPingClick">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE72C;"/></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                    </MenuFlyout>
+                                </ListView.ContextFlyout>
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="models:ActiveConnectionInfo">
                                         <Border Padding="10,7" Margin="0,2" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">

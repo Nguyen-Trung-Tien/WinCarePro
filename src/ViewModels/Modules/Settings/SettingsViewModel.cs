@@ -1,6 +1,21 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.Input;
 using WinCarePro.Core;
+using WinCarePro.Core.Models;
+using WinCarePro.Database;
+using WinCarePro.Infrastructure.Logging;
+using WinCarePro.Models;
+using WinCarePro.Presentation.Controls;
+using WinCarePro.Services;
 
 namespace WinCarePro.ViewModels;
 
@@ -67,5 +82,177 @@ public class SettingsViewModel : ViewModelBase, IDirtyStateGuard
     /// Formatted version with codename.
     /// </summary>
     public string VersionWithCodename => $"{AppVersion} {AppConstants.Codename}";
+
+    private readonly List<AuditLogRecord> _allAuditLogs = new();
+    public ObservableCollection<AuditLogRecord> FilteredAuditLogs { get; } = new();
+
+    private CancellationTokenSource? _auditCts;
+    private bool _isLoadingAuditLogs;
+    public bool IsLoadingAuditLogs
+    {
+        get => _isLoadingAuditLogs;
+        private set
+        {
+            SetPropertyOnUI(() => _isLoadingAuditLogs, v => _isLoadingAuditLogs = v, value);
+            OnPropertyChanged(nameof(AuditLogsUiState));
+        }
+    }
+
+    private string _auditLogFilter = string.Empty;
+    public string AuditLogFilter
+    {
+        get => _auditLogFilter;
+        set
+        {
+            if (_auditLogFilter != value)
+            {
+                SetPropertyOnUI(() => _auditLogFilter, v => _auditLogFilter = v, value);
+                ApplyAuditFilter();
+            }
+        }
+    }
+
+    private bool _hasAuditError;
+    private string _auditErrorCode = string.Empty;
+    public string AuditErrorCode
+    {
+        get => _auditErrorCode;
+        private set => SetPropertyOnUI(() => _auditErrorCode, v => _auditErrorCode = v, value);
+    }
+
+    private string _auditErrorMessage = string.Empty;
+    public string AuditErrorMessage
+    {
+        get => _auditErrorMessage;
+        private set => SetPropertyOnUI(() => _auditErrorMessage, v => _auditErrorMessage = v, value);
+    }
+
+    private string _auditCorrelationId = string.Empty;
+    public string AuditCorrelationId
+    {
+        get => _auditCorrelationId;
+        private set => SetPropertyOnUI(() => _auditCorrelationId, v => _auditCorrelationId = v, value);
+    }
+
+    public UiViewState AuditLogsUiState
+    {
+        get
+        {
+            if (_hasAuditError) return UiViewState.Error;
+            if (_isLoadingAuditLogs && FilteredAuditLogs.Count == 0) return UiViewState.Loading;
+            if (_allAuditLogs.Count == 0) return UiViewState.Empty;
+            if (FilteredAuditLogs.Count == 0) return UiViewState.FilteredEmpty;
+            return UiViewState.Populated;
+        }
+    }
+
+    private ICommand? _resetAuditFilterCommand;
+    public ICommand ResetAuditFilterCommand => _resetAuditFilterCommand ??= new RelayCommand(() => AuditLogFilter = string.Empty);
+
+    private ICommand? _retryAuditLogsCommand;
+    public ICommand RetryAuditLogsCommand => _retryAuditLogsCommand ??= new RelayCommand(() => _ = LoadAuditLogsAsync());
+
+    private ICommand? _cancelAuditLogsCommand;
+    public ICommand CancelAuditLogsCommand => _cancelAuditLogsCommand ??= new RelayCommand(CancelAuditLogs);
+
+    private ICommand? _openLogsFolderCommand;
+    public ICommand OpenLogsFolderCommand => _openLogsFolderCommand ??= new RelayCommand(OpenLogsFolder);
+
+    public async Task LoadAuditLogsAsync()
+    {
+        if (_isLoadingAuditLogs) return;
+
+        _auditCts?.Cancel();
+        _auditCts?.Dispose();
+        _auditCts = new CancellationTokenSource();
+        var ct = _auditCts.Token;
+
+        _hasAuditError = false;
+        AuditErrorCode = string.Empty;
+        AuditErrorMessage = string.Empty;
+        IsLoadingAuditLogs = true;
+
+        try
+        {
+            var records = await Task.Run(() =>
+            {
+                ct.ThrowIfCancellationRequested();
+                return DbManager.GetRecentAuditLogs(150);
+            }, ct);
+
+            ct.ThrowIfCancellationRequested();
+            _allAuditLogs.Clear();
+            _allAuditLogs.AddRange(records);
+            ApplyAuditFilter();
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled cleanly
+        }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("SettingsViewModel.LoadAuditLogsAsync", ex);
+            _hasAuditError = true;
+            AuditErrorCode = "DB_AUDIT_LOAD_FAILED";
+            AuditErrorMessage = ex.Message;
+            AuditCorrelationId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+        }
+        finally
+        {
+            IsLoadingAuditLogs = false;
+            RunOnUI(() => OnPropertyChanged(nameof(AuditLogsUiState)));
+        }
+    }
+
+    public void CancelAuditLogs()
+    {
+        try { _auditCts?.Cancel(); } catch (ObjectDisposedException) { }
+    }
+
+    private void ApplyAuditFilter()
+    {
+        RunOnUI(() =>
+        {
+            FilteredAuditLogs.Clear();
+            string query = (_auditLogFilter ?? string.Empty).Trim();
+            var items = string.IsNullOrEmpty(query)
+                ? _allAuditLogs
+                : _allAuditLogs.Where(x =>
+                    x.Module.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    x.Action.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    (x.TargetSanitized ?? string.Empty).Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    x.Outcome.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+            foreach (var item in items)
+            {
+                FilteredAuditLogs.Add(item);
+            }
+            OnPropertyChanged(nameof(AuditLogsUiState));
+        });
+    }
+
+    public void OpenLogsFolder()
+    {
+        try
+        {
+            string logsDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "WinCarePro",
+                "Logs");
+            if (!Directory.Exists(logsDir))
+            {
+                Directory.CreateDirectory(logsDir);
+            }
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = logsDir,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            CrashLogger.LogException("SettingsViewModel.OpenLogsFolder", ex);
+        }
+    }
 }
 

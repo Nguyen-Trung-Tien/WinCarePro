@@ -360,13 +360,15 @@ public sealed partial class RepairPage : Page
     {
         if (ViewModel == null) return;
 
-        var confirmed = await ResultDialogHelper.ShowConfirmAsync(
+        var confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
             XamlRoot,
-            "Are you sure you want to clean the WinSxS Component Store?\n\n• Impact Scope: Superseded update packages and unreferenced component files will be discarded.\n• Notice: Once cleaned, previously installed Windows Updates cannot be uninstalled.",
-            "Clean WinSxS Component Store",
-            "Start Component Cleanup",
-            "Cancel");
+            WinCarePro.Presentation.Controls.DangerActionCategory.FileDelete,
+            "Clean WinSxS Component Store".T(),
+            "Clean WinSxS Confirm Message".T(),
+            "DISM /StartComponentCleanup",
+            confirmText: "Start Component Cleanup".T());
         if (!confirmed) return;
+        WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", "DismStartComponentCleanup", "WinSxS", "Initiated", "ON_DEMAND_ELEVATION");
 
         var btn = DismCleanBtn ?? (sender as Button);
         await UiLoadingHelper.ExecuteWithLoadingAsync(
@@ -381,13 +383,15 @@ public sealed partial class RepairPage : Page
 
     private async void OnResetUpdateClick(object sender, RoutedEventArgs e)
     {
-        var confirmed = await ResultDialogHelper.ShowConfirmAsync(
+        var confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
             XamlRoot,
-            "Are you sure you want to reset Windows Update components?\n\n• Impact Scope: Stops update services, flushes the SoftwareDistribution download cache, and reregisters update DLLs.\n• Benefit: Resolves stuck update downloads and 0x800* update error codes.",
-            "Reset Windows Update Components",
-            "Reset Components Now",
-            "Cancel");
+            WinCarePro.Presentation.Controls.DangerActionCategory.ServiceControl,
+            "Reset Windows Update Components".T(),
+            "Reset Windows Update Confirm Message".T(),
+            "wuauserv / SoftwareDistribution",
+            confirmText: "Reset Components Now".T());
         if (!confirmed) return;
+        WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", "ResetWindowsUpdate", "wuauserv", "Initiated", "ON_DEMAND_ELEVATION");
 
         try 
         { 
@@ -401,13 +405,15 @@ public sealed partial class RepairPage : Page
 
     private async void OnRestoreServicesClick(object sender, RoutedEventArgs e)
     {
-        var confirmed = await ResultDialogHelper.ShowConfirmAsync(
+        var confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
             XamlRoot,
-            "Are you sure you want to restore critical Windows services to default configurations?\n\n• Impact Scope: Core networking, cryptographic, audio, and diagnostic service start types will be set to Windows factory defaults.",
-            "Restore Core System Services",
-            "Restore Defaults Now",
-            "Cancel");
+            WinCarePro.Presentation.Controls.DangerActionCategory.ServiceControl,
+            "Restore Core System Services".T(),
+            "Restore Core Services Confirm Message".T(),
+            "Protected Core Services (ServiceSafetyService)",
+            confirmText: "Restore Defaults Now".T());
         if (!confirmed) return;
+        WinCarePro.Database.DbManager.InsertAuditLog("StartupServices", "RestoreCoreServices", "SystemServices", "Initiated", "ON_DEMAND_ELEVATION");
 
         try 
         { 

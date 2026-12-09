@@ -311,5 +311,25 @@ public partial class TranslationManager
         if (en != null) en["Leftovers Purged: Cleaned {0} remnant files and registry keys safely."] = "Leftovers Purged: Cleaned {0} remnant files and registry keys safely.";
         vi["Name (A-Z)"] = "Tên (A-Z)";
         vi["Name (Z-A)"] = "Tên (Z-A)";
+
+        // Phase 4 Batch 2: App Uninstaller & Registry Leftovers
+        vi["No Applications Found"] = "Không tìm thấy Ứng dụng";
+        if (en != null) en["No Applications Found"] = "No Applications Found";
+        vi["Press F5 or Scan to enumerate installed Win32 and Store applications."] = "Nhấn F5 hoặc Quét để liệt kê các ứng dụng Win32 và Store đã cài đặt.";
+        if (en != null) en["Press F5 or Scan to enumerate installed Win32 and Store applications."] = "Press F5 or Scan to enumerate installed Win32 and Store applications.";
+        vi["Registry backup snapshot will be created before deletion"] = "Bản sao lưu Registry sẽ được tạo tự động trước khi xóa";
+        if (en != null) en["Registry backup snapshot will be created before deletion"] = "Registry backup snapshot will be created before deletion";
+        vi["Application Name"] = "Tên Ứng dụng";
+        if (en != null) en["Application Name"] = "Application Name";
+        vi["Type & Health"] = "Loại & Trạng thái";
+        if (en != null) en["Type & Health"] = "Type & Health";
+        vi["Type &amp; Health"] = "Loại & Trạng thái";
+        if (en != null) en["Type &amp; Health"] = "Type & Health";
+        vi["Size"] = "Dung lượng";
+        if (en != null) en["Size"] = "Size";
+        vi["Action"] = "Thao tác";
+        if (en != null) en["Action"] = "Action";
+        vi["Bloatware"] = "Ứng dụng rác";
+        if (en != null) en["Bloatware"] = "Bloatware";
     }
 }

@@ -582,5 +582,13 @@ public partial class TranslationManager
         if (en != null) en["No Active Sockets Detected"] = "No Active Sockets Detected";
         vi["No active TCP or UDP socket connections match the current filter."] = "Không có kết nối socket TCP hoặc UDP đang hoạt động nào khớp với bộ lọc hiện tại.";
         if (en != null) en["No active TCP or UDP socket connections match the current filter."] = "No active TCP or UDP socket connections match the current filter.";
+
+        // Phase 4 Batch 4: Network Stack Confirmation
+        vi["Confirm Network Stack Operation"] = "Xác nhận Thao tác Ngăn xếp Mạng";
+        if (en != null) en["Confirm Network Stack Operation"] = "Confirm Network Stack Operation";
+        vi["Execute network repair action: {0}? Active connections may momentarily reset."] = "Thực thi tác vụ sửa mạng: {0}? Các kết nối đang hoạt động có thể tạm ngắt trong giây lát.";
+        if (en != null) en["Execute network repair action: {0}? Active connections may momentarily reset."] = "Execute network repair action: {0}? Active connections may momentarily reset.";
+        vi["Execute"] = "Thực thi";
+        if (en != null) en["Execute"] = "Execute";
     }
 }

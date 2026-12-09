@@ -328,8 +328,22 @@
 
                 <!-- Left: Applications List Card -->
                 <Border x:Name="LeftListBorder" Grid.Column="0" Style="{StaticResource Tilt3DCardStyle}" Padding="12">
-                    <Grid>
-                        <ListView Visibility="{x:Bind GetListViewVisibility(ViewModel.IsBusy), Mode=OneWay}" ItemsSource="{x:Bind ViewModel.FilteredApps, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedApp, Mode=TwoWay}" SelectionMode="Single">
+                    <controls:StateViewContainer
+                        State="{x:Bind ViewModel.CurrentUiState, Mode=OneWay}"
+                        EmptyIconGlyph="&#xE71D;"
+                        EmptyTitle="{Binding Source='No Applications Found', Converter={StaticResource TranslationConverter}}"
+                        EmptyDescription="{Binding Source='Press F5 or Scan to enumerate installed Win32 and Store applications.', Converter={StaticResource TranslationConverter}}"
+                        EmptyActionText="{Binding Source='Scan Now', Converter={StaticResource TranslationConverter}}"
+                        EmptyActionCommand="{x:Bind ViewModel.ScanAppsCommand}"
+                        FilteredEmptyTitle="{Binding Source='No matching applications found', Converter={StaticResource TranslationConverter}}"
+                        FilteredEmptyDescription="{Binding Source='Try adjusting your search query or switching filters to locate the desired application.', Converter={StaticResource TranslationConverter}}"
+                        ResetFilterText="{Binding Source='Clear Search &amp; Filters', Converter={StaticResource TranslationConverter}}"
+                        ResetFilterCommand="{x:Bind ViewModel.ResetFiltersCommand}"
+                        ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                        ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                        CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                        RetryCommand="{x:Bind ViewModel.ScanAppsCommand}">
+                        <ListView ItemsSource="{x:Bind ViewModel.FilteredApps, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedApp, Mode=TwoWay}" SelectionMode="Single">
                             <ListView.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <ItemsStackPanel />
@@ -347,10 +361,10 @@
                                     </Grid.ColumnDefinitions>
                                     <CheckBox Grid.Column="0" IsChecked="{x:Bind ViewModel.IsAllAppsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" ToolTipService.ToolTip="{Binding Source='Select / Deselect All', Converter={StaticResource TranslationConverter}}" />
                                     <Border Grid.Column="1" Width="40" Margin="0,0,12,0" Background="Transparent" />
-                                    <TextBlock Grid.Column="2" Text="Application Name" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="3" Text="Type &amp; Health" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" Margin="8,0,8,0"/>
-                                    <TextBlock Grid.Column="4" Text="Size" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
-                                    <TextBlock Grid.Column="5" Text="Action" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" Width="70"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Source='Application Name', Converter={StaticResource TranslationConverter}}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Source='Type &amp; Health', Converter={StaticResource TranslationConverter}}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding Source='Size', Converter={StaticResource TranslationConverter}}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+                                    <TextBlock Grid.Column="5" Text="{Binding Source='Action', Converter={StaticResource TranslationConverter}}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" Width="70"/>
                                 </Grid>
                             </ListView.Header>
                             <ListView.ItemTemplate>
@@ -424,100 +438,30 @@
                                             </Border>
                                             <!-- Store Badge -->
                                             <Border Background="{ThemeResource AppStatusCyanBackground}" BorderBrush="{ThemeResource AppStatusCyanBorder}" BorderThickness="1" CornerRadius="6" Padding="6,2" Visibility="{x:Bind IsStoreApp, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
-                                                <TextBlock Text="Store" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusCyanBrush}"/>
+                                                <TextBlock Text="{Binding Source='Store', Converter={StaticResource TranslationConverter}}" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusCyanBrush}"/>
                                             </Border>
                                             <!-- Bloatware Badge -->
                                             <Border Background="{ThemeResource AppStatusDangerBackground}" BorderBrush="{ThemeResource AppStatusDangerBorder}" BorderThickness="1" CornerRadius="6" Padding="6,2" Visibility="{x:Bind BloatwareVisibility, Mode=OneWay}">
                                                 <StackPanel Orientation="Horizontal" Spacing="3">
                                                     <FontIcon Glyph="&#xE7BA;" FontSize="8.5" Foreground="{ThemeResource AppStatusDangerBrush}"/>
-                                                    <TextBlock Text="Bloatware" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
+                                                    <TextBlock Text="{Binding Source='Bloatware', Converter={StaticResource TranslationConverter}}" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>
 
                                         <TextBlock Grid.Column="4" Text="{x:Bind SizeFormatted, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"/>
 
-                                        <Button Grid.Column="5" Click="OnSingleUninstallClick" Style="{StaticResource DangerButtonStyle}" CornerRadius="6" Padding="10,4" VerticalAlignment="Center" ToolTipService.ToolTip="Uninstall this application" AutomationProperties.Name="Uninstall Application">
+                                        <Button Grid.Column="5" Click="OnSingleUninstallClick" Style="{StaticResource DangerButtonStyle}" CornerRadius="6" Padding="10,4" VerticalAlignment="Center" ToolTipService.ToolTip="{Binding Source='Uninstall this application', Converter={StaticResource TranslationConverter}}" AutomationProperties.Name="Uninstall Application">
                                             <StackPanel Orientation="Horizontal" Spacing="5">
                                                 <FontIcon Glyph="&#xE74D;" FontSize="10.5" Foreground="{ThemeResource AppStatusDangerBrush}"/>
-                                                <TextBlock Text="Uninstall" FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
+                                                <TextBlock Text="{Binding Source='Uninstall', Converter={StaticResource TranslationConverter}}" FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
                                             </StackPanel>
                                         </Button>
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-
-                        <!-- Phase 4 5-State UI: Error State -->
-                        <controls:ErrorStateCard
-                            Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                            ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
-                            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                            CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
-                            RetryCommand="{x:Bind ViewModel.ScanAppsCommand}" />
-
-                        <!-- Empty State Card (Visible when filter/search yields 0 apps and not busy) -->
-                        <Border Visibility="{x:Bind ViewModel.IsEmptyState, Mode=OneWay}" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32,24" Margin="16">
-                            <StackPanel Spacing="14" HorizontalAlignment="Center">
-                                <Border Width="64" Height="64" CornerRadius="32" Background="{ThemeResource AppStatusInfoBackground}" BorderBrush="{ThemeResource AppStatusInfoBorder}" BorderThickness="1.5" HorizontalAlignment="Center">
-                                    <FontIcon Glyph="&#xE721;" FontSize="26" Foreground="{ThemeResource AppStatusInfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel Spacing="4" HorizontalAlignment="Center">
-                                    <TextBlock Text="{Binding Source='No matching applications found', Converter={StaticResource TranslationConverter}}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextAlignment="Center"/>
-                                    <TextBlock Text="{Binding Source='Try adjusting your search query or switching filters to locate the desired application.', Converter={StaticResource TranslationConverter}}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320"/>
-                                </StackPanel>
-                                <Button Click="OnResetFiltersClick" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" HorizontalAlignment="Center" Padding="16,8" CornerRadius="8">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <FontIcon Glyph="&#xE711;" FontSize="12" Foreground="White"/>
-                                        <TextBlock Text="{Binding Source='Clear Search &amp; Filters', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" Foreground="White"/>
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Shimmer Skeleton Loading State -->
-                        <StackPanel x:Name="SkeletonLoadingPanel" Visibility="{x:Bind GetSkeletonVisibility(ViewModel.IsBusy), Mode=OneWay}" Spacing="12" Margin="0,8,0,0">
-                            <Grid Padding="12,10" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="100" />
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="8" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" Spacing="6">
-                                    <Border Width="160" Height="14" CornerRadius="4" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" HorizontalAlignment="Left" />
-                                    <Border Width="90" Height="10" CornerRadius="3" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.1" HorizontalAlignment="Left" />
-                                </StackPanel>
-                                <Border Grid.Column="2" Width="60" Height="22" CornerRadius="6" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Padding="12,10" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="100" />
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="8" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" Spacing="6">
-                                    <Border Width="220" Height="14" CornerRadius="4" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" HorizontalAlignment="Left" />
-                                    <Border Width="110" Height="10" CornerRadius="3" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.1" HorizontalAlignment="Left" />
-                                </StackPanel>
-                                <Border Grid.Column="2" Width="60" Height="22" CornerRadius="6" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Padding="12,10" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="100" />
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="8" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" />
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" Spacing="6">
-                                    <Border Width="140" Height="14" CornerRadius="4" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" HorizontalAlignment="Left" />
-                                    <Border Width="70" Height="10" CornerRadius="3" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.1" HorizontalAlignment="Left" />
-                                </StackPanel>
-                                <Border Grid.Column="2" Width="60" Height="22" CornerRadius="6" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.15" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            </Grid>
-                        </StackPanel>
-                    </Grid>
+                    </controls:StateViewContainer>
                 </Border>
 
                 <!-- Right: Selected Application Details Panel -->

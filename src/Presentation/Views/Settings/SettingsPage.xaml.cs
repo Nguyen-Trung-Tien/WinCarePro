@@ -141,20 +141,33 @@ public sealed partial class SettingsPage : Page
             {
                 var dialog = new ContentDialog
                 {
-                    Title = "Discard Unsaved Changes?".T(),
-                    Content = "You have unsaved changes. Are you sure you want to close without saving?".T(),
-                    PrimaryButtonText = "Discard".T(),
-                    CloseButtonText = "Keep Editing".T(),
-                    DefaultButton = ContentDialogButton.Close,
+                    Title = "Unsaved Changes".T(),
+                    Content = "You have unsaved settings changes. Save before leaving?".T(),
+                    PrimaryButtonText = "Save".T(),
+                    SecondaryButtonText = "Discard".T(),
+                    CloseButtonText = "Cancel".T(),
+                    DefaultButton = ContentDialogButton.Primary,
                     XamlRoot = this.XamlRoot
                 };
                 var res = await WinCarePro.Presentation.Controls.Dialogs.AuraModalHelper.ShowSafeAsync(dialog, "SettingsPage.DirtyGuard");
-                return res == ContentDialogResult.Primary;
+                if (res == ContentDialogResult.Primary)
+                {
+                    ViewModel.MarkSaved();
+                    return true;
+                }
+                if (res == ContentDialogResult.Secondary)
+                {
+                    LoadSettingsToUI();
+                    ViewModel.MarkSaved();
+                    return true;
+                }
+                return false;
             };
         };
 
         this.Unloaded += (s, e) =>
         {
+            ViewModel.CancelAuditLogs();
             ViewModel.ConfirmLeaveHandler = null;
             ThemeManager.Instance.ThemeChanged -= OnThemeChangedExternally;
             SettingsService.Instance.SettingsChanged -= OnSettingsChangedExternally;
@@ -198,6 +211,18 @@ public sealed partial class SettingsPage : Page
                 SelectSection(10);
             }
         }
+        _ = ViewModel.LoadAuditLogsAsync();
+    }
+
+    private void OnSettingsRefreshAcceleratorInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        _ = ViewModel.LoadAuditLogsAsync();
+    }
+
+    private void OnRefreshAuditLogsClick(object sender, RoutedEventArgs e)
+    {
+        _ = ViewModel.LoadAuditLogsAsync();
     }
 
     private void OnSettingsSaveAcceleratorInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
@@ -219,6 +244,7 @@ public sealed partial class SettingsPage : Page
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
+        ViewModel.CancelAuditLogs();
         _aboutTelemetryTimer?.Stop();
         try
         {

@@ -105,5 +105,15 @@ public partial class TranslationManager
         if (en != null) en["All software package installations complete. All installed programs are current."] = "All software package installations complete. All installed programs are current.";
         vi["WinGet Repository & Direct Channel Synced"] = "Kho lưu trữ WinGet & Kênh cập nhật trực tiếp đã đồng bộ";
         if (en != null) en["WinGet Repository & Direct Channel Synced"] = "WinGet Repository & Direct Channel Synced";
+
+        // Phase 4 Batch 4: Driver Restore Confirmation
+        vi["Restore Hardware Drivers"] = "Khôi phục Trình điều khiển Phần cứng";
+        if (en != null) en["Restore Hardware Drivers"] = "Restore Hardware Drivers";
+        vi["Are you sure you want to restore drivers from the latest backup folder?"] = "Bạn có chắc muốn khôi phục trình điều khiển từ thư mục sao lưu mới nhất?";
+        if (en != null) en["Are you sure you want to restore drivers from the latest backup folder?"] = "Are you sure you want to restore drivers from the latest backup folder?";
+        vi["Driver backup directory verified"] = "Đã xác minh thư mục sao lưu trình điều khiển";
+        if (en != null) en["Driver backup directory verified"] = "Driver backup directory verified";
+        vi["Restore Now"] = "Khôi phục Ngay";
+        if (en != null) en["Restore Now"] = "Restore Now";
     }
 }

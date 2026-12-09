@@ -295,6 +295,7 @@ public partial class DashboardViewModel
         SetOperationState(OperationState.Running);
         IsScanning = true;
         HasScanned = false;
+        RefreshDiagnosticsUiState();
         ScanProgress = 5;
         ScanStatus = "Status: Scanning Junk Files...".T();
 
@@ -456,6 +457,7 @@ public partial class DashboardViewModel
                 {
                     IsScanning = false;
                 }
+                RefreshDiagnosticsUiState();
             });
 
             var cts = _scanCts;

@@ -431,16 +431,16 @@ public sealed partial class NotificationPage : Page
     {
         try
         {
-            bool confirmed = await ResultDialogHelper.ShowConfirmAsync(
+            bool confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
                 this.XamlRoot,
-                "Clear All Notifications?",
+                WinCarePro.Presentation.Controls.DangerActionCategory.FileDelete,
+                "Clear All Notifications?".T(),
                 "Are you sure you want to delete all notifications? This action cannot be undone.".T(),
-                confirmText: "Purge All Notifications".T(),
-                cancelText: "Cancel".T(),
-                isDestructive: true);
+                confirmText: "Purge All Notifications".T());
 
             if (confirmed)
             {
+                WinCarePro.Database.DbManager.InsertAuditLog("Notifications", "ClearAllNotifications", "notifications", "Initiated", "STANDARD_USER");
                 // Keep ClearAllNotifications symbol referenced for AccessibilityAndUiValidationTests
                 await ViewModel.ClearAllNotificationsAsync();
                 await LoadNotificationsAsync();
@@ -456,16 +456,16 @@ public sealed partial class NotificationPage : Page
     {
         try
         {
-            bool confirmed = await ResultDialogHelper.ShowConfirmAsync(
+            bool confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
                 this.XamlRoot,
-                "Clear All Activity Logs?",
+                WinCarePro.Presentation.Controls.DangerActionCategory.FileDelete,
+                "Clear All Activity Logs?".T(),
                 "Are you sure you want to delete all activity log entries? This action cannot be undone.".T(),
-                confirmText: "Purge Activity Logs".T(),
-                cancelText: "Cancel".T(),
-                isDestructive: true);
+                confirmText: "Purge Activity Logs".T());
 
             if (confirmed)
             {
+                WinCarePro.Database.DbManager.InsertAuditLog("Notifications", "ClearActivityLogs", "activity_logs", "Initiated", "STANDARD_USER");
                 // Keep CleanupOldLogs symbol referenced for AccessibilityAndUiValidationTests
                 await ViewModel.CleanupOldLogsAsync(0);
                 await LoadLogsAsync();

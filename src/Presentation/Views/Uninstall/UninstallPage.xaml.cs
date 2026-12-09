@@ -186,15 +186,17 @@ public sealed partial class UninstallPage : Page
         {
             var msgFormat = "Uninstall Single Confirm Message".T();
             var titleFormat = "Uninstall {0}".T();
-            var confirmed = await ResultDialogHelper.ShowConfirmAsync(
+            var confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
                 XamlRoot,
-                string.Format(msgFormat, app.DisplayName),
+                WinCarePro.Presentation.Controls.DangerActionCategory.AppUninstall,
                 string.Format(titleFormat, app.DisplayName),
-                "Uninstall Now".T(),
-                "Keep Application".T());
+                string.Format(msgFormat, app.DisplayName),
+                app.DisplayName,
+                confirmText: "Uninstall Now".T());
 
             if (confirmed)
             {
+                WinCarePro.Database.DbManager.InsertAuditLog("Uninstall", "UninstallApp", app.DisplayName, "Initiated", "STANDARD_USER");
                 await ViewModel.UninstallAppAsync(app);
             }
         }
@@ -207,14 +209,18 @@ public sealed partial class UninstallPage : Page
 
     private async void OnDeleteLeftoversClick(object sender, RoutedEventArgs e)
     {
-        var confirmed = await ResultDialogHelper.ShowConfirmAsync(
+        var confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
             XamlRoot,
-            "Wipe Leftovers Confirm Message".T(),
+            WinCarePro.Presentation.Controls.DangerActionCategory.RegistryModify,
             "Wipe Remnant Leftovers".T(),
-            "Wipe Leftovers Now".T(),
-            "Keep Leftovers".T());
+            "Wipe Leftovers Confirm Message".T(),
+            ViewModel.SelectedApp?.DisplayName,
+            isBackupCreated: true,
+            backupStatusText: "Registry backup snapshot will be created before deletion".T(),
+            confirmText: "Wipe Leftovers Now".T());
 
         if (!confirmed) return;
+        WinCarePro.Database.DbManager.InsertAuditLog("RegistryCenter", "WipeLeftovers", ViewModel.SelectedApp?.DisplayName ?? "Leftovers", "Initiated", "STANDARD_USER");
 
         var btn = WipeLeftoversBtn ?? (sender as Button);
         await UiLoadingHelper.ExecuteWithLoadingAsync(
@@ -250,15 +256,17 @@ public sealed partial class UninstallPage : Page
             var app = ViewModel.SelectedApp;
             var msgFormat = "Uninstall Single Confirm Message".T();
             var titleFormat = "Uninstall {0}".T();
-            var confirmed = await ResultDialogHelper.ShowConfirmAsync(
+            var confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
                 XamlRoot,
-                string.Format(msgFormat, app.DisplayName),
+                WinCarePro.Presentation.Controls.DangerActionCategory.AppUninstall,
                 string.Format(titleFormat, app.DisplayName),
-                "Uninstall Now".T(),
-                "Keep Application".T());
+                string.Format(msgFormat, app.DisplayName),
+                app.DisplayName,
+                confirmText: "Uninstall Now".T());
 
             if (confirmed)
             {
+                WinCarePro.Database.DbManager.InsertAuditLog("Uninstall", "UninstallApp", app.DisplayName, "Initiated", "STANDARD_USER");
                 await ViewModel.UninstallAppAsync(app);
             }
         }
@@ -516,22 +524,7 @@ public sealed partial class UninstallPage : Page
 
     private void UpdateSkeletonShimmerState()
     {
-        if (SkeletonLoadingPanel == null) return;
-        try
-        {
-            if (ViewModel.IsBusy)
-            {
-                FluidAnimationHelper.ApplyShimmerEffect(SkeletonLoadingPanel);
-            }
-            else
-            {
-                FluidAnimationHelper.StopShimmerEffect(SkeletonLoadingPanel);
-            }
-        }
-        catch
-        {
-            // Gracefully ignore if composition compositor is unavailable
-        }
+        // Handled natively by StateViewContainer SkeletonCardControl
     }
 
     public Visibility GetDetailsVisibility(InstalledAppInfo? app)

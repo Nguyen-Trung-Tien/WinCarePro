@@ -346,5 +346,37 @@ public partial class TranslationManager
         vi["Next-Generation System Optimizer, Security Shield &amp; Care Suite"] = "Bộ Công Cụ Tối Ưu Hệ Thống, Lá Chắn Bảo Mật & Chăm Sóc Máy Tính Thế Hệ Mới";
         vi["Switch to clean and bright light interface mode."] = "Chuyển sang chế độ giao diện sáng gọn gàng và tươi sáng.";
         vi["Switch to deep space and neon dark interface mode."] = "Chuyển sang chế độ giao diện tối không gian sâu và ánh sáng neon.";
+
+        // Phase 4 Batch 1: Audit Logs, Dirty Guard & Desktop HUD
+        vi["Audit Logs & Diagnostics"] = "Nhật ký Kiểm toán & Chẩn đoán";
+        if (en != null) en["Audit Logs & Diagnostics"] = "Audit Logs & Diagnostics";
+        vi["Audit Logs &amp; Diagnostics"] = "Nhật ký Kiểm toán & Chẩn đoán";
+        if (en != null) en["Audit Logs &amp; Diagnostics"] = "Audit Logs & Diagnostics";
+        vi["System operation history & local diagnostic logs"] = "Lịch sử thao tác hệ thống & nhật ký chẩn đoán cục bộ";
+        if (en != null) en["System operation history & local diagnostic logs"] = "System operation history & local diagnostic logs";
+        vi["System operation history &amp; local diagnostic logs"] = "Lịch sử thao tác hệ thống & nhật ký chẩn đoán cục bộ";
+        if (en != null) en["System operation history &amp; local diagnostic logs"] = "System operation history & local diagnostic logs";
+        vi["Open Logs Folder"] = "Mở Thư mục Log";
+        if (en != null) en["Open Logs Folder"] = "Open Logs Folder";
+        vi["Filter audit logs by module, action, target, or outcome..."] = "Lọc nhật ký theo phân hệ, thao tác, đối tượng hoặc kết quả...";
+        if (en != null) en["Filter audit logs by module, action, target, or outcome..."] = "Filter audit logs by module, action, target, or outcome...";
+        vi["No Audit Logs Found"] = "Chưa có Nhật ký Kiểm toán";
+        if (en != null) en["No Audit Logs Found"] = "No Audit Logs Found";
+        vi["System operations and security events will appear here."] = "Các thao tác hệ thống và sự kiện bảo mật sẽ hiển thị tại đây.";
+        if (en != null) en["System operations and security events will appear here."] = "System operations and security events will appear here.";
+        vi["No Matching Audit Logs"] = "Không có Nhật ký phù hợp";
+        if (en != null) en["No Matching Audit Logs"] = "No Matching Audit Logs";
+        vi["Unsaved Changes"] = "Thay đổi chưa lưu";
+        if (en != null) en["Unsaved Changes"] = "Unsaved Changes";
+        vi["You have unsaved settings changes. Save before leaving?"] = "Bạn có thay đổi cài đặt chưa lưu. Lưu trước khi rời trang?";
+        if (en != null) en["You have unsaved settings changes. Save before leaving?"] = "You have unsaved settings changes. Save before leaving?";
+        vi["Save"] = "Lưu";
+        if (en != null) en["Save"] = "Save";
+        vi["Quick Boost"] = "Tăng tốc nhanh";
+        if (en != null) en["Quick Boost"] = "Quick Boost";
+        vi["Quick RAM Boost"] = "Tăng tốc RAM nhanh";
+        if (en != null) en["Quick RAM Boost"] = "Quick RAM Boost";
+        vi["Boosting..."] = "Đang tối ưu...";
+        if (en != null) en["Boosting..."] = "Boosting...";
     }
 }

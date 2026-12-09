@@ -294,10 +294,7 @@ public sealed partial class MainWindow : Window
         {
             if (string.Equals(targetTag, "action:toggle_hud", StringComparison.OrdinalIgnoreCase))
             {
-                bool show = CpuChipButton == null || CpuChipButton.Visibility != Visibility.Visible;
-                var vis = show ? Visibility.Visible : Visibility.Collapsed;
-                if (CpuChipButton != null) CpuChipButton.Visibility = vis;
-                if (RamChipButton != null) RamChipButton.Visibility = vis;
+                ToggleDesktopHud();
                 CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new WinCarePro.Core.Models.QuickActionRequestMessage(targetTag));
                 return;
             }
@@ -582,6 +579,34 @@ public sealed partial class MainWindow : Window
     private ulong _hudPrevKernelTime;
     private ulong _hudPrevUserTime;
     private bool _hudHasPrevTimes = false;
+    private WinCarePro.Views.DesktopHudWindow? _desktopHudWindow;
+
+    public void ToggleDesktopHud()
+    {
+        try
+        {
+            if (_desktopHudWindow == null)
+            {
+                _desktopHudWindow = new WinCarePro.Views.DesktopHudWindow();
+                _desktopHudWindow.Closed += (_, _) => _desktopHudWindow = null;
+                _desktopHudWindow.Activate();
+                return;
+            }
+
+            if (_desktopHudWindow.IsHudVisible)
+            {
+                _desktopHudWindow.HideHud();
+            }
+            else
+            {
+                _desktopHudWindow.ShowHud();
+            }
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("MainWindow.ToggleDesktopHud", ex);
+        }
+    }
 
     private void StartClockTicker()
     {
@@ -769,6 +794,8 @@ public sealed partial class MainWindow : Window
 
         try
         {
+            _desktopHudWindow?.Close();
+            _desktopHudWindow = null;
         }
         catch (Exception ex)
         {

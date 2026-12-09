@@ -133,17 +133,6 @@
 
         <!-- ==================== 1. CONTEXTUAL STATUS BANNERS ==================== -->
         <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,12">
-            <!-- Phase 4 5-State UI: Loading Skeleton -->
-            <controls:SkeletonCardControl Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-
-            <!-- Phase 4 5-State UI: Error State -->
-            <controls:ErrorStateCard
-                Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
-                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
-                RetryCommand="{x:Bind ViewModel.ScanDiagnosticsCommand}" />
-
             <!-- Phase 4 5-State UI: Active Progress + Cancel -->
             <controls:ExecutionProgressBanner
                 Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
@@ -310,6 +299,17 @@
 
             <!-- TAB 1: DIAGNOSTICS & ISSUES COCKPIT -->
             <ScrollViewer x:Name="SectionDiagnostics" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                <controls:StateViewContainer
+                    State="{x:Bind ViewModel.CurrentUiState, Mode=OneWay}"
+                    EmptyIconGlyph="&#xE721;"
+                    EmptyTitle="{Binding Source='Run Deep System Diagnostics Scan', Converter={StaticResource TranslationConverter}}"
+                    EmptyDescription="{Binding Source='Scan Windows configuration databases, registry policy locks, network health, and core background service states.', Converter={StaticResource TranslationConverter}}"
+                    EmptyActionText="{Binding Source='Scan Diagnostics Now', Converter={StaticResource TranslationConverter}}"
+                    EmptyActionCommand="{x:Bind ViewModel.ScanDiagnosticsCommand}"
+                    ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                    ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                    CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                    RetryCommand="{x:Bind ViewModel.ScanDiagnosticsCommand}">
                 <StackPanel Spacing="16">
                     <!-- Initial Prompt (when not yet scanned) -->
                     <Border Visibility="{x:Bind ViewModel.HasDiagnosticsRun, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" Style="{StaticResource AuraGlassCardStyle}" Padding="28">
@@ -318,10 +318,10 @@
                                 <FontIcon Glyph="&#xE721;" FontSize="28" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Border>
                             <StackPanel Spacing="6" HorizontalAlignment="Center">
-                                <TextBlock Text="Run Deep System Diagnostics Scan" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                <TextBlock Text="Scan Windows configuration databases, registry policy locks, network health, and core background service states." FontSize="12.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="500"/>
+                                <TextBlock Text="{Binding Source='Run Deep System Diagnostics Scan', Converter={StaticResource TranslationConverter}}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <TextBlock Text="{Binding Source='Scan Windows configuration databases, registry policy locks, network health, and core background service states.', Converter={StaticResource TranslationConverter}}" FontSize="12.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="500"/>
                             </StackPanel>
-                            <Button Content="Scan Diagnostics Now" Click="OnScanDiagnosticsClick" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" Padding="24,10" CornerRadius="8" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"/>
+                            <Button Content="{Binding Source='Scan Diagnostics Now', Converter={StaticResource TranslationConverter}}" Click="OnScanDiagnosticsClick" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" Padding="24,10" CornerRadius="8" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"/>
                         </StackPanel>
                     </Border>
 
@@ -614,6 +614,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
+                </controls:StateViewContainer>
             </ScrollViewer>
 
             <!-- TAB 2: SFC & DISM SERVICING -->

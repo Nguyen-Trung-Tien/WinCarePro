@@ -314,5 +314,13 @@ public partial class TranslationManager
         vi["Opens this category folder in Windows File Explorer."] = "Mở thư mục danh mục này trong Windows File Explorer.";
         vi["Permanently removes selected temporary junk and cache files."] = "Xóa vĩnh viễn các tệp rác tạm thời và bộ nhớ đệm đã chọn.";
         vi["Selects all junk categories for cleaning."] = "Chọn tất cả danh mục rác để dọn dẹp.";
+
+        // Phase 4 Batch 2: Junk & Storage Cleanup Confirmation
+        vi["Confirm Junk & Storage Cleanup"] = "Xác nhận Dọn dẹp Rác & Bộ nhớ";
+        if (en != null) en["Confirm Junk & Storage Cleanup"] = "Confirm Junk & Storage Cleanup";
+        vi["Selected temporary and junk files will be permanently removed using SafePathGuard."] = "Các tệp tạm và tệp rác đã chọn sẽ bị xóa vĩnh viễn an toàn qua SafePathGuard.";
+        if (en != null) en["Selected temporary and junk files will be permanently removed using SafePathGuard."] = "Selected temporary and junk files will be permanently removed using SafePathGuard.";
+        vi["Total Cleanable Space"] = "Tổng dung lượng có thể dọn";
+        if (en != null) en["Total Cleanable Space"] = "Total Cleanable Space";
     }
 }

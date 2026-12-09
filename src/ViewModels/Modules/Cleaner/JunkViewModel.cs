@@ -640,6 +640,23 @@ public class JunkViewModel : ViewModelBase, IDisposable
         });
     }
 
+    public WinCarePro.Presentation.Controls.UiViewState CategoriesUiState
+    {
+        get
+        {
+            if (HasError) return WinCarePro.Presentation.Controls.UiViewState.Error;
+            if (IsLoading) return WinCarePro.Presentation.Controls.UiViewState.Loading;
+            if (IsEmpty) return WinCarePro.Presentation.Controls.UiViewState.Empty;
+            if (IsFilteredEmpty) return WinCarePro.Presentation.Controls.UiViewState.FilteredEmpty;
+            return WinCarePro.Presentation.Controls.UiViewState.Populated;
+        }
+    }
+
+    public void RefreshCategoriesUiState()
+    {
+        RunOnUI(() => OnPropertyChanged(nameof(CategoriesUiState)));
+    }
+
     public void ResetFilters()
     {
         SearchQuery = string.Empty;

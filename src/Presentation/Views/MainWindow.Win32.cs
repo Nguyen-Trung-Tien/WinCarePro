@@ -356,7 +356,7 @@ public sealed partial class MainWindow : Window
             }
             else if (cmd == ID_TRAY_HUD)
             {
-                // Zero-bloat mode: Desktop HUD is retired
+                ToggleDesktopHud();
             }
             else if (cmd == ID_TRAY_SCAN)
             {

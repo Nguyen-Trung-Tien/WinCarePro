@@ -230,5 +230,31 @@ public partial class TranslationManager
         vi["Scans the component store for corruption without fixing."] = "Quét kho thành phần để tìm lỗi hỏng hóc mà không tự động sửa.";
         vi["Stop update services, purge and rename corrupted SoftwareDistribution & Catroot2 folders."] = "Dừng dịch vụ cập nhật, dọn dẹp và đổi tên các thư mục SoftwareDistribution & Catroot2 bị lỗi.";
         vi["Windows Update"] = "Windows Update";
+
+        // Phase 4 Batch 3: System Repair & Privileged Confirmations
+        vi["Run Deep System Diagnostics Scan"] = "Chạy Quét Chẩn đoán Hệ thống Chuyên sâu";
+        if (en != null) en["Run Deep System Diagnostics Scan"] = "Run Deep System Diagnostics Scan";
+        vi["Scan Windows configuration databases, registry policy locks, network health, and core background service states."] = "Quét cơ sở dữ liệu cấu hình Windows, khóa chính sách registry, sức khỏe mạng và trạng thái dịch vụ nền cốt lõi.";
+        if (en != null) en["Scan Windows configuration databases, registry policy locks, network health, and core background service states."] = "Scan Windows configuration databases, registry policy locks, network health, and core background service states.";
+        vi["Scan Diagnostics Now"] = "Quét Chẩn đoán Ngay";
+        if (en != null) en["Scan Diagnostics Now"] = "Scan Diagnostics Now";
+        vi["Clean WinSxS Component Store"] = "Dọn dẹp Kho thành phần WinSxS";
+        if (en != null) en["Clean WinSxS Component Store"] = "Clean WinSxS Component Store";
+        vi["Clean WinSxS Confirm Message"] = "Xóa các gói cập nhật cũ và tệp thành phần không còn tham chiếu trong WinSxS. Lưu ý: sau khi dọn, các bản cập nhật đã cài trước đó sẽ không thể gỡ bỏ.";
+        if (en != null) en["Clean WinSxS Confirm Message"] = "Superseded update packages and unreferenced component files will be discarded. Previously installed Windows Updates cannot be uninstalled afterward.";
+        vi["Start Component Cleanup"] = "Bắt đầu Dọn WinSxS";
+        if (en != null) en["Start Component Cleanup"] = "Start Component Cleanup";
+        vi["Reset Windows Update Components"] = "Đặt lại Thành phần Windows Update";
+        if (en != null) en["Reset Windows Update Components"] = "Reset Windows Update Components";
+        vi["Reset Windows Update Confirm Message"] = "Dừng dịch vụ cập nhật, làm sạch bộ nhớ đệm SoftwareDistribution và đăng ký lại các thư viện DLL cập nhật.";
+        if (en != null) en["Reset Windows Update Confirm Message"] = "Stops update services, flushes SoftwareDistribution cache, and re-registers Windows Update DLLs.";
+        vi["Reset Components Now"] = "Đặt lại Ngay";
+        if (en != null) en["Reset Components Now"] = "Reset Components Now";
+        vi["Restore Core System Services"] = "Khôi phục Dịch vụ Hệ thống Cốt lõi";
+        if (en != null) en["Restore Core System Services"] = "Restore Core System Services";
+        vi["Restore Core Services Confirm Message"] = "Khôi phục chế độ khởi động mặc định cho các dịch vụ mạng, mã hóa, âm thanh và chẩn đoán cốt lõi của Windows.";
+        if (en != null) en["Restore Core Services Confirm Message"] = "Restores Windows factory default start types for core networking, cryptographic, audio, and diagnostic services.";
+        vi["Restore Defaults Now"] = "Khôi phục Mặc định";
+        if (en != null) en["Restore Defaults Now"] = "Restore Defaults Now";
     }
 }

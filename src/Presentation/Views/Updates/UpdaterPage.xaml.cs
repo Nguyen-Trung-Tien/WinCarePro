@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WinCarePro.ViewModels;
 using WinCarePro.Models;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Services;
 using WinCarePro.Shared.Components;
 
 namespace WinCarePro.Views;
@@ -339,15 +340,19 @@ public sealed partial class UpdaterPage : Page
         var subDirs = System.IO.Directory.GetDirectories(defaultDir);
         string targetDir = subDirs.Length > 0 ? subDirs.OrderByDescending(d => d).First() : defaultDir;
 
-        bool confirmed = await ResultDialogHelper.ShowConfirmAsync(
+        bool confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
             this.XamlRoot,
-            "Restore Hardware Drivers",
-            $"Are you sure you want to restore drivers from the latest backup folder?\n\n{targetDir}",
-            confirmText: "Restore Now",
-            cancelText: "Cancel");
+            WinCarePro.Presentation.Controls.DangerActionCategory.ServiceControl,
+            "Restore Hardware Drivers".T(),
+            "Are you sure you want to restore drivers from the latest backup folder?".T(),
+            targetDir,
+            isBackupCreated: true,
+            backupStatusText: "Driver backup directory verified".T(),
+            confirmText: "Restore Now".T());
 
         if (confirmed)
         {
+            WinCarePro.Database.DbManager.InsertAuditLog("DriverBackup", "RestoreDrivers", targetDir, "Initiated", "ON_DEMAND_ELEVATION");
             var result = await ViewModel.RestoreDriversAsync(targetDir);
             if (result.Success)
             {

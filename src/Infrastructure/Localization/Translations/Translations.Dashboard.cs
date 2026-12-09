@@ -629,5 +629,25 @@ public partial class TranslationManager
         vi["Ping, DNS &amp; Quality"] = "Ping, DNS & Chất lượng";
         vi["System Health & Defense"] = "Sức khỏe Hệ thống & Bảo vệ";
         vi["System Health &amp; Defense"] = "Sức khỏe Hệ thống & Bảo vệ";
+
+        // Phase 4 Batch 1: Diagnostics StateViewContainer & Headers
+        vi["No Diagnostics Run Yet"] = "Chưa Chạy Chẩn đoán";
+        if (en != null) en["No Diagnostics Run Yet"] = "No Diagnostics Run Yet";
+        vi["Press F5 or Scan to run AI WinCare Engine system diagnostics."] = "Nhấn F5 hoặc Quét để chạy chẩn đoán hệ thống AI WinCare Engine.";
+        if (en != null) en["Press F5 or Scan to run AI WinCare Engine system diagnostics."] = "Press F5 or Scan to run AI WinCare Engine system diagnostics.";
+        vi["Run System Scan (F5)"] = "Chạy Quét Hệ thống (F5)";
+        if (en != null) en["Run System Scan (F5)"] = "Run System Scan (F5)";
+        vi["Category"] = "Phân loại";
+        if (en != null) en["Category"] = "Category";
+        vi["Check Name"] = "Tên kiểm tra";
+        if (en != null) en["Check Name"] = "Check Name";
+        vi["Description"] = "Mô tả";
+        if (en != null) en["Description"] = "Description";
+        vi["Fix Now"] = "Sửa ngay";
+        if (en != null) en["Fix Now"] = "Fix Now";
+        vi["Operations & Optimization Timeline"] = "Nhật ký Thao tác & Tối ưu";
+        if (en != null) en["Operations & Optimization Timeline"] = "Operations & Optimization Timeline";
+        vi["Operations &amp; Optimization Timeline"] = "Nhật ký Thao tác & Tối ưu";
+        if (en != null) en["Operations &amp; Optimization Timeline"] = "Operations & Optimization Timeline";
     }
 }

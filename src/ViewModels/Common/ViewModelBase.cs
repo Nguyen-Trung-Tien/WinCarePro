@@ -291,6 +291,7 @@ public class ViewModelBase : ObservableObject
             {
                 SetPropertyOnUI(() => _isLoading, v => _isLoading = v, value);
                 OnPropertyChanged(nameof(IsPopulated));
+                OnPropertyChanged(nameof(CurrentUiState));
             }
         }
     }
@@ -305,6 +306,7 @@ public class ViewModelBase : ObservableObject
             {
                 SetPropertyOnUI(() => _isEmpty, v => _isEmpty = v, value);
                 OnPropertyChanged(nameof(IsPopulated));
+                OnPropertyChanged(nameof(CurrentUiState));
             }
         }
     }
@@ -319,6 +321,7 @@ public class ViewModelBase : ObservableObject
             {
                 SetPropertyOnUI(() => _isFilteredEmpty, v => _isFilteredEmpty = v, value);
                 OnPropertyChanged(nameof(IsPopulated));
+                OnPropertyChanged(nameof(CurrentUiState));
             }
         }
     }
@@ -333,6 +336,7 @@ public class ViewModelBase : ObservableObject
             {
                 SetPropertyOnUI(() => _hasError, v => _hasError = v, value);
                 OnPropertyChanged(nameof(IsPopulated));
+                OnPropertyChanged(nameof(CurrentUiState));
             }
         }
     }
@@ -359,6 +363,18 @@ public class ViewModelBase : ObservableObject
     }
 
     public bool IsPopulated => !IsLoading && !HasError && !IsEmpty && !IsFilteredEmpty;
+
+    public WinCarePro.Presentation.Controls.UiViewState CurrentUiState
+    {
+        get
+        {
+            if (HasError) return WinCarePro.Presentation.Controls.UiViewState.Error;
+            if (IsLoading) return WinCarePro.Presentation.Controls.UiViewState.Loading;
+            if (IsEmpty) return WinCarePro.Presentation.Controls.UiViewState.Empty;
+            if (IsFilteredEmpty) return WinCarePro.Presentation.Controls.UiViewState.FilteredEmpty;
+            return WinCarePro.Presentation.Controls.UiViewState.Populated;
+        }
+    }
 
     public void ClearErrorState()
     {

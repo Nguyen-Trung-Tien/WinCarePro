@@ -163,6 +163,18 @@ public sealed partial class JunkPage : Page
 
     private async void OnCleanJunkClick(object sender, RoutedEventArgs e)
     {
+        if (this.XamlRoot != null)
+        {
+            bool confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
+                this.XamlRoot,
+                WinCarePro.Presentation.Controls.DangerActionCategory.FileDelete,
+                "Confirm Junk & Storage Cleanup".T(),
+                "Selected temporary and junk files will be permanently removed using SafePathGuard.".T(),
+                ViewModel.TotalJunkSize,
+                confirmText: "Clean Now".T());
+            if (!confirmed) return;
+        }
+
         var btn = CleanJunkBtn ?? (sender as Button);
         if (btn != null) FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.07f, 350);
 
@@ -180,7 +192,7 @@ public sealed partial class JunkPage : Page
                         var apps = await lockingAppService.GetLockingAppsAsync();
                         if (apps.Count > 0)
                         {
-                            dialogService.SetXamlRoot(this.XamlRoot);
+                            if (this.XamlRoot != null) dialogService.SetXamlRoot(this.XamlRoot);
                             var action = await dialogService.ShowLockingAppsDialogAsync(apps);
                             if (action == CleaningAction.CloseAndClean)
                             {

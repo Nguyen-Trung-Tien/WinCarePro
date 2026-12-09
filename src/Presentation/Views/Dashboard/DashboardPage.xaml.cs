@@ -138,8 +138,28 @@ public sealed partial class DashboardPage : Page
         });
         TranslationManager.Instance.LanguageChanged += langHandler;
 
+        SizeChangedEventHandler? sizeChangedHandler = null;
+        sizeChangedHandler = (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
+        this.SizeChanged += sizeChangedHandler;
+
+        Windows.Foundation.TypedEventHandler<FrameworkElement, object>? actualThemeHandler = null;
+        actualThemeHandler = (s, e) =>
+        {
+            DispatcherQueue?.TryEnqueue(() => Bindings.Update());
+        };
+        this.ActualThemeChanged += actualThemeHandler;
+
         this.Unloaded += (s, e) =>
         {
+            try
+            {
+                if (GaugeRingGrid != null)
+                {
+                    var visual = ElementCompositionPreview.GetElementVisual(GaugeRingGrid);
+                    visual?.StopAnimation("Opacity");
+                }
+            }
+            catch { }
             try { ViewModel?.StopMonitoring(); } catch { }
             ThemeManager.Instance.UnregisterPage(this);
             if (_themeChangedHandler != null)
@@ -152,19 +172,8 @@ public sealed partial class DashboardPage : Page
             {
                 ViewModel.PropertyChanged -= _vmPropertyChangedHandler;
             }
-        };
-
-        this.SizeChanged += (s, e) =>
-        {
-            UpdateResponsiveLayout(e.NewSize.Width);
-        };
-
-        this.ActualThemeChanged += (s, e) =>
-        {
-            DispatcherQueue?.TryEnqueue(() =>
-            {
-                Bindings.Update();
-            });
+            if (sizeChangedHandler != null) this.SizeChanged -= sizeChangedHandler;
+            if (actualThemeHandler != null) this.ActualThemeChanged -= actualThemeHandler;
         };
     }
 
@@ -278,7 +287,20 @@ public sealed partial class DashboardPage : Page
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
+        if (GaugeRingGrid != null)
+        {
+            var visual = ElementCompositionPreview.GetElementVisual(GaugeRingGrid);
+            if (visual != null)
+            {
+                visual.StopAnimation("Opacity");
+                visual.Opacity = 1.0f;
+            }
+        }
         ViewModel.StopMonitoring();
+        if (ViewModel.IsOptimizing || ViewModel.IsScanning)
+        {
+            ViewModel.CancelActiveOperationCommand.Execute(null);
+        }
     }
 
     private async void OnOneClickSmartCareClick(object sender, RoutedEventArgs e)

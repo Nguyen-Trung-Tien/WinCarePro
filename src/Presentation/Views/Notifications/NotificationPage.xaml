@@ -447,19 +447,19 @@
                         <Button x:Name="RefreshLogsBtn" Grid.Column="2" Click="OnRefreshClick" Style="{StaticResource StandardSecondaryButtonStyle}" VerticalAlignment="Center" Height="34" Padding="14,0" CornerRadius="8">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{StaticResource PrimaryAccentBrush}"/>
-                                <TextBlock Text="Refresh" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="ClearLogsBtn" Grid.Column="3" Click="OnClearOldLogsClick" Style="{StaticResource StandardSecondaryButtonStyle}" VerticalAlignment="Center" Height="34" Padding="14,0" CornerRadius="8">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE74D;" FontSize="12" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-                                <TextBlock Text="Clear Logs" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Source='Clear Logs', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="ExportLogsBtn" Grid.Column="4" Click="OnExportLogsClick" Style="{StaticResource VibrantPrimaryButtonStyle}" VerticalAlignment="Center" Height="34" Padding="14,0" CornerRadius="8">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xEDE1;" FontSize="12" Foreground="White"/>
-                                <TextBlock Text="Export Logs" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Source='Export Logs', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>
                     </Grid>

@@ -316,6 +316,18 @@ public sealed partial class NetworkPage : Page
     {
         if (sender is Button btn && btn.Tag is string operation)
         {
+            if (this.XamlRoot != null)
+            {
+                bool confirmed = await WinCarePro.Presentation.Controls.ConfirmDangerDialog.ShowAsync(
+                    this.XamlRoot,
+                    WinCarePro.Presentation.Controls.DangerActionCategory.ServiceControl,
+                    "Confirm Network Stack Operation".T(),
+                    string.Format("Execute network repair action: {0}? Active connections may momentarily reset.".T(), operation),
+                    operation,
+                    confirmText: "Execute".T());
+                if (!confirmed) return;
+            }
+            WinCarePro.Database.DbManager.InsertAuditLog("NetworkCenter", operation, "NetworkStack", "Initiated", "ON_DEMAND_ELEVATION");
             await ViewModel.RunRepairOperationAsync(operation);
         }
     }

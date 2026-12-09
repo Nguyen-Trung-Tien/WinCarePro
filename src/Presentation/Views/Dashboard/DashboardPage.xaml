@@ -800,52 +800,74 @@
                                 <TextBlock x:Name="ExportStatusText" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource AppStatusGoodBrush}" Visibility="Collapsed"/>
                             </StackPanel>
 
-                            <ListView Grid.Row="2" ItemsSource="{x:Bind ViewModel.DiagnosticItems, Mode=OneWay}" SelectionMode="None" IsItemClickEnabled="False" MaxHeight="360">
-                                <ListView.ItemContainerTransitions>
-                                    <TransitionCollection>
-                                        <AddDeleteThemeTransition />
-                                        <RepositionThemeTransition />
-                                    </TransitionCollection>
-                                </ListView.ItemContainerTransitions>
-                                <ListView.Header>
-                                    <Grid Padding="12,8" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="6" Margin="0,0,0,6">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="1.2*" />
-                                            <ColumnDefinition Width="1.8*" />
-                                            <ColumnDefinition Width="4*" />
-                                            <ColumnDefinition Width="1.5*" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Category" FontWeight="Bold" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
-                                        <TextBlock Grid.Column="1" Text="Check Name" FontWeight="Bold" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
-                                        <TextBlock Grid.Column="2" Text="Description" FontWeight="Bold" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
-                                        <TextBlock Grid.Column="3" Text="Status" FontWeight="Bold" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Left" />
-                                    </Grid>
-                                </ListView.Header>
-                                <ListView.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Padding="12,10" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                            <controls:StateViewContainer
+                                Grid.Row="2"
+                                State="{x:Bind ViewModel.DiagnosticsUiState, Mode=OneWay}"
+                                EmptyIconGlyph="&#xE9D9;"
+                                EmptyTitle="{Binding Source='No Diagnostics Run Yet', Converter={StaticResource TranslationConverter}}"
+                                EmptyDescription="{Binding Source='Press F5 or Scan to run AI WinCare Engine system diagnostics.', Converter={StaticResource TranslationConverter}}"
+                                ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                                CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                                RetryCommand="{x:Bind ViewModel.RetryTelemetryCommand}">
+                                <ListView ItemsSource="{x:Bind ViewModel.DiagnosticItems, Mode=OneWay}"
+                                          SelectionMode="Single"
+                                          IsItemClickEnabled="False"
+                                          ScrollViewer.VerticalScrollMode="Disabled"
+                                          ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <ListView.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Text="{Binding Source='Run System Scan (F5)', Converter={StaticResource TranslationConverter}}" Click="OnScanClick">
+                                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE72C;"/></MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </ListView.ContextFlyout>
+                                    <ListView.ItemContainerTransitions>
+                                        <TransitionCollection>
+                                            <AddDeleteThemeTransition />
+                                            <RepositionThemeTransition />
+                                        </TransitionCollection>
+                                    </ListView.ItemContainerTransitions>
+                                    <ListView.Header>
+                                        <Grid Padding="12,8" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="6" Margin="0,0,0,6">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="1.2*" />
                                                 <ColumnDefinition Width="1.8*" />
                                                 <ColumnDefinition Width="4*" />
                                                 <ColumnDefinition Width="1.5*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding DisplayCategory}" VerticalAlignment="Center" FontSize="12.5" TextWrapping="Wrap" />
-                                            <TextBlock Grid.Column="1" Text="{Binding DisplayCheckName}" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Grid.Column="2" Text="{Binding DisplayDescription}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" Margin="0,0,16,0" LineHeight="16"/>
-                                            <Grid Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                <Border Background="{Binding StatusBadgeBg}" CornerRadius="6" Padding="10,5" Visibility="{Binding StatusBadgeVisibility}">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <FontIcon Glyph="{Binding StatusIcon}" Foreground="{Binding StatusColor}" FontSize="11" VerticalAlignment="Center" />
-                                                        <TextBlock Text="{Binding DisplayStatusLabel}" Foreground="{Binding StatusColor}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" />
-                                                    </StackPanel>
-                                                </Border>
-                                                <Button Content="Fix Now" Style="{StaticResource DefaultButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" Padding="12,5" Height="28" CornerRadius="6" FontSize="11" FontWeight="Bold" Visibility="{Binding FixButtonVisibility}" Click="OnFixItemClick" />
-                                            </Grid>
+                                            <TextBlock Text="{Binding Source='Category', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Source='Check Name', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Source='Description', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Source='Status', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Left" />
                                         </Grid>
-                                    </DataTemplate>
-                                </ListView.ItemTemplate>
-                            </ListView>
+                                    </ListView.Header>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Padding="12,10" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="1.2*" />
+                                                    <ColumnDefinition Width="1.8*" />
+                                                    <ColumnDefinition Width="4*" />
+                                                    <ColumnDefinition Width="1.5*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding DisplayCategory}" VerticalAlignment="Center" FontSize="12.5" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayCheckName}" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="2" Text="{Binding DisplayDescription}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" Margin="0,0,16,0" LineHeight="16"/>
+                                                <Grid Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                    <Border Background="{Binding StatusBadgeBg}" CornerRadius="6" Padding="10,5" Visibility="{Binding StatusBadgeVisibility}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <FontIcon Glyph="{Binding StatusIcon}" Foreground="{Binding StatusColor}" FontSize="11" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding DisplayStatusLabel}" Foreground="{Binding StatusColor}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Button Content="{Binding Source='Fix Now', Converter={StaticResource TranslationConverter}}" Style="{StaticResource DefaultButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" Padding="12,5" Height="28" CornerRadius="6" FontSize="11" FontWeight="Bold" Visibility="{Binding FixButtonVisibility}" Click="OnFixItemClick" />
+                                                </Grid>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </controls:StateViewContainer>
                         </Grid>
                     </Border>
 
@@ -860,11 +882,11 @@
                             <StackPanel Grid.Row="0" Margin="0,0,0,16" Spacing="4">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xEC92;" FontSize="16" Foreground="{ThemeResource SystemAccentColor}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Operations &amp; Optimization Timeline" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Source='Operations &amp; Optimization Timeline', Converter={StaticResource TranslationConverter}}" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
                                 </StackPanel>
                             </StackPanel>
 
-                            <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.ActionLogs, Mode=OneWay}" SelectionMode="None" MaxHeight="360">
+                            <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.ActionLogs, Mode=OneWay}" SelectionMode="None" ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
                                 <ListView.ItemTemplate>
                                     <DataTemplate>
                                         <Grid Padding="10,10" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">

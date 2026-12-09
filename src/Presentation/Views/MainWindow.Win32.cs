@@ -240,11 +240,7 @@ public sealed partial class MainWindow : Window
     {
         if (msg == WM_ACTIVATE_INSTANCE && WM_ACTIVATE_INSTANCE != 0)
         {
-            this.DispatcherQueue?.TryEnqueue(() =>
-            {
-                this.AppWindow.Show();
-                BringToForeground();
-            });
+            RestoreAndActivateFromSingleInstance();
             return IntPtr.Zero;
         }
 
@@ -499,6 +495,22 @@ public sealed partial class MainWindow : Window
             DestroyIcon(_hIcon);
             _hIcon = IntPtr.Zero;
         }
+    }
+
+    public void RestoreAndActivateFromSingleInstance()
+    {
+        this.DispatcherQueue?.TryEnqueue(() =>
+        {
+            try
+            {
+                this.AppWindow.Show();
+                BringToForeground();
+            }
+            catch (Exception ex)
+            {
+                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("MainWindow.RestoreAndActivateFromSingleInstance", ex);
+            }
+        });
     }
 
     public void BringToForeground()

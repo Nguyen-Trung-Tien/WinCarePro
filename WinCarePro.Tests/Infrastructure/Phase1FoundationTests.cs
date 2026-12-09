@@ -138,13 +138,19 @@ public class Phase1FoundationTests
                 }
 
                 DbManager.ApplyMigrations(conn);
+                // Consecutive second call must be idempotent
+                DbManager.ApplyMigrations(conn);
 
                 using var verCmd = new SqliteCommand("PRAGMA user_version;", conn);
                 long newVersion = Convert.ToInt64(verCmd.ExecuteScalar() ?? 0L);
-                Assert.Equal(3L, newVersion);
+                Assert.Equal(4L, newVersion);
+
+                using var migCountCmd = new SqliteCommand("SELECT COUNT(*) FROM schema_migrations WHERE Version BETWEEN 1 AND 4;", conn);
+                long migCount = Convert.ToInt64(migCountCmd.ExecuteScalar() ?? 0L);
+                Assert.Equal(4L, migCount);
             }
 
-            string[] backups = Directory.GetFiles(tempDir, "test_wincare.db.v1.*.bak");
+            string[] backups = Directory.GetFiles(tempDir, "test_wincare.db.pre_v1.*.bak");
             Assert.Single(backups);
         }
         finally
@@ -155,5 +161,63 @@ public class Phase1FoundationTests
                 Directory.Delete(tempDir, recursive: true);
             }
         }
+    }
+
+    [Fact]
+    public void DbManager_RotatePreMigrationBackups_KeepsAtMostFiveBackups()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"WinCarePro_BackupRotTest_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        string tempDbPath = Path.Combine(tempDir, "wincaredb.db");
+
+        try
+        {
+            File.WriteAllText(tempDbPath, "db");
+            for (int i = 1; i <= 7; i++)
+            {
+                string bak = Path.Combine(tempDir, $"wincaredb.db.pre_v3.20261209_12000{i}_000.bak");
+                File.WriteAllText(bak, $"backup-{i}");
+                File.SetCreationTimeUtc(bak, DateTime.UtcNow.AddMinutes(i));
+            }
+
+            DbManager.RotatePreMigrationBackups(tempDbPath, maxToKeep: 5);
+
+            string[] remaining = Directory.GetFiles(tempDir, "wincaredb.db.pre_v*.bak");
+            Assert.Equal(5, remaining.Length);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void DbManager_AuditLogs_InsertAndRead_AppendOnlyWithCorrelationId()
+    {
+        DbManager.InitializeDatabase();
+        string testCid = $"audit-cid-{Guid.NewGuid():N}"[..16];
+
+        using (CrashLogger.BeginScope(testCid))
+        {
+            DbManager.InsertAuditLog(
+                module: "REGISTRY",
+                action: "DeleteKey",
+                targetSanitized: @"HKCU\Software\WinCareTest",
+                outcome: "Success",
+                privilegeMode: "Elevated",
+                correlationId: CrashLogger.CurrentCorrelationId,
+                detailsJson: "{\"backedUp\":true}");
+        }
+
+        var logs = DbManager.GetRecentAuditLogs(20);
+        var match = logs.FirstOrDefault(l => l.CorrelationId == testCid);
+        Assert.NotNull(match);
+        Assert.Equal("REGISTRY", match!.Module);
+        Assert.Equal("DeleteKey", match.Action);
+        Assert.Equal("Elevated", match.PrivilegeMode);
+        Assert.Equal("Success", match.Outcome);
     }
 }

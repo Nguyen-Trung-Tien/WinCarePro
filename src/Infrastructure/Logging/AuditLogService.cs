@@ -91,6 +91,8 @@ public class AuditLogService
             {
                 _logSemaphore.Release();
             }
+
+            PersistAuditRecord(cat, act, tgt, res, det);
         }
         catch (Exception ex)
         {
@@ -128,10 +130,37 @@ public class AuditLogService
             {
                 _logSemaphore.Release();
             }
+
+            PersistAuditRecord(cat, act, tgt, res, det);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[AuditLogService] LogActionAsync error: {ex.Message}");
+        }
+    }
+
+    private static void PersistAuditRecord(string category, string actionName, string target, string result, string details)
+    {
+        try
+        {
+            string? sanitizedTarget = string.IsNullOrWhiteSpace(target)
+                ? null
+                : Infrastructure.Logging.CrashLogger.Sanitize(target);
+            string? sanitizedDetails = string.IsNullOrWhiteSpace(details)
+                ? null
+                : Infrastructure.Logging.CrashLogger.Sanitize(details);
+
+            Database.DbManager.InsertAuditLog(
+                module: category,
+                action: actionName,
+                targetSanitized: sanitizedTarget,
+                outcome: result,
+                correlationId: Infrastructure.Logging.CrashLogger.CurrentCorrelationId,
+                detailsJson: sanitizedDetails);
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("AuditLogService.PersistAuditRecord", ex);
         }
     }
 }

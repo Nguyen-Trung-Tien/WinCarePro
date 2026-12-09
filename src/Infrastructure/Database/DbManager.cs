@@ -155,7 +155,8 @@ public class DbManager
 
     private static volatile string? _cachedSettings;
 
-    private const int CurrentSchemaVersion = 3;
+    private const int CurrentSchemaVersion = 4;
+    private const int MaxPreMigrationBackups = 5;
 
     public static string? BackupBeforeMigration(SqliteConnection connection, long currentVersion)
     {
@@ -176,9 +177,10 @@ public class DbManager
                 walCmd.ExecuteNonQuery();
             }
 
-            string backupPath = $"{dbFile}.v{currentVersion}.{DateTime.Now:yyyyMMdd_HHmmss_fff}.bak";
+            string backupPath = $"{dbFile}.pre_v{currentVersion}.{DateTime.Now:yyyyMMdd_HHmmss_fff}.bak";
             File.Copy(dbFile, backupPath, overwrite: true);
             Infrastructure.Logging.CrashLogger.LogMessage("DbManager.MigrationBackup", $"Created pre-migration backup: {backupPath}");
+            RotatePreMigrationBackups(dbFile, MaxPreMigrationBackups);
             return backupPath;
         }
         catch (Exception ex)
@@ -186,6 +188,60 @@ public class DbManager
             Infrastructure.Logging.CrashLogger.LogException("DbManager.MigrationBackup", ex);
             return null;
         }
+    }
+
+    public static void RotatePreMigrationBackups(string dbFilePath, int maxToKeep = MaxPreMigrationBackups)
+    {
+        try
+        {
+            string? dir = Path.GetDirectoryName(dbFilePath);
+            string fileName = Path.GetFileName(dbFilePath);
+            if (string.IsNullOrWhiteSpace(dir) || string.IsNullOrWhiteSpace(fileName) || !Directory.Exists(dir))
+            {
+                return;
+            }
+
+            var backups = new DirectoryInfo(dir)
+                .GetFiles($"{fileName}.pre_v*.bak")
+                .OrderByDescending(f => f.CreationTimeUtc)
+                .ThenByDescending(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                .Skip(Math.Max(1, maxToKeep));
+
+            foreach (var oldBackup in backups)
+            {
+                if (Core.Helpers.SafePathGuard.IsSafeToDelete(oldBackup.FullName))
+                {
+                    oldBackup.Delete();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogException("DbManager.RotatePreMigrationBackups", ex);
+        }
+    }
+
+    private static void EnsureSchemaMigrationsTable(SqliteConnection connection)
+    {
+        using var cmd = new SqliteCommand(@"
+            CREATE TABLE IF NOT EXISTS schema_migrations (
+                Version INTEGER PRIMARY KEY,
+                Name TEXT NOT NULL,
+                AppliedAtUtc TEXT NOT NULL
+            );", connection);
+        cmd.ExecuteNonQuery();
+    }
+
+    private static void RecordMigration(SqliteConnection connection, int version, string name, SqliteTransaction? transaction = null)
+    {
+        using var cmd = new SqliteCommand(
+            "INSERT OR IGNORE INTO schema_migrations (Version, Name, AppliedAtUtc) VALUES ($version, $name, $appliedAtUtc);",
+            connection,
+            transaction);
+        cmd.Parameters.AddWithValue("$version", version);
+        cmd.Parameters.AddWithValue("$name", name);
+        cmd.Parameters.AddWithValue("$appliedAtUtc", DateTime.UtcNow.ToString("O"));
+        cmd.ExecuteNonQuery();
     }
 
     public static void ApplyMigrations(SqliteConnection connection)
@@ -201,6 +257,11 @@ public class DbManager
         }
 
         BackupBeforeMigration(connection, currentVersion);
+        EnsureSchemaMigrationsTable(connection);
+
+        if (currentVersion >= 1) RecordMigration(connection, 1, "InitialBaseline");
+        if (currentVersion >= 2) RecordMigration(connection, 2, "SnapshotAndLogIndexes");
+        if (currentVersion >= 3) RecordMigration(connection, 3, "ResourceSnapshots");
 
         if (currentVersion < 1)
         {
@@ -254,6 +315,7 @@ public class DbManager
                 cmd.ExecuteNonQuery();
             }
             currentVersion = 1;
+            RecordMigration(connection, 1, "InitialBaseline");
         }
 
         if (currentVersion < 2)
@@ -268,6 +330,7 @@ public class DbManager
                 cmd.ExecuteNonQuery();
             }
             currentVersion = 2;
+            RecordMigration(connection, 2, "SnapshotAndLogIndexes");
         }
 
         if (currentVersion < 3)
@@ -290,6 +353,36 @@ public class DbManager
                 cmd.ExecuteNonQuery();
             }
             currentVersion = 3;
+            RecordMigration(connection, 3, "ResourceSnapshots");
+        }
+
+        if (currentVersion < 4)
+        {
+            // Migration to Version 4: Append-only audit_logs table for sensitive OS operations
+            using var tx = connection.BeginTransaction();
+            using (var cmd = new SqliteCommand(@"
+                CREATE TABLE IF NOT EXISTS audit_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp_utc TEXT NOT NULL,
+                    correlation_id TEXT,
+                    module TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    target_sanitized TEXT,
+                    privilege_mode TEXT NOT NULL DEFAULT 'Standard',
+                    outcome TEXT NOT NULL,
+                    error_code TEXT,
+                    details_json TEXT
+                );
+                CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs (timestamp_utc DESC);
+                CREATE INDEX IF NOT EXISTS idx_audit_logs_module_action ON audit_logs (module, action, timestamp_utc DESC);
+                PRAGMA user_version = 4;
+            ", connection, tx))
+            {
+                cmd.ExecuteNonQuery();
+            }
+            RecordMigration(connection, 4, "AuditLogsAppendOnly", tx);
+            tx.Commit();
+            currentVersion = 4;
         }
     }
 
@@ -980,6 +1073,92 @@ public class DbManager
             TotalSnapshotsRecorded = snapshots.Count,
             HealthInsight = insight
         };
+    }
+
+    #endregion
+
+    #region Append-Only Audit Logs
+
+    public static void InsertAuditLog(
+        string module,
+        string action,
+        string? targetSanitized,
+        string outcome,
+        string privilegeMode = "Standard",
+        string? correlationId = null,
+        string? errorCode = null,
+        string? detailsJson = null)
+    {
+        ExecuteWithConnection(connection =>
+        {
+            InsertAuditLog(connection, module, action, targetSanitized, outcome, privilegeMode, correlationId, errorCode, detailsJson);
+        });
+    }
+
+    public static void InsertAuditLog(
+        SqliteConnection connection,
+        string module,
+        string action,
+        string? targetSanitized,
+        string outcome,
+        string privilegeMode = "Standard",
+        string? correlationId = null,
+        string? errorCode = null,
+        string? detailsJson = null)
+    {
+        using var cmd = new SqliteCommand(@"
+            INSERT INTO audit_logs (
+                timestamp_utc, correlation_id, module, action,
+                target_sanitized, privilege_mode, outcome, error_code, details_json
+            ) VALUES (
+                $ts, $cid, $module, $action,
+                $target, $priv, $outcome, $err, $details
+            );", connection);
+
+        cmd.Parameters.AddWithValue("$ts", DateTime.UtcNow.ToString("O"));
+        cmd.Parameters.AddWithValue("$cid", (object?)correlationId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$module", module);
+        cmd.Parameters.AddWithValue("$action", action);
+        cmd.Parameters.AddWithValue("$target", (object?)targetSanitized ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$priv", string.IsNullOrWhiteSpace(privilegeMode) ? "Standard" : privilegeMode);
+        cmd.Parameters.AddWithValue("$outcome", outcome);
+        cmd.Parameters.AddWithValue("$err", (object?)errorCode ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$details", (object?)detailsJson ?? DBNull.Value);
+        cmd.ExecuteNonQuery();
+    }
+
+    public static List<AuditLogRecord> GetRecentAuditLogs(int limit = 100)
+    {
+        return ExecuteWithConnection(connection => GetRecentAuditLogs(connection, limit), new List<AuditLogRecord>());
+    }
+
+    public static List<AuditLogRecord> GetRecentAuditLogs(SqliteConnection connection, int limit = 100)
+    {
+        var results = new List<AuditLogRecord>();
+        using var cmd = new SqliteCommand(@"
+            SELECT id, timestamp_utc, correlation_id, module, action,
+                   target_sanitized, privilege_mode, outcome, error_code, details_json
+            FROM audit_logs
+            ORDER BY id DESC
+            LIMIT $limit;", connection);
+        cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 1000));
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            results.Add(new AuditLogRecord(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.IsDBNull(2) ? null : reader.GetString(2),
+                reader.GetString(3),
+                reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.GetString(6),
+                reader.GetString(7),
+                reader.IsDBNull(8) ? null : reader.GetString(8),
+                reader.IsDBNull(9) ? null : reader.GetString(9)
+            ));
+        }
+        return results;
     }
 
     #endregion

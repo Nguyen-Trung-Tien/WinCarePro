@@ -32,12 +32,18 @@ public partial class App : Application
 
     public const string SingleInstanceMutexName = @"Local\WinCarePro_SingleInstance_Mutex";
     public const string SingleInstanceMessageName = "WinCarePro_Activate_SingleInstance";
+    private static readonly string SingleInstancePipeName = $"WinCarePro_SingleInstance_Pipe_{System.Diagnostics.Process.GetCurrentProcess().SessionId}";
     private static System.Threading.Mutex? _singleInstanceMutex;
+    private static System.Threading.CancellationTokenSource? _singleInstancePipeCts;
 
     public static void ReleaseSingleInstanceMutex()
     {
         try
         {
+            _singleInstancePipeCts?.Cancel();
+            _singleInstancePipeCts?.Dispose();
+            _singleInstancePipeCts = null;
+
             _singleInstanceMutex?.ReleaseMutex();
             _singleInstanceMutex?.Dispose();
             _singleInstanceMutex = null;
@@ -64,14 +70,27 @@ public partial class App : Application
         // Catch low-level CLR exceptions (e.g. missing DLLs, type load failures)
         AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
         {
-            WriteCrashLog("crash_appdomain.txt",
-                $"AppDomain Unhandled Exception (IsTerminating: {e.IsTerminating}):\n{e.ExceptionObject}");
+            if (e.ExceptionObject is Exception clrEx)
+            {
+                Infrastructure.Logging.CrashLogger.LogException($"AppDomain.UnhandledException (IsTerminating: {e.IsTerminating})", clrEx);
+            }
+            else
+            {
+                WriteCrashLog("crash_appdomain.txt",
+                    $"AppDomain Unhandled Exception (IsTerminating: {e.IsTerminating}):\n{e.ExceptionObject}");
+            }
         };
 
         this.UnhandledException += (sender, e) =>
         {
-            WriteCrashLog("crash_unhandled.txt",
-                $"WinUI Unhandled Exception:\nMessage: {e.Message}\nException: {e.Exception}\nStackTrace: {e.Exception?.StackTrace}");
+            if (e.Exception != null)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("WinUI.UnhandledException", e.Exception);
+            }
+            else
+            {
+                WriteCrashLog("crash_unhandled.txt", $"WinUI Unhandled Exception:\nMessage: {e.Message}");
+            }
             
             // Do not suppress critical fatal system exceptions that corrupt state
             bool isFatal = e.Exception is OutOfMemoryException or StackOverflowException or AccessViolationException;
@@ -85,8 +104,7 @@ public partial class App : Application
         // Catch unobserved task exceptions in asynchronous code
         TaskScheduler.UnobservedTaskException += (sender, e) =>
         {
-            WriteCrashLog("crash_unobserved.txt",
-                $"Unobserved Task Exception:\nMessage: {e.Exception?.Message}\nException: {e.Exception}\nStackTrace: {e.Exception?.StackTrace}");
+            Infrastructure.Logging.CrashLogger.LogException("TaskScheduler.UnobservedTaskException", e.Exception);
             e.SetObserved();
         };
     }
@@ -159,18 +177,23 @@ public partial class App : Application
                 _singleInstanceMutex = new System.Threading.Mutex(true, SingleInstanceMutexName, out bool createdNew);
                 if (!createdNew)
                 {
-                    // An instance is already running! Broadcast activation message to existing instance
-                    uint msg = RegisterWindowMessage(SingleInstanceMessageName);
-                    if (msg != 0)
+                    // An instance is already running! Signal existing instance via NamedPipe (with HWND_BROADCAST fallback)
+                    if (!TrySignalExistingInstanceViaPipe())
                     {
-                        const IntPtr HWND_BROADCAST = (IntPtr)0xffff;
-                        PostMessage(HWND_BROADCAST, msg, IntPtr.Zero, IntPtr.Zero);
+                        uint msg = RegisterWindowMessage(SingleInstanceMessageName);
+                        if (msg != 0)
+                        {
+                            const IntPtr HWND_BROADCAST = (IntPtr)0xffff;
+                            PostMessage(HWND_BROADCAST, msg, IntPtr.Zero, IntPtr.Zero);
+                        }
                     }
 
                     // Exit immediately without initializing UI or creating a second tray icon
                     Environment.Exit(0);
                     return;
                 }
+
+                StartSingleInstancePipeServer();
             }
 
             MainDispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
@@ -299,6 +322,64 @@ public partial class App : Application
         {
             System.Diagnostics.Debug.WriteLine($"[App] Failed to write crash log '{fileName}': {ex.Message}");
         }
+    }
+
+    private static bool TrySignalExistingInstanceViaPipe()
+    {
+        try
+        {
+            using var client = new System.IO.Pipes.NamedPipeClientStream(".", SingleInstancePipeName, System.IO.Pipes.PipeDirection.Out);
+            client.Connect(1500);
+            using var writer = new System.IO.StreamWriter(client) { AutoFlush = true };
+            writer.WriteLine("ACTIVATE");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Infrastructure.Logging.CrashLogger.LogMessage("App.SingleInstancePipeClient", $"Pipe activation fallback: {ex.Message}");
+            return false;
+        }
+    }
+
+    private static void StartSingleInstancePipeServer()
+    {
+        _singleInstancePipeCts?.Cancel();
+        _singleInstancePipeCts?.Dispose();
+        _singleInstancePipeCts = new System.Threading.CancellationTokenSource();
+        var ct = _singleInstancePipeCts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                try
+                {
+                    using var server = new System.IO.Pipes.NamedPipeServerStream(
+                        SingleInstancePipeName,
+                        System.IO.Pipes.PipeDirection.In,
+                        1,
+                        System.IO.Pipes.PipeTransmissionMode.Byte,
+                        System.IO.Pipes.PipeOptions.Asynchronous);
+
+                    await server.WaitForConnectionAsync(ct).ConfigureAwait(false);
+                    using var reader = new System.IO.StreamReader(server);
+                    string? command = await reader.ReadLineAsync(ct).ConfigureAwait(false);
+                    if (string.Equals(command, "ACTIVATE", StringComparison.OrdinalIgnoreCase))
+                    {
+                        MainWindowInstance?.RestoreAndActivateFromSingleInstance();
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    Infrastructure.Logging.CrashLogger.LogException("App.SingleInstancePipeServer", ex);
+                    try { await Task.Delay(250, ct).ConfigureAwait(false); } catch (OperationCanceledException) { break; }
+                }
+            }
+        }, ct);
     }
 
     public static void ApplyAccentColor(string tag)

@@ -12,8 +12,10 @@ This skill delegates to WinCare Pro's canonical QA and token-guard playbooks:
 
 ## Quick Checklist
 1. Audit `Unloaded` / `Dispose()` for event handler, `DispatcherTimer`, and SkiaSharp/HICON leaks.
-2. Verify `dotnet build WinCarePro.sln -c Debug -v q --nologo` yields 0 Errors, 0 Warnings.
-3. Run `dotnet list WinCarePro.sln package --vulnerable --include-transitive`.
-4. Run `dotnet test WinCarePro.Tests/WinCarePro.Tests.csproj -p:Platform=x64 --logger "console;verbosity=minimal"` (100% Passed).
-5. Exclude `\\(bin|obj)\\` when scanning `src/` with PowerShell `Get-ChildItem -Recurse` to avoid `Microsoft.UI.Xaml` access errors and duplicate hits.
-6. Note `build\publish.bat` ends with `timeout /t 3` (exits `1` under non-interactive input redirection); verify `PublishOutput\WinCarePro.exe` creation after publish.
+2. Audit UI Virtualization on lists > 50 items (`ListView` / `ItemsRepeater` + `VirtualizingStackPanel`; no `BackdropFilter`/blur inside repeating `DataTemplate`s).
+3. Audit 4-Tier Architecture Boundaries: verify `src/Engines/` and `src/Core/` have zero `Microsoft.UI.Xaml` references.
+4. Verify `dotnet build WinCarePro.sln -c Debug -v q --nologo` yields 0 Errors, 0 Warnings.
+5. Run `dotnet list WinCarePro.sln package --vulnerable --include-transitive`.
+6. Run `dotnet test WinCarePro.Tests/WinCarePro.Tests.csproj -p:Platform=x64 --logger "console;verbosity=minimal"` (100% Passed).
+7. Exclude `\\(bin|obj)\\` when scanning `src/` with PowerShell `Get-ChildItem -Recurse` to avoid `Microsoft.UI.Xaml` access errors and duplicate hits.
+8. Note `build\publish.bat` ends with `timeout /t 3` (exits `1` under non-interactive input redirection); verify `PublishOutput\WinCarePro.exe` creation after publish.

@@ -20,9 +20,9 @@
 ### 🧩 Base Models & Helpers
 | Class / Symbol | File Path | Core Responsibilities & Canonical Signatures |
 | :--- | :--- | :--- |
-| `OperationResult`, `OperationResult<T>` | [src/Core/Models/OperationResult.cs](../src/Core/Models/OperationResult.cs) | `Ok()`, `Ok(T data)`, `Fail(string msg)`, `Fail(Exception ex)`: Standardized result wrapper for fallible operations. |
+| `OperationResult`, `OperationResult<T>` | [src/Core/Models/OperationResult.cs](../src/Core/Models/OperationResult.cs) | `Ok()`, `Ok(T data)`, `Fail(string msg)`, `Fail(Exception ex)`, `ErrorCode`, `I18nKey`, `CorrelationId`: Standardized result wrapper for fallible operations. |
 | `ViewModelBase` | [src/ViewModels/Common/ViewModelBase.cs](../src/ViewModels/Common/ViewModelBase.cs) | Inherits `ObservableObject`. Exposes `RunOnUI(Action)`, `IsBusy`, `OperationState`, `StatusMessage`. Mandatory for all ViewModels. |
-| `AppConstants` | [src/Core/AppConstants.cs](../src/Core/AppConstants.cs) | Single Source of Truth (SSOT) for product identity, version (`6.1.0`), codename (`Vega`), build date, copyright. |
+| `AppConstants` | [src/Core/AppConstants.cs](../src/Core/AppConstants.cs) | Single Source of Truth (SSOT) for product identity, version (`6.2.0`), codename (`Altair`), build date, copyright. |
 | `UndoManagerService` | [src/Engines/Repair/UndoManagerService.cs](../src/Engines/Repair/UndoManagerService.cs) | Manages Undo rollbacks, restores registry hives and quarantined files safely. |
 
 ### 🗄️ Infrastructure & Persistence
@@ -62,7 +62,7 @@ All engines operate completely isolated from WinUI 3, accept `CancellationToken 
 
 ---
 
-## 🖥️ 3. WinCare Pro v6.2.0 Presentation Modules (ViewModel & View)
+## 🖥️ 3. WinCare Pro Presentation Modules (8 Active Views, 16 Mapped Capabilities)
 
 | Module | ViewModel | View (XAML) |
 | :--- | :--- | :--- |

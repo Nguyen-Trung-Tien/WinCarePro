@@ -1,8 +1,8 @@
 # 🤖 WinCare Pro Suite — AI Agent Operational Directive
 
-> **Version:** v6.2.0 (Codename: Altair) | **Target Platform:** Windows 10/11 x64  
+> **Version:** v6.2.0 (Codename: Altair) • **Phase 0 Target:** v7.0.0 | **Target Platform:** Windows 10/11 x64  
 > **Core Stack:** .NET 10.0 • C# 13 • Windows App SDK (WinUI 3) • SQLite 3 WAL • CommunityToolkit.Mvvm  
-> **Deep Reference Docs:** [AI Symbol Index & Architecture Map](docs/00_AI_SYMBOL_INDEX.md) • [11 Technical Rulebooks](.agents/rules/README.md) • [11 Technical Architecture Chapters](docs/README.md) • [12 Specialized Skills](.agents/skills/README.md)
+> **Deep Reference Docs:** [AI Symbol Index & Architecture Map](docs/00_AI_SYMBOL_INDEX.md) • [12 Technical Rulebooks](.agents/rules/README.md) • [Phase 0 v7.0.0 Docs](docs/README.md) • [Specialized Skills](.agents/skills/README.md)
 
 ---
 
@@ -164,7 +164,7 @@ dotnet test --logger "console;verbosity=minimal"               # Run full test s
 - [ ] **7. Zero-Silent Catch:** No empty `catch` blocks; return `OperationResult` or log via `CrashLogger`.
 - [ ] **8. Full i18n:** Synchronized key pairs in both `vi-VN` and `en-US` dictionaries.
 - [ ] **9. Clean Memory:** Detach XAML event handlers, cleanup visual animations, dispose unmanaged resources.
-- [ ] **10. 100% Unit Tests Passed:** All 465 xUnit test cases pass (`0 Failed`); no new compiler warnings.
+- [ ] **10. 100% Unit Tests Passed:** All `WinCarePro.Tests` test cases pass (`0 Failed`); no new compiler warnings.
 - [ ] **11. Token Economy & Zero-Overwrite:** Localized diff/patching; targeted narrow line reads; reuse Core Guards.
 - [ ] **12. Native Interop:** MUST NOT use `[DllImport]`; all Win32 APIs MUST use source-generated `[LibraryImport]`.
 - [ ] **13. Test Suite Integrity:** NEVER weaken, mock away, or delete existing test cases in `WinCarePro.Tests/`.

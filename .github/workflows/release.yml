@@ -19,7 +19,7 @@ jobs:
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
       - name: Install Inno Setup
         shell: pwsh
@@ -28,12 +28,12 @@ jobs:
 
       - name: Publish portable application (win-x64)
         run: |
-          dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:PublishReadyToRun=false -o ./PublishOutputFolder
+          dotnet publish src/WinCarePro.csproj -c Release -r win-x64 -p:Platform=x64 --self-contained true -p:PublishSingleFile=false -p:PublishReadyToRun=false -o ./PublishOutputFolder
 
       - name: Copy Assets folder
         shell: pwsh
         run: |
-          Copy-Item -Path ./Assets -Destination ./PublishOutputFolder/Assets -Recurse -Force
+          Copy-Item -Path ./src/Assets -Destination ./PublishOutputFolder/Assets -Recurse -Force
 
       - name: Ensure Output directory exists
         shell: pwsh

@@ -17,13 +17,15 @@ jobs:
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
+      # NETSDK1134: a RuntimeIdentifier cannot be applied to a .sln, so target the
+      # test project (which builds src/WinCarePro.csproj via ProjectReference).
       - name: Restore dependencies
-        run: dotnet restore -r win-x64
+        run: dotnet restore WinCarePro.Tests/WinCarePro.Tests.csproj -r win-x64 -p:Platform=x64 -p:Configuration=Release
 
-      - name: Build solution
-        run: dotnet build --configuration Release -r win-x64 --no-restore
+      - name: Build projects
+        run: dotnet build WinCarePro.Tests/WinCarePro.Tests.csproj --configuration Release -r win-x64 -p:Platform=x64 --no-restore
 
       - name: Run unit tests
-        run: dotnet test WinCarePro.Tests/WinCarePro.Tests.csproj --configuration Release -r win-x64 --no-build --verbosity normal
+        run: dotnet test WinCarePro.Tests/WinCarePro.Tests.csproj --configuration Release -r win-x64 -p:Platform=x64 --no-build --logger "console;verbosity=minimal"

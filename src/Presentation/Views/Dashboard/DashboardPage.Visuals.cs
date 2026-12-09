@@ -22,42 +22,6 @@ public sealed partial class DashboardPage : Page
         if (OneClickCareBtn != null) FluidAnimationHelper.ApplyButtonPressPhysics(OneClickCareBtn);
         if (ScanSystemBtn != null) FluidAnimationHelper.ApplyButtonPressPhysics(ScanSystemBtn);
         if (OptimizeBtn != null) FluidAnimationHelper.ApplyButtonPressPhysics(OptimizeBtn);
-
-        // 3. Shimmer Specular Sweep on Primary CTA Button
-        ApplyPrimaryCtaShimmerSweep();
-    }
-
-    private void ApplyPrimaryCtaShimmerSweep()
-    {
-        if (OneClickCareBtn == null) return;
-        try
-        {
-            var visual = ElementCompositionPreview.GetElementVisual(OneClickCareBtn);
-            if (visual == null) return;
-            var compositor = visual.Compositor;
-
-            OneClickCareBtn.PointerEntered += (s, e) =>
-            {
-                try
-                {
-                    var anim = compositor.CreateScalarKeyFrameAnimation();
-                    anim.InsertKeyFrame(0.0f, 1.0f);
-                    anim.InsertKeyFrame(0.5f, 1.025f, compositor.CreateCubicBezierEasingFunction(new System.Numerics.Vector2(0.1f, 0.9f), new System.Numerics.Vector2(0.2f, 1.0f)));
-                    anim.InsertKeyFrame(1.0f, 1.0f);
-                    anim.Duration = TimeSpan.FromMilliseconds(400);
-                    visual.StartAnimation("Scale.X", anim);
-                    visual.StartAnimation("Scale.Y", anim);
-                }
-                catch (Exception pEx)
-                {
-                    CrashLogger.LogException("DashboardPage.PointerEnteredAnim", pEx);
-                }
-            };
-        }
-        catch (Exception ex)
-        {
-            CrashLogger.LogException("DashboardPage.ApplyPrimaryCtaShimmerSweep", ex);
-        }
     }
 
     private void UpdateAllCircularGauges()

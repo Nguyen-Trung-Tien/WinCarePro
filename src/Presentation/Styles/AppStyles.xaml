@@ -340,13 +340,6 @@
         <GradientStop Color="#FF00A3D9" Offset="1.0" />
     </LinearGradientBrush>
 
-    <!-- Shimmer Specular Light Sweep Gradient Mask -->
-    <LinearGradientBrush x:Key="ShimmerSweepBrush" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#00FFFFFF" Offset="0.0" />
-        <GradientStop Color="#60FFFFFF" Offset="0.5" />
-        <GradientStop Color="#00FFFFFF" Offset="1.0" />
-    </LinearGradientBrush>
-
     <!-- Flagship Primary Gradient Button Style -->
     <Style x:Key="PrimaryGradientButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource PrimaryCtaGradientBrush}" />
@@ -376,13 +369,6 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{TemplateBinding CornerRadius}">
                             <Grid>
-                                <!-- Shimmer Specular Light Sweep Overlay -->
-                                <Border x:Name="ShimmerOverlay"
-                                        Opacity="0"
-                                        CornerRadius="{TemplateBinding CornerRadius}"
-                                        Background="{StaticResource ShimmerSweepBrush}"
-                                        IsHitTestVisible="False" />
-
                                 <!-- Button Content -->
                                 <ContentPresenter x:Name="ContentPresenter"
                                     Content="{TemplateBinding Content}"
@@ -400,20 +386,17 @@
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Background" Value="{StaticResource PrimaryCtaGradientHoverBrush}" />
                                         <Setter Target="BackgroundBorder.BorderBrush" Value="#8000D2FF" />
-                                        <Setter Target="ShimmerOverlay.Opacity" Value="0.25" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Background" Value="{StaticResource PrimaryCtaGradientPressedBrush}" />
                                         <Setter Target="BackgroundBorder.BorderBrush" Value="#500072FF" />
-                                        <Setter Target="ShimmerOverlay.Opacity" Value="0.1" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Opacity" Value="0.45" />
-                                        <Setter Target="ShimmerOverlay.Opacity" Value="0" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>

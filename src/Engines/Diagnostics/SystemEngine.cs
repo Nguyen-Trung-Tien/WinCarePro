@@ -8,7 +8,9 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Win32;
+using WinCarePro.Core.Concurrency;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Core.Models;
 
 namespace WinCarePro.Engines;
 
@@ -35,7 +37,37 @@ public class SystemEngine
         }
     }
 
+    public async Task<OperationResult<bool>> RunSfcScanWithResultAsync(bool repair = false, CancellationToken cancellationToken = default)
+    {
+        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync("SFC", cancellationToken).ConfigureAwait(false);
+        if (lease == null)
+        {
+            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
+            return OperationResult<bool>.Fail(
+                $"Another maintenance task ({SystemMaintenanceMutex.Instance.ActiveOperation}) is currently running.",
+                ErrorCodes.ConflictMaintenanceBusy,
+                ErrorCodes.ToI18nKey(ErrorCodes.ConflictMaintenanceBusy));
+        }
+
+        bool ok = await RunSfcScanCoreAsync(repair, cancellationToken).ConfigureAwait(false);
+        return ok
+            ? OperationResult<bool>.Ok(true)
+            : OperationResult<bool>.Fail("SFC reported issues or failed.", ErrorCodes.InternalUnexpected);
+    }
+
     public async Task<bool> RunSfcScanAsync(bool repair = false, CancellationToken cancellationToken = default)
+    {
+        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync("SFC", cancellationToken).ConfigureAwait(false);
+        if (lease == null)
+        {
+            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
+            return false;
+        }
+
+        return await RunSfcScanCoreAsync(repair, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<bool> RunSfcScanCoreAsync(bool repair = false, CancellationToken cancellationToken = default)
     {
         string arguments = repair ? "/scannow" : "/verifyonly";
         Log($"Starting SFC tool (sfc {arguments})...");
@@ -99,7 +131,37 @@ public class SystemEngine
         }
     }
 
+    public async Task<OperationResult<bool>> RunDismWithResultAsync(string mode, CancellationToken cancellationToken = default)
+    {
+        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync($"DISM:{mode}", cancellationToken).ConfigureAwait(false);
+        if (lease == null)
+        {
+            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
+            return OperationResult<bool>.Fail(
+                $"Another maintenance task ({SystemMaintenanceMutex.Instance.ActiveOperation}) is currently running.",
+                ErrorCodes.ConflictMaintenanceBusy,
+                ErrorCodes.ToI18nKey(ErrorCodes.ConflictMaintenanceBusy));
+        }
+
+        bool ok = await RunDismCoreAsync(mode, cancellationToken).ConfigureAwait(false);
+        return ok
+            ? OperationResult<bool>.Ok(true)
+            : OperationResult<bool>.Fail("DISM reported an error.", ErrorCodes.InternalUnexpected);
+    }
+
     public async Task<bool> RunDismAsync(string mode, CancellationToken cancellationToken = default)
+    {
+        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync($"DISM:{mode}", cancellationToken).ConfigureAwait(false);
+        if (lease == null)
+        {
+            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
+            return false;
+        }
+
+        return await RunDismCoreAsync(mode, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<bool> RunDismCoreAsync(string mode, CancellationToken cancellationToken = default)
     {
         string modeClean = (mode ?? "").ToLowerInvariant().Trim();
         string arguments = modeClean switch

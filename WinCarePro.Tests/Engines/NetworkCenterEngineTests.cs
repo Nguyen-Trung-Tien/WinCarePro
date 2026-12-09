@@ -41,21 +41,6 @@ public class NetworkCenterEngineTests
     }
 
     [Fact]
-    public async Task RunSpeedTestAsync_ExecutesWithoutExceptions()
-    {
-        // Act & Assert
-        try
-        {
-            var speedResult = await _networkEngine.RunSpeedTestAsync();
-            Assert.True(speedResult >= 0);
-        }
-        catch (Exception ex)
-        {
-            Assert.Fail($"RunSpeedTestAsync threw exception: {ex.Message}");
-        }
-    }
-
-    [Fact]
     public void GetNetworkAdapters_ReturnsNonNullList()
     {
         // Act

@@ -36,53 +36,6 @@ public class NetworkHistoryService : INetworkHistoryService
         }
     }
 
-    public async Task SaveSpeedTestResultAsync(SpeedTestResult result)
-    {
-        await Task.Run(() =>
-        {
-            lock (_lock)
-            {
-                try
-                {
-                    var list = LoadList<SpeedTestResult>(SpeedHistoryPath);
-                    list.Insert(0, result);
-                    if (list.Count > 120)
-                    {
-                        list.RemoveRange(120, list.Count - 120);
-                    }
-                    SaveList(SpeedHistoryPath, list);
-                }
-                catch (Exception ex)
-                {
-                    Infrastructure.Logging.CrashLogger.LogException("NetworkHistoryService.SaveSpeedTestResultAsync", ex);
-                }
-            }
-        });
-    }
-
-    public async Task<List<SpeedTestResult>> GetSpeedTestHistoryAsync(int limit = 120)
-    {
-        return await Task.Run(() =>
-        {
-            lock (_lock)
-            {
-                try
-                {
-                    var list = LoadList<SpeedTestResult>(SpeedHistoryPath);
-                    if (list.Count > limit)
-                    {
-                        return list.GetRange(0, limit);
-                    }
-                    return list;
-                }
-                catch
-                {
-                    return new List<SpeedTestResult>();
-                }
-            }
-        });
-    }
-
     public async Task SaveDnsBenchmarkResultAsync(List<DnsServerInfo> results)
     {
         await Task.Run(() =>

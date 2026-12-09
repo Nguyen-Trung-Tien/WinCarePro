@@ -10,6 +10,7 @@
 ### 🛡️ Core Safety Guards & Interop
 | Class / Symbol | File Path | Core Responsibilities & Canonical Signatures |
 | :--- | :--- | :--- |
+| `SystemMaintenanceMutex` | [src/Core/Concurrency/SystemMaintenanceMutex.cs](../src/Core/Concurrency/SystemMaintenanceMutex.cs) | `SemaphoreSlim(1, 1)` single-writer mutex coordinating `JunkCleaner`, `AppUninstaller`, `SFC/DISM/WinSxS`; returns `CONFLICT_MAINTENANCE_BUSY`. |
 | `SafePathGuard` | [src/Core/Guards/SafePathGuard.cs](../src/Core/Guards/SafePathGuard.cs) | `bool IsSafeToDelete(string path)`: Blocks deletions of root volumes, system directories, Windows trees, Reparse Points/Symlinks. |
 | `SafeRegistryGuard` | [src/Core/Guards/SafeRegistryGuard.cs](../src/Core/Guards/SafeRegistryGuard.cs) | `bool IsSafeToDeleteKey(RegistryKey root, string subKey)`: Blocks Root Hive deletion, enforces subkey depth $\ge 3$, validates safe whitelist. |
 | `ServiceSafetyService` | [src/Infrastructure/Security/ServiceSafetyService.cs](../src/Infrastructure/Security/ServiceSafetyService.cs) | `bool IsProtectedService(string serviceName)`: Shields 45+ critical Windows infrastructure services (`RpcSs`, `WinDefend`, `CryptSvc`, ...). |
@@ -36,6 +37,7 @@
 | Class / Symbol | File Path | Core Responsibilities & Canonical Signatures |
 | :--- | :--- | :--- |
 | `TranslationManager` | [src/Infrastructure/Localization/TranslationManager.cs](../src/Infrastructure/Localization/TranslationManager.cs) | Dual-language i18n Singleton. Manages dictionaries in [TranslationManager.Translations.cs](../src/Infrastructure/Localization/TranslationManager.Translations.cs). |
+| `TelemetryHubService` | [src/Infrastructure/Services/TelemetryHubService.cs](../src/Infrastructure/Services/TelemetryHubService.cs) | Unified single-source telemetry poller for Dashboard and Desktop HUD Widget; throttles cadence when window is inactive or hidden in Tray. |
 | `ThemeManager` | [src/Infrastructure/Services/ThemeManager.cs](../src/Infrastructure/Services/ThemeManager.cs) | Manages Aura Glass themes (Light, Dark, Windows Default, Mica Alt backdrop). |
 | `IconCacheService` | [src/Infrastructure/Caching/IconCacheService.cs](../src/Infrastructure/Caching/IconCacheService.cs) | Caches Win32/UWP application shell icons to eliminate disk I/O bottlenecks and GDI handle leaks. |
 | `NavigationService` | [src/Core/Interfaces/IDialogService.cs](../src/Core/Interfaces/IDialogService.cs) | Manages WinUI 3 dialog and navigation services. |
@@ -53,7 +55,12 @@ All engines operate completely isolated from WinUI 3, accept `CancellationToken 
 | `RegistryBackupEngine` | [src/Engines/Repair/RegistryBackupEngine.cs](../src/Engines/Repair/RegistryBackupEngine.cs) | Automated registry hive backups and restore point tracking; shielded by `SafeRegistryGuard`. |
 | `HardwareDriverEngine` | [src/Engines/Repair/HardwareDriverEngine.cs](../src/Engines/Repair/HardwareDriverEngine.cs) | Hardware specs, hardware telemetry, and device driver package backups via `pnputil.exe` and `dism.exe`. |
 | `UninstallEngine` | [src/Engines/Repair/UninstallEngine.cs](../src/Engines/Repair/UninstallEngine.cs) | App inventory detection, deep clean uninstallation with file/registry residual sweeps. |
-| `NetworkEngine` | [src/Engines/Monitoring/NetworkEngine.cs](../src/Engines/Monitoring/NetworkEngine.cs) | Bandwidth benchmarking, DNS benchmark/repair, TCP/IP stack resets, DoH configurations via `ProcessRunner`. |
+| `NetworkEngine` | [src/Engines/Monitoring/NetworkEngine.cs](../src/Engines/Monitoring/NetworkEngine.cs) | Live monitor, Ping, DNS benchmark/repair, TCP/IP stack resets, DoH configurations via `ProcessRunner` (SpeedTest removed in Phase 6). |
+| `DiskAnalyzerEngine` | [src/Engines/Diagnostics/DiskAnalyzerEngine.cs](../src/Engines/Diagnostics/DiskAnalyzerEngine.cs) | Drive space & top-level folder size analyzer with `CancellationToken` & ReparsePoint safety. |
+| `SmartHealthEngine` | [src/Engines/Diagnostics/SmartHealthEngine.cs](../src/Engines/Diagnostics/SmartHealthEngine.cs) | Physical drive & S.M.A.R.T PredictFailure inspection via WMI. |
+| `StartupEngine` | [src/Engines/Optimization/StartupEngine.cs](../src/Engines/Optimization/StartupEngine.cs) | Windows Startup Impact reader & `StartupApproved` toggle. |
+| `ServicesEngine` | [src/Engines/Optimization/ServicesEngine.cs](../src/Engines/Optimization/ServicesEngine.cs) | Windows Services manager guarded by `ServiceSafetyService`. |
+| `DefenderPrivacyEngine` | [src/Engines/Security/DefenderPrivacyEngine.cs](../src/Engines/Security/DefenderPrivacyEngine.cs) | Windows Defender status & privacy telemetry controls. |
 | `ProcessService` | [src/Engines/Monitoring/ProcessService.cs](../src/Engines/Monitoring/ProcessService.cs) | Active process management, memory working set trimming, thread prioritization. |
 | `SmartFixService` | [src/Engines/Repair/SmartFixService.cs](../src/Engines/Repair/SmartFixService.cs) | Unified smart repair orchestrator combining junk purge, network stack fix, SFC/DISM repairs. |
 | `SoftwareUpdaterEngine`| [src/Engines/Repair/SoftwareUpdaterEngine.cs](../src/Engines/Repair/SoftwareUpdaterEngine.cs) | Detects and downloads updates for software packages with signature verification. |
@@ -62,19 +69,17 @@ All engines operate completely isolated from WinUI 3, accept `CancellationToken 
 
 ---
 
-## 🖥️ 3. WinCare Pro Presentation Modules (8 Active Views, 16 Mapped Capabilities)
+## 🖥️ 3. WinCare Pro Presentation Modules (6 Core + 1 Settings Workspaces)
 
-| Module | ViewModel | View (XAML) |
+| Workspace | ViewModel(s) | View (XAML) |
 | :--- | :--- | :--- |
-| **Dashboard** | [src/ViewModels/Modules/Dashboard/DashboardViewModel.cs](../src/ViewModels/Modules/Dashboard/DashboardViewModel.cs) | [src/Presentation/Views/Dashboard/DashboardPage.xaml](../src/Presentation/Views/Dashboard/DashboardPage.xaml) |
-| **System Cleaner** | [src/ViewModels/Modules/Cleaner/CleanerViewModel.cs](../src/ViewModels/Modules/Cleaner/CleanerViewModel.cs) | [src/Presentation/Views/Cleaner/JunkPage.xaml](../src/Presentation/Views/Cleaner/JunkPage.xaml) |
-| **Deep Junk Cleaner** | [src/ViewModels/Modules/Cleaner/JunkViewModel.cs](../src/ViewModels/Modules/Cleaner/JunkViewModel.cs) | [src/Presentation/Views/Cleaner/JunkPage.xaml](../src/Presentation/Views/Cleaner/JunkPage.xaml) |
-| **App Manager** | [src/ViewModels/Modules/Uninstall/UninstallViewModel.cs](../src/ViewModels/Modules/Uninstall/UninstallViewModel.cs) | [src/Presentation/Views/Uninstall/UninstallPage.xaml](../src/Presentation/Views/Uninstall/UninstallPage.xaml) |
-| **Software Updater** | [src/ViewModels/Modules/Updates/UpdaterViewModel.cs](../src/ViewModels/Modules/Updates/UpdaterViewModel.cs) | [src/Presentation/Views/Updates/UpdaterPage.xaml](../src/Presentation/Views/Updates/UpdaterPage.xaml) |
-| **Network Center** | [src/ViewModels/Modules/Network/NetworkViewModel.cs](../src/ViewModels/Modules/Network/NetworkViewModel.cs) | [src/Presentation/Views/Network/NetworkPage.xaml](../src/Presentation/Views/Network/NetworkPage.xaml) |
-| **System Repair** | [src/ViewModels/Modules/Repair/RepairViewModel.cs](../src/ViewModels/Modules/Repair/RepairViewModel.cs) | [src/Presentation/Views/Repair/RepairPage.xaml](../src/Presentation/Views/Repair/RepairPage.xaml) |
-| **Notifications** | [src/ViewModels/Modules/Notifications/NotificationViewModel.cs](../src/ViewModels/Modules/Notifications/NotificationViewModel.cs) | [src/Presentation/Views/Notifications/NotificationPage.xaml](../src/Presentation/Views/Notifications/NotificationPage.xaml) |
-| **Settings & Guides**| [src/ViewModels/Modules/Settings/SettingsViewModel.cs](../src/ViewModels/Modules/Settings/SettingsViewModel.cs) | [src/Presentation/Views/Settings/SettingsPage.xaml](../src/Presentation/Views/Settings/SettingsPage.xaml) |
+| **1. Dashboard & Health Advisor** | [DashboardViewModel.cs](../src/ViewModels/Modules/Dashboard/DashboardViewModel.cs) | [DashboardPage.xaml](../src/Presentation/Views/Dashboard/DashboardPage.xaml) |
+| **2. Cleanup & Disk** | `JunkViewModel`, `DiskAnalyzerViewModel`, `SmartHealthViewModel` | [CleanupDiskPage.xaml](../src/Presentation/Views/CleanupDiskPage.xaml) |
+| **3. Apps & Updates** | `UninstallViewModel`, `UpdaterViewModel` | [AppsUpdatesPage.xaml](../src/Presentation/Views/AppsUpdatesPage.xaml) |
+| **4. Startup & Services** | `StartupViewModel`, `ServicesViewModel` | [StartupServicesPage.xaml](../src/Presentation/Views/StartupServicesPage.xaml) |
+| **5. System Repair** | [RepairViewModel.cs](../src/ViewModels/Modules/Repair/RepairViewModel.cs) | [RepairPage.xaml](../src/Presentation/Views/Repair/RepairPage.xaml) |
+| **6. Network & Privacy** | `NetworkViewModel`, `DefenderPrivacyViewModel` | [NetworkPrivacyPage.xaml](../src/Presentation/Views/NetworkPrivacyPage.xaml) |
+| **7. Settings & Audit Logs** | [SettingsViewModel.cs](../src/ViewModels/Modules/Settings/SettingsViewModel.cs) | [SettingsPage.xaml](../src/Presentation/Views/Settings/SettingsPage.xaml) |
 
 ---
 

@@ -288,11 +288,11 @@ public sealed partial class MainPage : Page
             string? activeSubTag = curType.Name switch
             {
                 nameof(DashboardPage) => "Dashboard",
-                nameof(JunkPage) => "Cleaner",
-                nameof(UninstallPage) => "Uninstall",
-                nameof(UpdaterPage) => "Updater",
-                nameof(NetworkPage) => "Network",
+                nameof(CleanupDiskPage) or nameof(JunkPage) => "CleanupDisk",
+                nameof(AppsUpdatesPage) or nameof(UninstallPage) or nameof(UpdaterPage) => "AppsUpdates",
+                nameof(StartupServicesPage) => "StartupServices",
                 nameof(RepairPage) => "Repair",
+                nameof(NetworkPrivacyPage) or nameof(NetworkPage) => "NetworkPrivacy",
                 nameof(SettingsPage) => "Settings",
                 _ => null
             };
@@ -381,33 +381,67 @@ public sealed partial class MainPage : Page
 
     private void NavigateToPage(string tag)
     {
-        Type? pageType = tag.ToLower() switch
+        string raw = (tag ?? string.Empty).Trim().ToLowerInvariant();
+        string baseTag = raw;
+        string? subTab = null;
+
+        int colonIdx = raw.IndexOf(':');
+        if (colonIdx > 0)
         {
-            "dashboard" => typeof(DashboardPage),
-            "cleaner" => typeof(JunkPage),
-            "junk" => typeof(JunkPage),
-            "uninstall" => typeof(UninstallPage),
-            "network" => typeof(NetworkPage),
-            "repair" => typeof(RepairPage),
-            "updater" => typeof(UpdaterPage),
-            "settings" => typeof(SettingsPage),
-            "notification" => typeof(NotificationPage),
-            _ => null
+            baseTag = raw.Substring(0, colonIdx);
+            subTab = raw.Substring(colonIdx + 1);
+        }
+
+        (Type? pageType, string? defaultSubTab) = baseTag switch
+        {
+            "dashboard" => (typeof(DashboardPage), null),
+            "cleanupdisk" => (typeof(CleanupDiskPage), "junk"),
+            "cleaner" or "junk" => (typeof(CleanupDiskPage), "junk"),
+            "disk" or "diskanalyzer" => (typeof(CleanupDiskPage), "disk"),
+            "smart" => (typeof(CleanupDiskPage), "smart"),
+            "appsupdates" => (typeof(AppsUpdatesPage), "uninstall"),
+            "uninstall" => (typeof(AppsUpdatesPage), "uninstall"),
+            "updater" => (typeof(AppsUpdatesPage), "updater"),
+            "startupservices" => (typeof(StartupServicesPage), "startup"),
+            "startup" => (typeof(StartupServicesPage), "startup"),
+            "services" => (typeof(StartupServicesPage), "services"),
+            "repair" => (typeof(RepairPage), null),
+            "networkprivacy" => (typeof(NetworkPrivacyPage), "network"),
+            "network" => (typeof(NetworkPrivacyPage), "network"),
+            "privacy" or "defender" => (typeof(NetworkPrivacyPage), "privacy"),
+            "settings" => (typeof(SettingsPage), null),
+            "notification" => (typeof(NotificationPage), null),
+            _ => (null, null)
         };
+
+        string? resolvedSubTab = subTab ?? defaultSubTab;
 
         if (pageType != null)
         {
-            if (ContentFrame.CurrentSourcePageType == pageType) return;
+            if (ContentFrame.CurrentSourcePageType == pageType)
+            {
+                SwitchSubTabOnActivePage(ContentFrame.Content, resolvedSubTab);
+                return;
+            }
 
             var guard = GetActiveDirtyStateGuard();
             if (guard != null && guard.HasUnsavedChanges)
             {
-                _ = NavigateWithDirtyGuardAsync(tag, pageType, guard);
+                _ = NavigateWithDirtyGuardAsync(baseTag, pageType, guard);
                 return;
             }
 
-            ExecuteNavigation(tag, pageType);
+            ExecuteNavigation(baseTag, pageType, resolvedSubTab);
         }
+    }
+
+    private static void SwitchSubTabOnActivePage(object? content, string? subTab)
+    {
+        if (string.IsNullOrWhiteSpace(subTab)) return;
+        if (content is CleanupDiskPage cd) cd.SelectTab(subTab);
+        else if (content is AppsUpdatesPage au) au.SelectTab(subTab);
+        else if (content is StartupServicesPage ss) ss.SelectTab(subTab);
+        else if (content is NetworkPrivacyPage np) np.SelectTab(subTab);
     }
 
     private async System.Threading.Tasks.Task NavigateWithDirtyGuardAsync(string tag, Type pageType, ViewModels.IDirtyStateGuard guard)
@@ -421,7 +455,7 @@ public sealed partial class MainPage : Page
         ExecuteNavigation(tag, pageType);
     }
 
-    private void ExecuteNavigation(string tag, Type pageType)
+    private void ExecuteNavigation(string tag, Type pageType, object? parameter = null)
     {
         // Senior Optimization: Release memory, event listeners, and timers of previously active page
         CleanupActivePage();
@@ -431,11 +465,11 @@ public sealed partial class MainPage : Page
             if (_animationsEnabled)
             {
                 var transition = new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo();
-                ContentFrame.Navigate(pageType, null, transition);
+                ContentFrame.Navigate(pageType, parameter, transition);
             }
             else
             {
-                ContentFrame.Navigate(pageType, null, new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
+                ContentFrame.Navigate(pageType, parameter, new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
             }
 
             // Set header text using the centralized UpdateHeader method
@@ -570,13 +604,13 @@ public sealed partial class MainPage : Page
 
     public void UpdateExperienceMode(bool isPro)
     {
-        // WinCare Pro v6.0.0 Streamlined Navigation Architecture
+        // WinCare Pro v7.0.0 Lean 6+1 Workspaces
         if (NavDashboard != null) NavDashboard.Visibility = Visibility.Visible;
-        if (NavCleaner != null) NavCleaner.Visibility = Visibility.Visible;
-        if (NavUninstall != null) NavUninstall.Visibility = Visibility.Visible;
-        if (NavUpdater != null) NavUpdater.Visibility = Visibility.Visible;
-        if (NavNetwork != null) NavNetwork.Visibility = Visibility.Visible;
+        if (NavCleanupDisk != null) NavCleanupDisk.Visibility = Visibility.Visible;
+        if (NavAppsUpdates != null) NavAppsUpdates.Visibility = Visibility.Visible;
+        if (NavStartupServices != null) NavStartupServices.Visibility = Visibility.Visible;
         if (NavRepair != null) NavRepair.Visibility = Visibility.Visible;
+        if (NavNetworkPrivacy != null) NavNetworkPrivacy.Visibility = Visibility.Visible;
         if (NavSettings != null) NavSettings.Visibility = Visibility.Visible;
 
         if (ContentFrame.Content is DashboardPage dbPage)

@@ -1,0 +1,45 @@
+<Page
+    x:Class="WinCarePro.Views.AppsUpdatesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:WinCarePro.Presentation.Controls"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <Grid Padding="20,12,20,20" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            Title="{Binding Source='Apps &amp; Updates', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='App Uninstaller &amp; Software Updater (winget)', Converter={StaticResource TranslationConverter}}"
+            IconGlyph="&#xE71D;" />
+
+        <Border Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="10" Padding="4" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+            <Grid ColumnSpacing="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="BtnTabUninstall" Grid.Column="0" Click="OnTabUninstallClick" Style="{StaticResource VibrantPrimaryButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                    <TextBlock Text="{Binding Source='App Uninstaller', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="12"/>
+                </Button>
+                <Button x:Name="BtnTabUpdater" Grid.Column="1" Click="OnTabUpdaterClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                    <TextBlock Text="{Binding Source='Software Updater (winget)', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Frame x:Name="UninstallFrame" Visibility="Visible"/>
+            <Frame x:Name="UpdaterFrame" Visibility="Collapsed"/>
+        </Grid>
+    </Grid>
+</Page>

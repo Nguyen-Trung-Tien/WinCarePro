@@ -13,6 +13,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 
 using WinCarePro.Database;
+using WinCarePro.Infrastructure.Services;
 using WinCarePro.Services;
 using WinCarePro.Services.Contracts;
 using WinCarePro.Services.Implementations;
@@ -325,6 +326,9 @@ public sealed partial class MainWindow : Window
         try
         {
             ThemeManager.Instance.SetWindowActive(isActive);
+            var telemetryHub = App.Services?.GetService<TelemetryHubService>();
+            if (isActive) telemetryHub?.SetTrayHidden(false);
+            telemetryHub?.SetWindowActive(isActive);
             if (TitleBarGrid != null)
             {
                 TitleBarGrid.Opacity = isActive ? 1.0 : 0.72;
@@ -344,11 +348,6 @@ public sealed partial class MainWindow : Window
                 {
                     TitleBarBottomBorder.Background = bBrush;
                 }
-            }
-            if (AmbientAuraMesh != null && AmbientAuraMesh.Visibility == Visibility.Visible)
-            {
-                double activeOpacity = ThemeManager.Instance.IsDark ? 0.12 : 0.06;
-                AmbientAuraMesh.Opacity = isActive ? activeOpacity : 0.03;
             }
             if (!isActive && RootGrid != null && (!ThemeManager.Instance.IsTransparencyEnabled || string.Equals(CurrentBackdropType, "solid", StringComparison.OrdinalIgnoreCase)))
             {
@@ -698,6 +697,7 @@ public sealed partial class MainWindow : Window
             {
                 this.AppWindow.Hide();
                 InitializeTrayIcon();
+                App.Services?.GetService<TelemetryHubService>()?.SetTrayHidden(true);
 
                 // Immediately reclaim background working set memory (Rule 04: <= 15MB)
                 Task.Run(() => TrimProcessMemory());
@@ -835,7 +835,7 @@ public sealed partial class MainWindow : Window
             _ => Services.Contracts.NotificationSeverity.Info
         };
 
-        var notificationService = App.Services.GetService<Services.Contracts.INotificationService>();
+        var notificationService = App.Services?.GetService<Services.Contracts.INotificationService>();
         if (notificationService != null)
         {
             System.Collections.Generic.List<Services.Contracts.NotificationAction>? actions = null;
@@ -926,7 +926,7 @@ public sealed partial class MainWindow : Window
             };
         }
 
-        var notificationService = App.Services.GetService<Services.Contracts.INotificationService>();
+        var notificationService = App.Services?.GetService<Services.Contracts.INotificationService>();
         if (notificationService != null)
         {
             notificationService.EnqueueNotification(title, message, severity, actions, saveToDb: false);
@@ -1020,11 +1020,12 @@ public sealed partial class MainWindow : Window
         ExitPowerFlyout.Hide();
         this.AppWindow.Hide();
         InitializeTrayIcon();
+        App.Services?.GetService<TelemetryHubService>()?.SetTrayHidden(true);
 
         // Immediately reclaim background working set memory
         Task.Run(() => TrimProcessMemory());
 
-        var notificationService = App.Services.GetService<Services.Contracts.INotificationService>();
+        var notificationService = App.Services?.GetService<Services.Contracts.INotificationService>();
         notificationService?.ShowToast("WinCare Pro Running", "Application is minimized to the system tray.", Services.Contracts.NotificationSeverity.Info);
     }
 
@@ -1062,7 +1063,7 @@ public sealed partial class MainWindow : Window
         {
             mp.NavigateToPageExternal("Dashboard");
         }
-        var notificationService = App.Services.GetService<Services.Contracts.INotificationService>();
+        var notificationService = App.Services?.GetService<Services.Contracts.INotificationService>();
         notificationService?.ShowToast("CPU Telemetry Monitor", "Showing real-time CPU & System performance overview.", Services.Contracts.NotificationSeverity.Info);
     }
 
@@ -1072,7 +1073,7 @@ public sealed partial class MainWindow : Window
         {
             mp.NavigateToPageExternal("Dashboard");
         }
-        var notificationService = App.Services.GetService<Services.Contracts.INotificationService>();
+        var notificationService = App.Services?.GetService<Services.Contracts.INotificationService>();
         notificationService?.ShowToast("RAM Telemetry Monitor".T(), "Showing real-time memory metrics on the Dashboard.".T(), Services.Contracts.NotificationSeverity.Info);
     }
 
@@ -1102,11 +1103,6 @@ public sealed partial class MainWindow : Window
         DispatcherQueue?.TryEnqueue(() =>
         {
             bool allowMotion = !ThemeManager.Instance.IsReducedMotion;
-            if (AmbientAuraMesh != null)
-            {
-                bool showMesh = allowMotion && ThemeManager.Instance.IsTransparencyEnabled;
-                AmbientAuraMesh.Visibility = showMesh ? Visibility.Visible : Visibility.Collapsed;
-            }
             if (RootFrame?.Content is MainPage mainPage)
             {
                 mainPage.ApplyAnimationsEnabled(allowMotion);

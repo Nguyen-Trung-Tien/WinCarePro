@@ -172,14 +172,13 @@ public partial class DashboardViewModel
                 break;
 
             case DashboardScanMode.RegistryAndDiskHealth:
-                ModeHeaderTitle = "Registry & Disk S.M.A.R.T Health".T();
-                ModeHeaderSubtitle = "Inspect safe orphan registry entries and physical drive S.M.A.R.T telemetry.".T();
+                ModeHeaderTitle = "Disk S.M.A.R.T Health".T();
+                ModeHeaderSubtitle = "Inspect physical drive S.M.A.R.T telemetry and thermal operating status.".T();
                 ModeHeaderGlyph = "\uEDA2";
-                ModeActionFixButtonText = "Clean Registry & Health Check".T();
-                ModeDeepNavTarget = "registry";
-                ModeDeepNavButtonText = "Open Registry Doctor".T();
+                ModeActionFixButtonText = "Check Disk S.M.A.R.T Health".T();
+                ModeDeepNavTarget = "smart";
+                ModeDeepNavButtonText = "Open S.M.A.R.T Monitor".T();
 
-                ModeSubCategories.Add(new DashboardSubCategoryItem { Id = "orphan_reg", NameKey = "Orphan Registry Keys", DescriptionKey = "Missing COM/CLSID, invalid paths & uninstalls", IconGlyph = "\uE74C" });
                 ModeSubCategories.Add(new DashboardSubCategoryItem { Id = "disk_smart", NameKey = "Drive S.M.A.R.T Wear Status", DescriptionKey = "PredictFailure and physical storage health", IconGlyph = "\uEDA2" });
                 ModeSubCategories.Add(new DashboardSubCategoryItem { Id = "disk_temp", NameKey = "Drive Active Temperature", DescriptionKey = "Thermal operating limits of internal disks", IconGlyph = "\uE9CA" });
                 break;
@@ -468,9 +467,9 @@ public partial class DashboardViewModel
     {
         RunOnUI(() =>
         {
-            ModeCurrentModuleName = "Scanning Orphan Registry Entries...".T();
-            ModeScanStatus = "Verifying safe registry keys...".T();
-            ModeScanProgress = 20;
+            ModeCurrentModuleName = "Inspecting Drive S.M.A.R.T Telemetry...".T();
+            ModeScanStatus = "Reading physical drive health & temperature...".T();
+            ModeScanProgress = 25;
         });
 
         await Task.Run(() =>

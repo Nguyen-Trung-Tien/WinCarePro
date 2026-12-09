@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Media;
 using WinCarePro.Core.Interop;
 using WinCarePro.Database;
 using WinCarePro.Infrastructure.Logging;
+using WinCarePro.Infrastructure.Services;
 using WinCarePro.Services;
 using WinCarePro.Services.Implementations;
 using WinRT.Interop;
@@ -131,15 +132,44 @@ public sealed partial class DesktopHudWindow : Window
     {
         if (_isClosed) return;
         AppWindow?.Show();
-        StartTelemetryTimer();
-        UpdateTelemetry();
+        var hub = App.Services?.GetService<TelemetryHubService>();
+        if (hub != null)
+        {
+            hub.SnapshotUpdated -= OnHubSnapshotUpdated;
+            hub.SnapshotUpdated += OnHubSnapshotUpdated;
+            hub.SetHudVisible(true);
+            hub.Start();
+            OnHubSnapshotUpdated(hub.LatestSnapshot);
+        }
+        else
+        {
+            StartTelemetryTimer();
+            UpdateTelemetry();
+        }
     }
 
     public void HideHud()
     {
         if (_isClosed) return;
         AppWindow?.Hide();
+        var hub = App.Services?.GetService<TelemetryHubService>();
+        if (hub != null)
+        {
+            hub.SnapshotUpdated -= OnHubSnapshotUpdated;
+            hub.SetHudVisible(false);
+        }
         StopTelemetryTimer();
+    }
+
+    private void OnHubSnapshotUpdated(TelemetrySnapshot snapshot)
+    {
+        if (_isClosed || !IsHudVisible) return;
+        DispatcherQueue?.TryEnqueue(() =>
+        {
+            if (_isClosed) return;
+            if (HudCpuText != null) HudCpuText.Text = $"{snapshot.CpuPercent:F0}%";
+            if (HudRamText != null) HudRamText.Text = $"{snapshot.RamPercent:F0}%";
+        });
     }
 
     private void StartTelemetryTimer()
@@ -246,34 +276,16 @@ public sealed partial class DesktopHudWindow : Window
 
         try
         {
-            int trimmed = await Task.Run(() =>
+            var netEngine = App.Services?.GetService<Engines.NetworkEngine>();
+            if (netEngine != null)
             {
-                int count = 0;
-                foreach (var proc in Process.GetProcesses())
-                {
-                    ct.ThrowIfCancellationRequested();
-                    try
-                    {
-                        if (proc.SessionId > 0 && proc.Id > 4)
-                        {
-                            if (NativeApi.EmptyWorkingSet(proc.Handle)) count++;
-                        }
-                    }
-                    catch
-                    {
-                        // Protected/system process access denied is expected for standard user
-                    }
-                    finally
-                    {
-                        proc.Dispose();
-                    }
-                }
-                return count;
-            }, ct);
+                await netEngine.FlushDnsAsync().ConfigureAwait(false);
+            }
+            MainWindow.TrimProcessMemory();
 
             var audit = App.Services?.GetService<AuditLogService>();
-            audit?.LogAction("HUD", "QuickBoost", "WorkingSet", "Success", $"Trimmed {trimmed} processes");
-            Services.Implementations.AuditLogService.RecordAudit("DesktopHud", "QuickBoost", "WorkingSet", "Success", "STANDARD_USER");
+            audit?.LogAction("HUD", "QuickCare", "DnsAndSelfTrim", "Success", "Flushed DNS and trimmed WinCare working set");
+            Services.Implementations.AuditLogService.RecordAudit("DesktopHud", "QuickCare", "DnsAndSelfTrim", "Success", "STANDARD_USER");
             UpdateTelemetry();
         }
         catch (OperationCanceledException)

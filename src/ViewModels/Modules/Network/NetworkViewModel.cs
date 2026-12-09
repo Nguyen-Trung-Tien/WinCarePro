@@ -250,7 +250,6 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
     public bool IsConnectionsEmpty => Connections.Count == 0 && !_isLoadingConnections;
     public bool IsDnsServersEmpty => DnsServers.Count == 0 && !IsBusy;
     public bool IsAdaptersEmpty => Adapters.Count == 0 && !IsBusy;
-    public bool IsSpeedTesting => IsBusy && SpeedTestPhase != "Ready" && SpeedTestPhase != "Completed";
     public bool IsBenchmarkingDns => IsBusy && _dnsCts != null && !_dnsCts.IsCancellationRequested;
     public int ActiveConnectionsCount => Connections.Count;
 
@@ -323,8 +322,6 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
             {
                 _downloadSpeedMbps = v;
                 OnPropertyChanged(nameof(DownloadSpeed));
-                OnPropertyChanged(nameof(DisplaySpeed));
-                OnPropertyChanged(nameof(DisplaySpeedLabel));
             }, value);
         }
     }
@@ -338,8 +335,6 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
             {
                 _uploadSpeedMbps = v;
                 OnPropertyChanged(nameof(UploadSpeed));
-                OnPropertyChanged(nameof(DisplaySpeed));
-                OnPropertyChanged(nameof(DisplaySpeedLabel));
             }, value);
         }
     }
@@ -351,7 +346,6 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         {
             _downloadSpeed = value;
             OnPropertyChanged(nameof(DownloadSpeed));
-            OnPropertyChanged(nameof(DisplaySpeed));
         }
     }
 
@@ -362,107 +356,8 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         {
             _uploadSpeed = value;
             OnPropertyChanged(nameof(UploadSpeed));
-            OnPropertyChanged(nameof(DisplaySpeed));
         }
     }
-
-    private string _speedTestPhase = "Ready";
-    public string SpeedTestPhase
-    {
-        get => _speedTestPhase.T();
-        set => SetPropertyOnUI(() => _speedTestPhase, v => _speedTestPhase = v, value);
-    }
-
-    public double DisplaySpeed
-    {
-        get
-        {
-            if (IsBusy)
-            {
-                if (SpeedProgress > 52) return UploadSpeed;
-                if (SpeedProgress > 8) return DownloadSpeed;
-                return LatencyMs;
-            }
-            return DownloadSpeed > 0 ? DownloadSpeed : 0.0;
-        }
-    }
-
-    public string DisplaySpeedLabel
-    {
-        get
-        {
-            if (IsBusy)
-            {
-                if (SpeedProgress > 52) return "UPLOAD".T();
-                if (SpeedProgress > 8) return "DOWNLOAD".T();
-                return "PING".T();
-            }
-            return DownloadSpeed > 0 ? "PEAK DOWNLOAD".T() : "READY".T();
-        }
-    }
-
-    private static Microsoft.UI.Xaml.Media.Brush? _purpleBrush;
-    private static Microsoft.UI.Xaml.Media.Brush? _greenBrush;
-    private static Microsoft.UI.Xaml.Media.Brush? _cyanBrush;
-
-    private static Microsoft.UI.Xaml.Media.Brush? _purpleBadgeBrush;
-    private static Microsoft.UI.Xaml.Media.Brush? _greenBadgeBrush;
-    private static Microsoft.UI.Xaml.Media.Brush? _cyanBadgeBrush;
-
-    public Microsoft.UI.Xaml.Media.Brush? SpeedPhaseAccentBrush
-    {
-        get
-        {
-            try
-            {
-                _purpleBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 139, 92, 246));
-                _greenBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 16, 185, 129));
-                _cyanBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 6, 182, 212));
-
-                if (IsBusy)
-                {
-                    if (SpeedProgress > 52) return _purpleBrush;   // UPLOAD -> Electric Purple
-                    if (SpeedProgress > 8) return _greenBrush;    // DOWNLOAD -> Emerald Green
-                    return _cyanBrush;                            // PING -> Neon Cyan
-                }
-                return DownloadSpeed > 0 ? _greenBrush : _purpleBrush;
-            }
-            catch
-            {
-                return null;
-            }
-        }
-    }
-
-    public Microsoft.UI.Xaml.Media.Brush? SpeedPhaseBadgeBgBrush
-    {
-        get
-        {
-            try
-            {
-                _purpleBadgeBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 139, 92, 246));
-                _greenBadgeBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 16, 185, 129));
-                _cyanBadgeBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 6, 182, 212));
-
-                if (IsBusy)
-                {
-                    if (SpeedProgress > 52) return _purpleBadgeBrush;
-                    if (SpeedProgress > 8) return _greenBadgeBrush;
-                    return _cyanBadgeBrush;
-                }
-                return DownloadSpeed > 0 ? _greenBadgeBrush : _purpleBadgeBrush;
-            }
-            catch
-            {
-                return null;
-            }
-        }
-    }
-
-    public bool HasSpeedTestHistory => SpeedTestHistory.Count > 0;
-    public bool HasNoSpeedTestHistory => SpeedTestHistory.Count == 0;
-
-    public ObservableCollection<SpeedTestResult> SpeedTestHistory { get; } = new();
 
     public NetworkViewModel(INetworkService engine, INetworkHistoryService historyService, INotificationService notificationService)
     {
@@ -523,18 +418,9 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         InitializeFluentCore();
         _ = LoadActiveConnectionsAsync();
         _ = RunDiagnosticsAsync();
-        _ = LoadHistoryAsync();
         _ = InitializeDohAsync();
 
         IsBusy = false;
-        if (SpeedTestPhase != "Completed")
-        {
-            SpeedTestPhase = "Ready";
-        }
-        OnPropertyChanged(nameof(DisplaySpeed));
-        OnPropertyChanged(nameof(DisplaySpeedLabel));
-        OnPropertyChanged(nameof(SpeedPhaseAccentBrush));
-        OnPropertyChanged(nameof(SpeedPhaseBadgeBgBrush));
 
         // Zero-Bloat On-Demand: Background polling loops eliminated in favor of strictly on-demand telemetry.
     }
@@ -558,14 +444,6 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
         }
         CancelDnsBenchmark();
         IsBusy = false;
-        if (SpeedTestPhase != "Completed")
-        {
-            SpeedTestPhase = "Ready";
-        }
-        OnPropertyChanged(nameof(DisplaySpeed));
-        OnPropertyChanged(nameof(DisplaySpeedLabel));
-        OnPropertyChanged(nameof(SpeedPhaseAccentBrush));
-        OnPropertyChanged(nameof(SpeedPhaseBadgeBgBrush));
     }
 
     public void Dispose() => Cleanup();

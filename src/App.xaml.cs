@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.Extensions.DependencyInjection;
+using WinCarePro.Infrastructure.Services;
 using WinCarePro.Services.Contracts;
 using WinCarePro.Services.Implementations;
 using WinCarePro.ViewModels;
@@ -132,6 +133,7 @@ public partial class App : Application
         services.AddSingleton<IconCacheService>();
         services.AddSingleton<ServiceSafetyService>();
         services.AddSingleton<AuditLogService>();
+        services.AddSingleton<TelemetryHubService>();
         services.AddSingleton<Core.Interfaces.ISecretStore, Infrastructure.Security.DpapiSecretStore>();
         services.AddSingleton<Core.Interfaces.IBackgroundTaskRunner, Infrastructure.Services.BackgroundTaskRunner>();
 
@@ -144,12 +146,22 @@ public partial class App : Application
         services.AddSingleton<Engines.NetworkEngine>();
         services.AddSingleton<Engines.SystemEngine>();
         services.AddSingleton<Engines.UninstallEngine>();
+        services.AddSingleton<Engines.DiskAnalyzerEngine>();
+        services.AddSingleton<Engines.SmartHealthEngine>();
+        services.AddSingleton<Engines.StartupEngine>();
+        services.AddSingleton<Engines.ServicesEngine>();
+        services.AddSingleton<Engines.DefenderPrivacyEngine>();
 
         // Register ViewModels
         services.AddTransient<DashboardViewModel>();
         services.AddTransient<CleanerViewModel>();
         services.AddTransient<NetworkViewModel>();
         services.AddTransient<JunkViewModel>();
+        services.AddTransient<DiskAnalyzerViewModel>();
+        services.AddTransient<SmartHealthViewModel>();
+        services.AddTransient<StartupViewModel>();
+        services.AddTransient<ServicesViewModel>();
+        services.AddTransient<DefenderPrivacyViewModel>();
         services.AddTransient<UninstallViewModel>();
         services.AddTransient<RepairViewModel>();
         services.AddTransient<UpdaterViewModel>();

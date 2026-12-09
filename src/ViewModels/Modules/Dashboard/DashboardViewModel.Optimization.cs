@@ -379,8 +379,7 @@ public partial class DashboardViewModel
 
         try
         {
-            GC.Collect(2, GCCollectionMode.Aggressive, true, true);
-            GC.WaitForPendingFinalizers();
+            await Task.Run(() => MainWindow.TrimProcessMemory()).ConfigureAwait(false);
             
             var (_, ram) = GetSystemResourceUsage();
             

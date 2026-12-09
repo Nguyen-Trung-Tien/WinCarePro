@@ -38,47 +38,47 @@
             </NavigationView.PaneFooter>
 
             <NavigationView.MenuItems>
-                <!-- WINCARE PRO V6.0.0 STREAMLINED CORE SUITE -->
-                <NavigationViewItem x:Name="NavDashboard" Tag="Dashboard" Content="Dashboard" Visibility="Visible" AutomationProperties.Name="Dashboard" AutomationProperties.HelpText="Overview of system health, hardware telemetry, and one-click quick boost.">
+                <!-- WINCARE PRO V7.0.0 LEAN 6 + 1 WORKSPACES -->
+                <NavigationViewItem x:Name="NavDashboard" Tag="Dashboard" Content="Dashboard &amp; Health Advisor" Visibility="Visible" AutomationProperties.Name="Dashboard &amp; Health Advisor" AutomationProperties.HelpText="Overview of system health, hardware telemetry, and Health Advisor recommendations.">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
 
-                <NavigationViewItem x:Name="NavCleaner" Tag="Cleaner" Content="System Cleaner" Visibility="Visible" AutomationProperties.Name="System Cleaner" AutomationProperties.HelpText="Unified cleanup for temporary junk, system cache, and remnant app files.">
+                <NavigationViewItem x:Name="NavCleanupDisk" Tag="CleanupDisk" Content="Cleanup &amp; Disk" Visibility="Visible" AutomationProperties.Name="Cleanup &amp; Disk" AutomationProperties.HelpText="Junk Cleaner, Disk Analyzer, and Drive S.M.A.R.T health monitoring.">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE74D;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
 
-                <NavigationViewItem x:Name="NavUninstall" Tag="Uninstall" Content="App Manager" Visibility="Visible" AutomationProperties.Name="App Manager" AutomationProperties.HelpText="Manage and uninstall desktop and Store applications with deep leftover sweep.">
+                <NavigationViewItem x:Name="NavAppsUpdates" Tag="AppsUpdates" Content="Apps &amp; Updates" Visibility="Visible" AutomationProperties.Name="Apps &amp; Updates" AutomationProperties.HelpText="App Uninstaller with deep leftover sweep and winget Software Updater.">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE71D;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
 
-                <NavigationViewItem x:Name="NavUpdater" Tag="Updater" Content="Software Updater" Visibility="Visible" AutomationProperties.Name="Software Updater" AutomationProperties.HelpText="Scan, detect and update third-party apps and Windows components.">
+                <NavigationViewItem x:Name="NavStartupServices" Tag="StartupServices" Content="Startup &amp; Services" Visibility="Visible" AutomationProperties.Name="Startup &amp; Services" AutomationProperties.HelpText="Manage Windows startup impact and protected system services.">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE895;" />
+                        <FontIcon Glyph="&#xE7E8;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
 
-                <NavigationViewItem x:Name="NavNetwork" Tag="Network" Content="Network Center" Visibility="Visible" AutomationProperties.Name="Network Center" AutomationProperties.HelpText="Manage adapters, switch secure DNS with 1-click and rescue connection issues.">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE968;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-
-                <NavigationViewItem x:Name="NavRepair" Tag="Repair" Content="System Repair" Visibility="Visible" AutomationProperties.Name="System Repair" AutomationProperties.HelpText="Windows component doctor, SFC/DISM repairs, Windows Update Fixer, and restore points.">
+                <NavigationViewItem x:Name="NavRepair" Tag="Repair" Content="System Repair" Visibility="Visible" AutomationProperties.Name="System Repair" AutomationProperties.HelpText="SFC/DISM repairs, WinSxS cleanup, and system restore checkpoints.">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE90F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+
+                <NavigationViewItem x:Name="NavNetworkPrivacy" Tag="NetworkPrivacy" Content="Network &amp; Privacy" Visibility="Visible" AutomationProperties.Name="Network &amp; Privacy" AutomationProperties.HelpText="Network &amp; DNS 1-click profiles, Windows Defender, and privacy telemetry controls.">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE968;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
 
-            <!-- Navigation Footer Menu Items (Settings) -->
+            <!-- Navigation Footer Menu Items (Settings & Audit Logs) -->
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem x:Name="NavSettings" Tag="Settings" Content="Settings" Visibility="Visible" AutomationProperties.Name="Settings" AutomationProperties.HelpText="Application configuration, backup rollback manager, and SQLite audit logs.">
+                <NavigationViewItem x:Name="NavSettings" Tag="Settings" Content="Settings &amp; Audit Logs" Visibility="Visible" AutomationProperties.Name="Settings &amp; Audit Logs" AutomationProperties.HelpText="General &amp; Theme, Auto-Care Scheduler, Audit Logs, and Updates.">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>

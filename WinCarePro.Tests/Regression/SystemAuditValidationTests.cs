@@ -137,49 +137,6 @@ public class SystemAuditValidationTests
     }
 
     [Fact]
-    public void NetworkViewModel_NavigationDuringSpeedTest_ResetsIsBusyAndReadyState()
-    {
-        // Arrange
-        WinCarePro.Services.TranslationManager.Instance.CurrentLanguage = WinCarePro.Services.AppLanguage.English;
-        var vm = new WinCarePro.ViewModels.NetworkViewModel();
-        vm.IsBusy = true;
-        vm.SpeedTestPhase = "Testing Download...";
-
-        // Act 1: Simulate navigating away from NetworkPage
-        vm.Cleanup();
-
-        // Assert 1: IsBusy must be freed, and phase restored to Ready
-        Assert.False(vm.IsBusy);
-        Assert.Equal("Ready", vm.SpeedTestPhase);
-
-        // Act 2: Simulate navigating back to NetworkPage
-        vm.Initialize();
-
-        // Assert 2: ViewModel remains interactive and ready
-        Assert.False(vm.IsBusy);
-        Assert.Equal("Ready", vm.SpeedTestPhase);
-        vm.Cleanup();
-    }
-
-    [Fact]
-    public async System.Threading.Tasks.Task NetworkEngine_RunSpeedTestAsync_WithCancelledToken_AbortsImmediately()
-    {
-        // Arrange
-        var engine = new WinCarePro.Engines.NetworkEngine();
-        using var cts = new System.Threading.CancellationTokenSource();
-        cts.Cancel(); // Pre-cancelled token to simulate instant navigation away
-
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-
-        // Act: Should abort immediately due to cancelled token rather than running for 5.8 seconds
-        double result = await engine.RunSpeedTestAsync(null, cts.Token);
-        sw.Stop();
-
-        // Assert: Must return quickly (< 2000 ms) and not throw unhandled exception
-        Assert.True(sw.ElapsedMilliseconds < 2500, $"Aborted speed test took {sw.ElapsedMilliseconds}ms, expected < 2500ms");
-    }
-
-    [Fact]
     public void RepairViewModel_NavigationCycle_PreservesEngineListenersAndConsoleOutput()
     {
         // Arrange

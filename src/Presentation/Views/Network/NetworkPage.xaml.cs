@@ -219,12 +219,6 @@ public sealed partial class NetworkPage : Page
         await ViewModel.ExportNetworkReportAsync();
     }
 
-    // ==================== TAB 1: SPEED TEST ====================
-    private async void OnStartSpeedTestClick(object sender, RoutedEventArgs e)
-    {
-        await ViewModel.RunSpeedTestAsync();
-    }
-
     private void OnCopyPublicIpClick(object sender, RoutedEventArgs e)
     {
         if (!string.IsNullOrWhiteSpace(ViewModel.PublicIpAddress))
@@ -389,26 +383,6 @@ public sealed partial class NetworkPage : Page
     public string FormatMs(double val) => val >= 1000 ? $"{val / 1000.0:F2} s" : $"{val:F0} ms";
     public string FormatPercent(double val) => $"{val:F1}%";
     public string FormatMbps(double val) => val >= 1000 ? $"{val / 1000.0:F2} Gbps" : $"{val:F1} Mbps";
-
-    public string FormatSpeedValue(double val)
-    {
-        if (ViewModel.DisplaySpeedLabel == "PING" || ViewModel.DisplaySpeedLabel == "PING".T())
-        {
-            return val.ToString("F0");
-        }
-        if (val >= 1000) return (val / 1000.0).ToString("F2");
-        return val.ToString("F1");
-    }
-
-    public string FormatSpeedUnit(double val)
-    {
-        if (ViewModel.DisplaySpeedLabel == "PING" || ViewModel.DisplaySpeedLabel == "PING".T())
-        {
-            return "ms";
-        }
-        if (val >= 1000) return "Gbps";
-        return "Mbps";
-    }
 
     public string FormatConnectionCount(int count) => $"{count} Sockets";
 }

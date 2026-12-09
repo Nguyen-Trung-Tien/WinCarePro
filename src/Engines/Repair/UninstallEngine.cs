@@ -1,6 +1,9 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
+using WinCarePro.Core.Concurrency;
+using WinCarePro.Core.Models;
 using WinCarePro.Models;
 
 namespace WinCarePro.Engines;
@@ -11,8 +14,38 @@ public partial class UninstallEngine
     public event Action<int>? ProgressChanged;
     
     private void Log(string msg) => OutputReceived?.Invoke($"[{DateTime.Now:HH:mm:ss}] {msg}");
-    
+
+    public async Task<OperationResult<bool>> RunStandardUninstallerWithResultAsync(InstalledAppInfo app, CancellationToken cancellationToken = default)
+    {
+        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync("AppUninstaller", cancellationToken).ConfigureAwait(false);
+        if (lease == null)
+        {
+            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
+            return OperationResult<bool>.Fail(
+                $"Another maintenance task ({SystemMaintenanceMutex.Instance.ActiveOperation}) is currently running.",
+                ErrorCodes.ConflictMaintenanceBusy,
+                ErrorCodes.ToI18nKey(ErrorCodes.ConflictMaintenanceBusy));
+        }
+
+        bool ok = await RunStandardUninstallerCoreAsync(app, cancellationToken).ConfigureAwait(false);
+        return ok
+            ? OperationResult<bool>.Ok(true)
+            : OperationResult<bool>.Fail("Uninstaller returned non-zero exit code.", ErrorCodes.InternalUnexpected);
+    }
+
     public async Task<bool> RunStandardUninstallerAsync(InstalledAppInfo app, CancellationToken cancellationToken = default)
+    {
+        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync("AppUninstaller", cancellationToken).ConfigureAwait(false);
+        if (lease == null)
+        {
+            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
+            return false;
+        }
+
+        return await RunStandardUninstallerCoreAsync(app, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<bool> RunStandardUninstallerCoreAsync(InstalledAppInfo app, CancellationToken cancellationToken = default)
     {
         if (app.IsStoreApp)
         {

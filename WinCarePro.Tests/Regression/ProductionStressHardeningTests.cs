@@ -150,10 +150,10 @@ public class ProductionStressHardeningTests
             Assert.True(vm.IsScanPanelOpen);
             Assert.Equal("security", vm.ModeDeepNavTarget);
 
-            // Open Scan Panel for RegistryAndDiskHealth
+            // Open Scan Panel for RegistryAndDiskHealth (pruned to Disk S.M.A.R.T Health)
             vm.OpenScanPanel("RegistryAndDiskHealth");
             Assert.True(vm.IsScanPanelOpen);
-            Assert.Equal("registry", vm.ModeDeepNavTarget);
+            Assert.Equal("smart", vm.ModeDeepNavTarget);
 
             // Close panel
             vm.CloseScanPanel();

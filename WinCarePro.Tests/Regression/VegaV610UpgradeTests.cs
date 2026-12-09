@@ -116,8 +116,6 @@ public class VegaV610UpgradeTests
         {
             FluidAnimationHelper.ApplyCardHoverElevation(null!);
             FluidAnimationHelper.ApplyButtonPressPhysics(null!);
-            FluidAnimationHelper.ApplyShimmerEffect(null!);
-            FluidAnimationHelper.StopShimmerEffect(null!);
             FluidAnimationHelper.ApplyPulseGlow(null!);
             FluidAnimationHelper.StopPulseGlow(null!);
             FluidAnimationHelper.AnimateFloatingDeck(null!, true);

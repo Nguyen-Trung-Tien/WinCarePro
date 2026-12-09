@@ -1,6 +1,6 @@
 # 06 — Page-by-Page Blueprint (`WinCare Pro v7.0.0`)
 
-> **Phase:** Phase 0 (Docs-First) | **Scope:** 8 Active Pages + Desktop HUD Widget + Shared Dialogs (covering all 16 Capabilities)  
+> **Phase:** Phase 6 (Lean Pruning & Consolidation) | **Scope:** 6 Core + 1 Settings Workspaces + Desktop HUD Widget + Shared Dialogs  
 > **Companion:** [01-prd-functional-specs.md](01-prd-functional-specs.md) • [05-design-system-ui-spec.md](05-design-system-ui-spec.md)
 
 ---
@@ -20,44 +20,33 @@
 
 ---
 
-## 2. Page-by-Page Specifications (8 Pages + Shell/HUD + Dialogs)
+## 2. Page-by-Page Specifications (6 + 1 Workspaces + Shell/HUD + Dialogs)
 
 ### 1. Shell & Desktop HUD Widget (`MainWindow.xaml`, `MainPage.xaml`)
-- **Layout:** Custom `AppWindowTitleBar` with live `Tabular` HUD chip (CPU/RAM), `NavigationView` (7 primary items + Notifications badge + Settings footer), `CommandPaletteOverlay` (`Ctrl+K`), System Tray icon (`<= 15 MB` minimized).
-- **Desktop HUD Widget:** Floating compact Acrylic card (CPU, RAM, Net, Quick Boost CTA) with automatic solid fallback when Transparency Effects are off and timer pause when hidden.
+- **Layout:** Custom `AppWindowTitleBar` with live `Tabular` HUD chip (CPU/RAM), `NavigationView` (6 Core Workspaces + 1 Settings & Audit Logs footer), `CommandPaletteOverlay` (`Ctrl+K` with sub-tab deep-linking), System Tray icon (`<= 15 MB` minimized via `TrimProcessMemory()`).
+- **Telemetry & Conflict Control:** `TelemetryHubService` (single polling source, throttled when inactive/tray-hidden) and `SystemMaintenanceMutex` (`CONFLICT_MAINTENANCE_BUSY`).
 
-### 2. Dashboard (`DashboardPage.xaml` / `DashboardViewModel`)
-- **Capabilities:** Live Telemetry & Health Score (`AuraCircularRing`), AI WinCare Heuristic Engine diagnostics, RAM Working-Set Booster, Gaming/Power Profile Quick Boost.
-- **Layout:** 8-col Hero Health Ring + `LiveChartsCore` CPU/RAM/Disk charts (paused on minimize/unloaded); 4-col AI Sentinel recommendations + 1-Click Quick Boost. Single outer scroll only (zero nested `ScrollViewer`s).
+### 2. Dashboard & Health Advisor (`DashboardPage.xaml` / `DashboardViewModel`)
+- **Capabilities:** Live Telemetry & Health Score (`AuraCircularRing`), embedded `Health Advisor` diagnostics card, safe 1-Click Care (Junk/DNS, zero system-wide `EmptyWorkingSet`).
 
-### 3. System Cleaner (`JunkPage.xaml` / `CleanerViewModel`, `JunkViewModel`)
-- **Capabilities:** Deep Junk & Temp Cleaner (`SafePathGuard`), Windows Update / WinSxS Cache & Dump Sweep.
-- **Layout:** Sticky `AuraPageHeader` + Scan/Clean/Cancel bar + Category summary cards + Virtualized `ListView` (`> 50` items, flat `Surface Level 1`, zero blur in rows).
-- **States:** `Empty` ("System is clean"), `PartialSuccess` banner for `IO_FILE_LOCKED` skipped files.
+### 3. Cleanup & Disk (`CleanupDiskPage.xaml` — Lazy Tabs: `Junk Cleaner` | `Disk Analyzer` | `S.M.A.R.T`)
+- **Capabilities:** Deep Junk & Temp Cleaner (`SafePathGuard`), Drive Folder Size Analyzer (`DiskAnalyzerEngine`), Physical Drive S.M.A.R.T Monitor (`SmartHealthEngine`).
 
-### 4. App Manager (`UninstallPage.xaml` / `UninstallViewModel`)
-- **Capabilities:** Win32 & UWP App Uninstaller, Residual File & Registry Leftover Sweep (`SafePathGuard` + `SafeRegistryGuard`).
-- **Layout:** Search/filter bar (`IconCacheService` app icons) + Virtualized app list (`> 50` items) + Detail/Leftover preview drawer.
+### 4. Apps & Updates (`AppsUpdatesPage.xaml` — Lazy Tabs: `App Uninstaller` | `Software Updater (winget)`)
+- **Capabilities:** Win32 & UWP App Uninstaller + Residual File & Registry Leftover Sweep (`SafePathGuard` + `SafeRegistryGuard` + `RegistryBackupEngine`), `winget` Package Scanner & Updater (`UpdateSecurityValidator`).
 
-### 5. Software Updater (`UpdaterPage.xaml` / `UpdaterViewModel`)
-- **Capabilities:** `winget` Package Scanner & Updater, WinCare Self-Update Validator (`UpdateSecurityValidator`).
-- **Layout:** Outdated package summary + Virtualized `ListView` with version diff (`Tabular`) + Cancelable batch update progress (`ExecutionProgressBanner`).
+### 5. Startup & Services (`StartupServicesPage.xaml` — Lazy Tabs: `Startup Impact` | `Services`)
+- **Capabilities:** Windows Startup Impact Manager (`StartupEngine`), Protected Windows Services Manager (`ServicesEngine` + `ServiceSafetyService`).
 
-### 6. Network Center (`NetworkPage.xaml` / `NetworkViewModel`)
-- **Capabilities:** Live Bandwidth & Active Connections, DNS Benchmark, DoH Profiles & Winsock/TCP-IP Quick Rescue.
-- **Layout:** Adapter KPI cards + DNS 1-click profile cards + Virtualized active connections table (`> 50` rows) + Quick Rescue UAC-guarded actions.
+### 6. System Repair (`RepairPage.xaml` / `RepairViewModel`)
+- **Capabilities:** SFC / DISM / WinSxS Cleanup (`SystemEngine`), System Restore Checkpoint, Driver Backup (`pnputil`), Registry Backup & Undo Rollback (`UndoManagerService`). Registry Cleaner UI removed.
 
-### 7. System Repair (`RepairPage.xaml` / `RepairViewModel`)
-- **Capabilities:** SFC / DISM / Windows Update Repair (`SystemEngine`), Driver Backup (`pnputil`), Registry Backup & Undo Rollback (`UndoManagerService`).
-- **Layout:** Repair action cards with explicit UAC shield badge (`ON_DEMAND_ELEVATION`) + Cancelable live output log + Undo/Backup history list.
+### 7. Network & Privacy (`NetworkPrivacyPage.xaml` — Lazy Tabs: `Network & DNS` | `Defender & Privacy`)
+- **Capabilities:** Live Monitor, Ping, 1-Click DNS & DoH Profiles, App Sockets & Quick Rescue (SpeedTest removed); Windows Defender Status & Privacy Telemetry Controls (`DefenderPrivacyEngine`).
 
-### 8. Notifications (`NotificationPage.xaml` / `NotificationViewModel`)
-- **Capabilities:** Persistent Alert Center, Audit History & Action Triggers (`DbManager` + `AuditLogService`).
-- **Layout:** Severity filter pills (`All`, `Unread`, `Security`, `System`) + Virtualized notification/audit feed + Mark-all-read action.
+### 8. Settings & Audit Logs (`SettingsPage.xaml` / `SettingsViewModel`)
+- **Capabilities:** `General & Theme` (Mica Alt + Surface Elevation + Solid fallback), `Auto-Care Scheduler`, `Audit Logs` (SQLite WAL), `Updates`, `vi-VN`/`en-US` i18n switcher.
 
-### 9. Settings & User Guide (`SettingsPage.xaml`, `UserGuideView.xaml` / `SettingsViewModel`)
-- **Capabilities:** Aura Glass Theme Studio (Dark / Light / System / High-Contrast), `vi-VN`/`en-US` i18n switcher, Startup/Service Safety controls (`ServiceSafetyService`), Diagnostics export, About & Self-Update check.
-- **Dirty State Guard:** Tracks unsaved setting edits and confirms before navigation away.
-
-### 10. Confirm, Backup & Update Dialogs (`Dialogs/`)
-- **`AuraModalHelper` / `FormDialogHelper` / `ResultDialogHelper` / `UpdateDialogHelper`:** Pre-operation Registry/Driver Backup confirmation, UAC elevation explanation dialog, and SHA-256 + Authenticode update confirmation dialog.
+### 9. Notifications & Dialogs (`NotificationPage.xaml`, `Dialogs/`)
+- **Notifications:** Accessible from TitleBar Notification Bell for transient alerts.
+- **Dialogs:** `AuraModalHelper` / `FormDialogHelper` / `ResultDialogHelper` / `UpdateDialogHelper`.

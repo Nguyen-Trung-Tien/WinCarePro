@@ -41,7 +41,6 @@ public sealed partial class MainWindow : Window
             }
             _themeAccentChangedHandler = (s, e) => DispatcherQueue?.TryEnqueue(() =>
             {
-                UpdateAuraMesh();
                 ApplyTransparency(CurrentTransparencyLevel);
             });
             ThemeManager.Instance.AccentChanged += _themeAccentChangedHandler;
@@ -349,46 +348,7 @@ public sealed partial class MainWindow : Window
                 }
             }
 
-            UpdateAuraMesh();
             ApplyTransparency(CurrentTransparencyLevel);
-        }
-        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
-    }
-
-    public void UpdateAuraMesh()
-    {
-        try
-        {
-            if (AmbientAuraMesh == null) return;
-
-            string normalized = CurrentBackdropType?.ToLowerInvariant() ?? "micaalt";
-            bool isAura = normalized == "auraglow";
-
-            AmbientAuraMesh.Opacity = isAura ? 0.95 : 0.65;
-
-            var accent = ThemeManager.Instance.CurrentAccent?.ToLowerInvariant() ?? "default";
-            Windows.UI.Color color1 = accent switch
-            {
-                "green" => Windows.UI.Color.FromArgb(255, 16, 185, 129),
-                "purple" => Windows.UI.Color.FromArgb(255, 168, 85, 247),
-                "pink" => Windows.UI.Color.FromArgb(255, 244, 63, 94),
-                "amber" => Windows.UI.Color.FromArgb(255, 245, 158, 11),
-                "cyberpunk" or "neon" => Windows.UI.Color.FromArgb(255, 6, 182, 212),
-                _ => Windows.UI.Color.FromArgb(255, 59, 130, 246)
-            };
-
-            Windows.UI.Color color2 = accent switch
-            {
-                "green" => Windows.UI.Color.FromArgb(255, 6, 182, 212),
-                "purple" => Windows.UI.Color.FromArgb(255, 236, 72, 153),
-                "pink" => Windows.UI.Color.FromArgb(255, 139, 92, 246),
-                "amber" => Windows.UI.Color.FromArgb(255, 239, 68, 68),
-                "cyberpunk" or "neon" => Windows.UI.Color.FromArgb(255, 217, 70, 239),
-                _ => Windows.UI.Color.FromArgb(255, 139, 92, 246)
-            };
-
-            if (AuraGlowStop1 != null) AuraGlowStop1.Color = color1;
-            if (AuraGlowStop2 != null) AuraGlowStop2.Color = color2;
         }
         catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
     }

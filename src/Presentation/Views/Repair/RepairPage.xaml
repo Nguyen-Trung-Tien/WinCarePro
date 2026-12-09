@@ -250,7 +250,6 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <Button x:Name="BtnTabDiagnostics" Grid.Column="0" Click="OnTabDiagnosticsClick" Style="{StaticResource VibrantPrimaryButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
@@ -265,13 +264,7 @@
                         <TextBlock Text="SFC &amp; DISM Servicing" FontWeight="SemiBold" FontSize="12"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="BtnTabRegistry" Grid.Column="2" Click="OnTabRegistryClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
-                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xEDA2;" FontSize="13" Foreground="{ThemeResource AppStatusPurpleBrush}"/>
-                        <TextBlock Text="Registry Safeguards" FontWeight="SemiBold" FontSize="12"/>
-                    </StackPanel>
-                </Button>
-                <Button x:Name="BtnTabNetwork" Grid.Column="3" Click="OnTabNetworkClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                <Button x:Name="BtnTabNetwork" Grid.Column="2" Click="OnTabNetworkClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                         <FontIcon Glyph="&#xE895;" FontSize="13" Foreground="{ThemeResource AppStatusCyanBrush}"/>
                         <TextBlock Text="Update &amp; Network" FontWeight="SemiBold" FontSize="12"/>
@@ -714,54 +707,27 @@
                             </Grid>
                         </StackPanel>
                     </Border>
-                </StackPanel>
-            </ScrollViewer>
 
-            <!-- TAB 3: REGISTRY & SAFEGUARDS -->
-            <ScrollViewer x:Name="SectionRegistry" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
-                <StackPanel Spacing="16">
+                    <!-- System Restore Checkpoint Card -->
                     <Border Style="{StaticResource AuraGlassCardStyle}" Padding="20">
-                        <Grid ColumnSpacing="20">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Registry Policies -->
-                            <StackPanel Grid.Column="0" Spacing="10">
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Border Background="{ThemeResource AppStatusDangerBackground}" BorderBrush="{ThemeResource AppStatusDangerBorder}" BorderThickness="1" CornerRadius="10" Padding="8">
-                                        <FontIcon Glyph="&#xEDA2;" FontSize="18" Foreground="{ThemeResource AppStatusDangerBrush}" />
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Registry Policy Restrictions" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                        <TextBlock Text="Policy Safeguards" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
-                                    </StackPanel>
+                        <StackPanel Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Background="{ThemeResource AppStatusGoodBackground}" BorderBrush="{ThemeResource AppStatusGoodBorder}" BorderThickness="1" CornerRadius="10" Padding="8">
+                                    <FontIcon Glyph="&#xEC7A;" FontSize="18" Foreground="{ThemeResource AppStatusGoodBrush}" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="System Restore Checkpoint" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="Safety Snapshots" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
                                 </StackPanel>
-                                <TextBlock Text="Unlock disabled Task Manager, Registry Editor, CMD, and restore corrupted file extensions (.exe, .lnk)." FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap"/>
-                                <Button Content="Repair Registry Policies" Click="OnRepairRegistryPoliciesClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,8" HorizontalAlignment="Stretch" Style="{StaticResource VibrantPrimaryButtonStyle}"/>
                             </StackPanel>
-
-                            <!-- Restore Points -->
-                            <StackPanel Grid.Column="1" Spacing="10">
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Border Background="{ThemeResource AppStatusGoodBackground}" BorderBrush="{ThemeResource AppStatusGoodBorder}" BorderThickness="1" CornerRadius="10" Padding="8">
-                                        <FontIcon Glyph="&#xEC7A;" FontSize="18" Foreground="{ThemeResource AppStatusGoodBrush}" />
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="System Restore Checkpoint" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                        <TextBlock Text="Safety Snapshots" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
-                                    </StackPanel>
-                                </StackPanel>
-                                <TextBlock Text="Create a lightweight system snapshot checkpoint before applying significant system tweaks or modifications." FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap"/>
-                                <Button Content="Create Restore Point" Click="OnCreateRestorePointClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,8" HorizontalAlignment="Stretch" Style="{StaticResource DefaultButtonStyle}"/>
-                            </StackPanel>
-                        </Grid>
+                            <TextBlock Text="Create a lightweight system snapshot checkpoint before applying significant system tweaks or modifications." FontSize="11.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap"/>
+                            <Button Content="Create Restore Point" Click="OnCreateRestorePointClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,8" HorizontalAlignment="Left" Style="{StaticResource DefaultButtonStyle}"/>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- TAB 4: WINDOWS UPDATE & NETWORK STACK -->
+            <!-- TAB 3: WINDOWS UPDATE & NETWORK STACK -->
             <ScrollViewer x:Name="SectionNetwork" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
                 <StackPanel Spacing="16">
                     <Border Style="{StaticResource AuraGlassCardStyle}" Padding="20">

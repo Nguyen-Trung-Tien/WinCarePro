@@ -19,8 +19,6 @@ public interface INetworkService
     Task RunTracerouteAsync(string host, int maxHops = 30, System.Threading.CancellationToken cancellationToken = default);
     Task RunDnsLookupAsync(string host, System.Threading.CancellationToken cancellationToken = default);
     Task RunPortScanAsync(string host, int[] ports, System.Threading.CancellationToken cancellationToken = default);
-    Task<double> RunSpeedTestAsync(Action<double, double>? progressCallback = null, CancellationToken cancellationToken = default);
-    Task<double> RunUploadSpeedTestAsync(Action<double, double>? progressCallback = null, CancellationToken cancellationToken = default);
     Task<bool> FlushDnsAsync();
     Task<bool> ResetWinsockAsync();
     Task<bool> ResetTcpIpAsync();

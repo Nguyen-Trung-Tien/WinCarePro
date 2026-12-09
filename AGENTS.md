@@ -1,6 +1,6 @@
 # 🤖 WinCare Pro Suite — AI Agent Operational Directive
 
-> **Version:** v7.0.0 (Codename: Sirius) • **Phase 5 Complete:** Hardening & Clean Architecture | **Target Platform:** Windows 10/11 x64  
+> **Version:** v7.0.0 (Codename: Sirius) • **Phase 6 Complete:** Lean Pruning & 6+1 Workspaces Consolidation | **Target Platform:** Windows 10/11 x64  
 > **Core Stack:** .NET 10.0 • C# 13 • Windows App SDK (WinUI 3) • SQLite 3 WAL • CommunityToolkit.Mvvm  
 > **Deep Reference Docs:** [AI Symbol Index & Architecture Map](docs/00_AI_SYMBOL_INDEX.md) • [12 Technical Rulebooks](.agents/rules/README.md) • [Phase 0 v7.0.0 Docs](docs/README.md) • [Specialized Skills](.agents/skills/README.md)
 
@@ -44,14 +44,15 @@ $$\text{Presentation (Views/XAML)} \longrightarrow \text{ViewModel} \longrightar
 7. **SQLite WAL Concurrency:** ALL SQLite read/write operations in [DbManager.cs](src/Infrastructure/Database/DbManager.cs) MUST be guarded with `lock (_dbLock)`. MUST NOT invoke external I/O or long-running logic inside the lock.
 8. **Result Pattern & Zero-Silent Catch:** Fallible methods MUST return `OperationResult` or `OperationResult<T>`. NEVER swallow exceptions with empty `catch { }`. Unexpected errors MUST be recorded to [CrashLogger.cs](src/Infrastructure/Logging/CrashLogger.cs).
 9. **Mandatory Internationalization (i18n):** Hardcoded UI strings are STRICTLY FORBIDDEN. ALL display text MUST be registered in both `vi-VN` and `en-US` dictionaries in [TranslationManager.Translations.cs](src/Infrastructure/Localization/TranslationManager.Translations.cs).
-10. **Flagship Visual System & GPU Motion Discipline:** 
-    - **Obsidian & Ambient Mesh:** Deep canvas `#0D0F14` with static Ambient Mesh Glow (`Opacity="0.12"` Cyan `#00D2FF` & Indigo `#7B2CBF`).
+10. **Lean Visual System & GPU Motion Discipline:** 
+    - **Mica Alt & Surface Elevation:** Deep canvas `#0D0F14` with Mica Alt + Surface Elevation and automatic Solid fallback when Window Inactive or OS transparency is disabled (continuous Ambient Mesh Glow and Shimmer sweeps removed for `CPU Idle <= 0.3%`).
     - **Precision Glass Cards:** Background `#161922` with Specular Top-Edge Rim `LinearGradientBrush` (`#45FFFFFF` to `#0F1218`).
-    - **Visual Telemetry:** Replace default linear ProgressBars with Custom Circular Ring Gauges (`Path` arc with `StrokeStartLineCap="Round"` `StrokeEndLineCap="Round"`) & dynamic load aura glow.
+    - **Visual Telemetry:** Replace default linear ProgressBars with Custom Circular Ring Gauges (`Path` arc with `StrokeStartLineCap="Round"` `StrokeEndLineCap="Round"`).
     - **Themed Icon Badges:** Feature groups MUST declare rounded `IconBadge` (`CornerRadius="10"`), translucent themed gradient, and sharp glyph.
-    - **GPU Composition Motion:** Interactive Hover Lift `Offset.Y = -3` in `150ms` (`CubicBezierEasingFunction`), Spring Natural Motion click physics (`DampingRatio = 0.6f`, `Period = 100ms`), and Shimmer Specular Light Sweep on primary CTA (`#0072FF` -> `#00C6FF`).
+    - **GPU Composition Motion:** Interactive Hover Lift `Offset.Y = -3` in `150ms` (`CubicBezierEasingFunction`) and Spring Natural Motion click physics (`DampingRatio = 0.6f`, `Period = 100ms`).
     - **Page Transitions:** MUST declare `EntranceNavigationTransitionInfo` with `FromVerticalOffset="24"`.
-    - **Resource & Memory Discipline:** ALWAYS detach event handlers (`-=`) during `Unloaded`/`Dispose()`. MUST pause 3D/canvas animations when navigating away. Cache shell icons via `IconCacheService`. ALWAYS set `Typography.NumeralAlignment="Tabular"` on telemetry metrics.
+    - **Resource & Memory Discipline:** ALWAYS detach event handlers (`-=`) during `Unloaded`/`Dispose()`, cancel tab `CancellationTokenSource`, and pause animations when switching tabs or minimizing. Cache shell icons via `IconCacheService`. ALWAYS set `Typography.NumeralAlignment="Tabular"` on telemetry metrics.
+    - **Core Conflict & Telemetry Discipline:** Heavy maintenance tasks (`JunkCleaner`, `AppUninstaller`, `SFC/DISM/WinSxS`) MUST acquire `SystemMaintenanceMutex` (`CONFLICT_MAINTENANCE_BUSY` if busy). Dashboard & HUD MUST consume the single `TelemetryHubService` poller.
 11. **Token Economy & Targeted Precision:**
     - **Context Economy & Log Suppression:**
       - Pinpoint symbols via `grep_search` (`Includes: ["*.cs"]`). Read narrow slices (30-60 lines around symbol) via `view_file`. NEVER read entire large files (> 150 lines).
@@ -82,7 +83,7 @@ $$\text{Presentation (Views/XAML)} \longrightarrow \text{ViewModel} \longrightar
 | **SQLite Access** | Direct concurrent un-synchronized queries | `lock (_dbLock) { /* query */ }` |
 | **Source Inspection** | `view_file` whole file > 150 lines | `grep_search` target $\rightarrow$ `view_file` 30-60 line slice |
 | **Code Modification** | `write_to_file (Overwrite = true)` | `replace_file_content` / `multi_replace_file_content` (short anchor) |
-| **Test Execution** | `dotnet test` entire 505 suite (verbose) | `dotnet test --filter "..." --logger "console;verbosity=minimal"` |
+| **Test Execution** | `dotnet test` entire 508 suite (verbose) | `dotnet test --filter "..." --logger "console;verbosity=minimal"` |
 | **Syntax Verification** | `dotnet build` default verbosity | `dotnet build -c Debug -v q --nologo` |
 | **Legacy Symbol Calling** | Guessing signature or parameter overloads | `grep_search` original signature in `Core/` or `Engines/` |
 | **Telemetry Visuals** | Default `<ProgressBar Value="..." />` | Circular Ring Gauge (`Path` arc + round caps + aura glow) |

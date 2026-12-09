@@ -4,7 +4,9 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using WinCarePro.Core.Concurrency;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Core.Models;
 using WinCarePro.Infrastructure.Logging;
 using WinCarePro.Models;
 
@@ -12,7 +14,37 @@ namespace WinCarePro.Engines;
 
 public partial class JunkCleanerEngine
 {
+    public async Task<OperationResult<long>> CleanJunkWithResultAsync(List<JunkCategory> categories, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync("JunkCleaner", token).ConfigureAwait(false);
+        if (lease == null)
+        {
+            Log($"Maintenance conflict: {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
+            return OperationResult<long>.Fail(
+                $"Another maintenance task ({SystemMaintenanceMutex.Instance.ActiveOperation}) is currently running.",
+                ErrorCodes.ConflictMaintenanceBusy,
+                ErrorCodes.ToI18nKey(ErrorCodes.ConflictMaintenanceBusy));
+        }
+
+        long cleaned = await CleanJunkCoreAsync(categories, token).ConfigureAwait(false);
+        return OperationResult<long>.Ok(cleaned);
+    }
+
     public async Task<long> CleanJunkAsync(List<JunkCategory> categories, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync("JunkCleaner", token).ConfigureAwait(false);
+        if (lease == null)
+        {
+            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
+            return 0;
+        }
+
+        return await CleanJunkCoreAsync(categories, token).ConfigureAwait(false);
+    }
+
+    private async Task<long> CleanJunkCoreAsync(List<JunkCategory> categories, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
         return await Task.Run(async () =>

@@ -1,0 +1,94 @@
+<Page
+    x:Class="WinCarePro.Views.NetworkPrivacyPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:WinCarePro.Presentation.Controls"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <Grid Padding="20,12,20,20" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:AuraPageHeader
+            Grid.Row="0"
+            Title="{Binding Source='Network &amp; Privacy', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='Network &amp; DNS, Windows Defender &amp; Privacy Controls', Converter={StaticResource TranslationConverter}}"
+            IconGlyph="&#xE968;" />
+
+        <Border Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="10" Padding="4" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+            <Grid ColumnSpacing="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="BtnTabNetwork" Grid.Column="0" Click="OnTabNetworkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                    <TextBlock Text="{Binding Source='Network &amp; DNS', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="12"/>
+                </Button>
+                <Button x:Name="BtnTabPrivacy" Grid.Column="1" Click="OnTabPrivacyClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                    <TextBlock Text="{Binding Source='Defender &amp; Privacy', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Frame x:Name="NetworkFrame" Visibility="Visible"/>
+
+            <ScrollViewer x:Name="PrivacyPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="14" Padding="4">
+                    <Border Style="{StaticResource AuraGlassCardStyle}" Padding="18">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="{Binding Source='Windows Defender Status', Converter={StaticResource TranslationConverter}}" FontSize="15" FontWeight="Bold"/>
+                                <TextBlock Text="{x:Bind PrivacyVm.StatusMessage, Mode=OneWay}" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock Text="{x:Bind PrivacyVm.SignatureVersion, Mode=OneWay}" FontSize="11.5" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource PrimaryAccentBrush}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Click="OnRefreshPrivacyClick" IsEnabled="{x:Bind IsNotBusy(PrivacyVm.IsBusy), Mode=OneWay}" Style="{StaticResource DefaultButtonStyle}" Padding="14,8">
+                                <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource AuraGlassCardStyle}" Padding="18">
+                        <StackPanel Spacing="14">
+                            <TextBlock Text="{Binding Source='Privacy Telemetry Controls', Converter={StaticResource TranslationConverter}}" FontSize="15" FontWeight="Bold"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding Source='Disable Windows Advertising ID', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Source='Prevents apps from using your advertising ID for cross-app tracking.', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsOn="{x:Bind PrivacyVm.AdvertisingIdDisabled, Mode=OneWay}" Toggled="OnAdvertisingIdToggled"/>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding Source='Disable Tailored Diagnostic Experiences', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Source='Stops Microsoft from using diagnostic data for personalized tips and ads.', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsOn="{x:Bind PrivacyVm.DiagnosticTelemetryMinimized, Mode=OneWay}" Toggled="OnTailoredExperiencesToggled"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

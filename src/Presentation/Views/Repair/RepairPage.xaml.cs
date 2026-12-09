@@ -39,7 +39,6 @@ public sealed partial class RepairPage : Page
             if (FixSelectedBtn != null)
             {
                 WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(FixSelectedBtn);
-                WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyShimmerEffect(FixSelectedBtn);
             }
             if (CancelHeaderBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(CancelHeaderBtn);
         };
@@ -61,7 +60,6 @@ public sealed partial class RepairPage : Page
             if (ViewModel != null) ViewModel.PropertyChanged -= _vmPropertyChangedHandler;
             TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
             this.ActualThemeChanged -= themeChangedHandler;
-            if (FixSelectedBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.StopShimmerEffect(FixSelectedBtn);
         };
     }
 
@@ -108,7 +106,6 @@ public sealed partial class RepairPage : Page
 
     public void OnTabDiagnosticsClick(object sender, RoutedEventArgs e) => SetActiveTab("diagnostics");
     public void OnTabSfcDismClick(object sender, RoutedEventArgs e) => SetActiveTab("sfcdism");
-    public void OnTabRegistryClick(object sender, RoutedEventArgs e) => SetActiveTab("registry");
     public void OnTabNetworkClick(object sender, RoutedEventArgs e) => SetActiveTab("network");
 
     private Style? _accentStyle;
@@ -135,12 +132,10 @@ public sealed partial class RepairPage : Page
 
         if (BtnTabDiagnostics != null) BtnTabDiagnostics.Style = tabName == "diagnostics" ? _accentStyle : _defaultStyle;
         if (BtnTabSfcDism != null) BtnTabSfcDism.Style = tabName == "sfcdism" ? _accentStyle : _defaultStyle;
-        if (BtnTabRegistry != null) BtnTabRegistry.Style = tabName == "registry" ? _accentStyle : _defaultStyle;
         if (BtnTabNetwork != null) BtnTabNetwork.Style = tabName == "network" ? _accentStyle : _defaultStyle;
 
         if (SectionDiagnostics != null) SectionDiagnostics.Visibility = tabName == "diagnostics" ? Visibility.Visible : Visibility.Collapsed;
         if (SectionSfcDism != null) SectionSfcDism.Visibility = tabName == "sfcdism" ? Visibility.Visible : Visibility.Collapsed;
-        if (SectionRegistry != null) SectionRegistry.Visibility = tabName == "registry" ? Visibility.Visible : Visibility.Collapsed;
         if (SectionNetwork != null) SectionNetwork.Visibility = tabName == "network" ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -261,14 +256,6 @@ public sealed partial class RepairPage : Page
         {
             ViewModel.SelectedFilterCategory = tag;
         }
-    }
-
-    private async void OnRepairRegistryPoliciesClick(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel == null) return;
-        await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(
-            () => ViewModel.RepairRegistryPoliciesAsync(),
-            "RepairPage.OnRepairRegistryPoliciesClick");
     }
 
     private async void OnCreateRestorePointClick(object sender, RoutedEventArgs e)

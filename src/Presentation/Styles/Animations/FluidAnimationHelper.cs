@@ -77,46 +77,6 @@ namespace WinCarePro.Shared.Animations
             }
         }
 
-        public static void ApplyShimmerEffect(UIElement element)
-        {
-            if (element == null || !ReducedMotionHelper.AreAnimationsEnabled) return;
-            try
-            {
-                var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
-                var compositor = visual.Compositor;
-
-                var shimmerAnim = compositor.CreateScalarKeyFrameAnimation();
-                shimmerAnim.InsertKeyFrame(0.0f, 1.0f);
-                shimmerAnim.InsertKeyFrame(0.5f, 0.86f, compositor.CreateCubicBezierEasingFunction(
-                    new Vector2(0.4f, 0.0f), new Vector2(0.2f, 1.0f)));
-                shimmerAnim.InsertKeyFrame(1.0f, 1.0f, compositor.CreateCubicBezierEasingFunction(
-                    new Vector2(0.4f, 0.0f), new Vector2(0.2f, 1.0f)));
-                shimmerAnim.Duration = TimeSpan.FromMilliseconds(1800);
-                shimmerAnim.IterationBehavior = AnimationIterationBehavior.Forever;
-
-                visual.StartAnimation("Opacity", shimmerAnim);
-            }
-            catch (Exception ex)
-            {
-                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.ApplyShimmerEffect", ex);
-            }
-        }
-
-        public static void StopShimmerEffect(UIElement element)
-        {
-            if (element == null) return;
-            try
-            {
-                var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
-                visual.StopAnimation("Opacity");
-                visual.Opacity = 1.0f;
-            }
-            catch (Exception ex)
-            {
-                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.StopShimmerEffect", ex);
-            }
-        }
-
         public static void ApplyPulseGlow(UIElement element, float minOpacity = 0.55f, float maxOpacity = 1.0f, int cycleDurationMs = 1400)
         {
             if (element == null || !ReducedMotionHelper.AreAnimationsEnabled) return;

@@ -31,6 +31,7 @@ public class OperationResult
     public string? ErrorCode { get; set; }
     public string I18nKey => ErrorCodes.ToI18nKey(ErrorCode);
     public string? CorrelationId { get; set; } = CrashLogger.CurrentCorrelationId;
+    public IReadOnlyDictionary<string, string>? ErrorDetails { get; set; }
     public Exception? Exception { get; set; }
     public List<string> Warnings { get; set; } = new();
     public List<string> Errors { get; set; } = new();
@@ -106,10 +107,17 @@ public class OperationResult
         return res;
     }
 
-    public static OperationResult FailCode(string errorCode, string? details = null, Exception? ex = null, TimeSpan duration = default, IEnumerable<string>? errors = null)
+    public static OperationResult FailCode(
+        string errorCode,
+        string? details = null,
+        Exception? ex = null,
+        TimeSpan duration = default,
+        IEnumerable<string>? errors = null,
+        IReadOnlyDictionary<string, string>? errorDetails = null)
     {
         var res = Fail(details ?? ErrorCodes.ToI18nKey(errorCode), ex, errorCode, details, duration, errors);
         res.CorrelationId = CrashLogger.CurrentCorrelationId;
+        res.ErrorDetails = errorDetails;
         return res;
     }
 
@@ -125,12 +133,17 @@ public class OperationResult
         };
     }
 
-    public static OperationResult ElevationRequired(string message = "Administrator privileges are required for this operation.")
+    public static OperationResult ElevationRequired(
+        string? message = null,
+        IReadOnlyDictionary<string, string>? errorDetails = null)
     {
         return new OperationResult
         {
             Status = OperationStatus.RequiresElevation,
-            Message = message
+            Message = string.IsNullOrWhiteSpace(message) ? ErrorCodes.ToI18nKey(ErrorCodes.OsPermElevationRequired) : message,
+            ErrorCode = ErrorCodes.OsPermElevationRequired,
+            CorrelationId = CrashLogger.CurrentCorrelationId,
+            ErrorDetails = errorDetails
         };
     }
 
@@ -211,11 +224,33 @@ public class OperationResult<T> : OperationResult
         return res;
     }
 
-    public static new OperationResult<T> FailCode(string errorCode, string? details = null, Exception? ex = null, TimeSpan duration = default, IEnumerable<string>? errors = null)
+    public static new OperationResult<T> FailCode(
+        string errorCode,
+        string? details = null,
+        Exception? ex = null,
+        TimeSpan duration = default,
+        IEnumerable<string>? errors = null,
+        IReadOnlyDictionary<string, string>? errorDetails = null)
     {
         var res = Fail(details ?? ErrorCodes.ToI18nKey(errorCode), ex, errorCode, details, duration, errors);
         res.CorrelationId = CrashLogger.CurrentCorrelationId;
+        res.ErrorDetails = errorDetails;
         return res;
+    }
+
+    public static new OperationResult<T> ElevationRequired(
+        string? message = null,
+        IReadOnlyDictionary<string, string>? errorDetails = null)
+    {
+        return new OperationResult<T>
+        {
+            Status = OperationStatus.RequiresElevation,
+            Message = string.IsNullOrWhiteSpace(message) ? ErrorCodes.ToI18nKey(ErrorCodes.OsPermElevationRequired) : message,
+            ErrorCode = ErrorCodes.OsPermElevationRequired,
+            CorrelationId = CrashLogger.CurrentCorrelationId,
+            ErrorDetails = errorDetails,
+            Data = default
+        };
     }
 
     public static new OperationResult<T> CancelledResult(string message = "Operation was cancelled by user.", TimeSpan duration = default)

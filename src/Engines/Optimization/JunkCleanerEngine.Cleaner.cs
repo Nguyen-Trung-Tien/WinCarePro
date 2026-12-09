@@ -123,6 +123,13 @@ public partial class JunkCleanerEngine
             ProgressChanged?.Invoke(100);
             Log($"Junk cleaning complete. Cleaned: {FormatSize(totalCleanedBytes)}");
             Database.DbManager.LogAction($"Cleaned {totalCleanedBytes} bytes", "Junk Cleaner", "Success");
+            Database.DbManager.InsertAuditLog(
+                "JunkCleaner",
+                "CleanJunk",
+                $"{categories?.Count ?? 0} categories",
+                "SUCCESS",
+                correlationId: CrashLogger.CurrentCorrelationId,
+                detailsJson: $"{{\"cleanedBytes\":{totalCleanedBytes}}}");
             return totalCleanedBytes;
         }, token);
     }
@@ -144,7 +151,15 @@ public partial class JunkCleanerEngine
     /// </summary>
     public static WinCarePro.Core.Models.OperationResult DeleteSafely(string path, bool sendToRecycleBin = true)
     {
-        return SafeFileRecycler.Delete(path, sendToRecycleBin);
+        var result = SafeFileRecycler.Delete(path, sendToRecycleBin);
+        Database.DbManager.InsertAuditLog(
+            "JunkCleaner",
+            sendToRecycleBin ? "RecyclePath" : "DeletePath",
+            CrashLogger.Sanitize(path),
+            result.IsSuccess ? "SUCCESS" : (result.ErrorCode == Core.Models.ErrorCodes.IoPathBlocked ? "BLOCKED" : "FAILED"),
+            errorCode: result.ErrorCode,
+            correlationId: result.CorrelationId ?? CrashLogger.CurrentCorrelationId);
+        return result;
     }
 
     private long ClearDirectoryRecursively(string path, CancellationToken token = default)

@@ -608,6 +608,8 @@ public partial class TranslationManager
         if (en != null) en["Err_IoFileLocked"] = "File is locked by another process.";
         vi["Err_IoDiskFull"] = "Không đủ dung lượng đĩa để hoàn tất thao tác.";
         if (en != null) en["Err_IoDiskFull"] = "Insufficient disk space to complete operation.";
+        vi["Err_IoPathNotFound"] = "Không tìm thấy đường dẫn hoặc ổ đĩa mục tiêu.";
+        if (en != null) en["Err_IoPathNotFound"] = "Target path or drive was not found.";
         vi["Err_OsPermElevationRequired"] = "Thao tác yêu cầu quyền Quản trị viên (Administrator).";
         if (en != null) en["Err_OsPermElevationRequired"] = "Administrator privileges are required for this operation.";
         vi["Err_OsPermUacCancelled"] = "Thao tác đã bị hủy vì người dùng từ chối cấp quyền UAC.";
@@ -622,6 +624,10 @@ public partial class TranslationManager
         if (en != null) en["Err_DbLockTimeout"] = "SQLite database lock timeout exceeded.";
         vi["Err_DbMigrationFailed"] = "Nâng cấp lược đồ cơ sở dữ liệu thất bại và đã khôi phục bản sao lưu.";
         if (en != null) en["Err_DbMigrationFailed"] = "Database schema migration failed and backup was restored.";
+        vi["Err_WingetUnavailable"] = "Windows Package Manager (winget) chưa được cài đặt hoặc không khả dụng.";
+        if (en != null) en["Err_WingetUnavailable"] = "Windows Package Manager (winget) is missing or unavailable.";
+        vi["Err_WingetExitNonZero"] = "Trình quản lý gói winget kết thúc với mã lỗi khác 0.";
+        if (en != null) en["Err_WingetExitNonZero"] = "Windows Package Manager (winget) exited with a non-zero status.";
         vi["Err_ValidationInvalidInput"] = "Dữ liệu đầu vào không hợp lệ hoặc bị từ chối bởi bộ lọc an toàn.";
         if (en != null) en["Err_ValidationInvalidInput"] = "Input data is invalid or rejected by safety validation.";
         vi["Err_NetOffline"] = "Không có kết nối mạng khả dụng.";

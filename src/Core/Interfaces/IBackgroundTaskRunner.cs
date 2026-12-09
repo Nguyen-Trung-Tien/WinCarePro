@@ -34,5 +34,6 @@ public interface IBackgroundTaskRunner : IDisposable
         IProgress<BackgroundTaskProgress>? progress = null,
         Func<TItem, string?>? itemLabelSelector = null,
         string? correlationId = null,
-        CancellationToken ct = default);
+        CancellationToken ct = default,
+        TimeSpan? progressThrottleInterval = null);
 }

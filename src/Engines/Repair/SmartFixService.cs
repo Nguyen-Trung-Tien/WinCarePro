@@ -72,6 +72,7 @@ public class SmartFixService : ISmartFixService
                     progressCallback?.Invoke(progress);
                     
                     _notificationService.ShowSuccess("Smart Fix Complete", progress.ResultMessage);
+                    WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", $"SmartFix_{actionKey}", actionKey, "SUCCESS", correlationId: CrashLogger.CurrentCorrelationId);
                     break;
 
                 case "FlushDns":
@@ -94,6 +95,7 @@ public class SmartFixService : ISmartFixService
                     progressCallback?.Invoke(progress);
                     
                     _notificationService.ShowSuccess("Network Fix Complete", progress.ResultMessage);
+                    WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", $"SmartFix_{actionKey}", actionKey, progress.IsSuccess ? "SUCCESS" : "FAILED", correlationId: CrashLogger.CurrentCorrelationId);
                     break;
 
                 case "OptimizeServices":
@@ -110,6 +112,7 @@ public class SmartFixService : ISmartFixService
                     progressCallback?.Invoke(progress);
                     
                     _notificationService.ShowSuccess("Service Optimization Complete", progress.ResultMessage);
+                    WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", $"SmartFix_{actionKey}", actionKey, "SUCCESS", correlationId: CrashLogger.CurrentCorrelationId);
                     break;
 
                 case "RepairSfc":
@@ -134,6 +137,7 @@ public class SmartFixService : ISmartFixService
                     {
                         _notificationService.ShowInfo("System Repair", progress.ResultMessage);
                     }
+                    WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", $"SmartFix_{actionKey}", "sfc.exe", sfcOk ? "SUCCESS" : "FAILED", privilegeMode: "Elevated", correlationId: CrashLogger.CurrentCorrelationId);
                     break;
 
                 default:
@@ -159,6 +163,7 @@ public class SmartFixService : ISmartFixService
             progress.IsSuccess = false;
             progress.ResultMessage = "Operation cancelled by user.";
             progressCallback?.Invoke(progress);
+            WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", $"SmartFix_{actionKey}", actionKey, "CANCELLED", errorCode: WinCarePro.Core.Models.ErrorCodes.OpCancelled, correlationId: CrashLogger.CurrentCorrelationId);
         }
         catch (Exception ex)
         {
@@ -168,6 +173,7 @@ public class SmartFixService : ISmartFixService
             progress.ResultMessage = $"Fix encountered an error: {ex.Message}";
             progressCallback?.Invoke(progress);
             _notificationService.ShowError("Smart Fix Error", ex.Message);
+            WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", $"SmartFix_{actionKey}", actionKey, "FAILED", errorCode: WinCarePro.Core.Models.ErrorCodes.InternalUnexpected, correlationId: CrashLogger.CurrentCorrelationId);
         }
     }
 }

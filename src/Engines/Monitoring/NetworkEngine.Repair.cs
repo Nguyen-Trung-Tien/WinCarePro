@@ -16,6 +16,7 @@ public partial class NetworkEngine
         Log("Flushing DNS cache...");
         bool ok = await RunProcessAsync("ipconfig.exe", "/flushdns");
         Database.DbManager.LogAction("Flush DNS", "Network Repair", ok ? "Success" : "Failed");
+        Database.DbManager.InsertAuditLog("NetworkRepair", "FlushDns", "ipconfig /flushdns", ok ? "SUCCESS" : "FAILED", correlationId: Infrastructure.Logging.CrashLogger.CurrentCorrelationId);
         return ok;
     }
 
@@ -25,6 +26,7 @@ public partial class NetworkEngine
         Log("Resetting Winsock Catalog (requires restart)...");
         bool ok = await RunProcessAsync("netsh.exe", "winsock", "reset");
         Database.DbManager.LogAction("Reset Winsock", "Network Repair", ok ? "Success" : "Failed");
+        Database.DbManager.InsertAuditLog("NetworkRepair", "ResetWinsock", "netsh winsock reset", ok ? "SUCCESS" : "FAILED", privilegeMode: "Elevated", correlationId: Infrastructure.Logging.CrashLogger.CurrentCorrelationId);
         return ok;
     }
 
@@ -34,6 +36,7 @@ public partial class NetworkEngine
         Log("Resetting TCP/IP stack...");
         bool ok = await RunProcessAsync("netsh.exe", "int", "ip", "reset");
         Database.DbManager.LogAction("Reset TCP/IP", "Network Repair", ok ? "Success" : "Failed");
+        Database.DbManager.InsertAuditLog("NetworkRepair", "ResetTcpIp", "netsh int ip reset", ok ? "SUCCESS" : "FAILED", privilegeMode: "Elevated", correlationId: Infrastructure.Logging.CrashLogger.CurrentCorrelationId);
         return ok;
     }
 
@@ -46,6 +49,7 @@ public partial class NetworkEngine
         Log("Renewing IP Address...");
         bool ok = await RunProcessAsync("ipconfig.exe", "/renew");
         Database.DbManager.LogAction("Release/Renew IP", "Network Repair", ok ? "Success" : "Failed");
+        Database.DbManager.InsertAuditLog("NetworkRepair", "ReleaseRenewIp", "ipconfig /renew", ok ? "SUCCESS" : "FAILED", correlationId: Infrastructure.Logging.CrashLogger.CurrentCorrelationId);
         return ok;
     }
 
@@ -55,6 +59,7 @@ public partial class NetworkEngine
         Log("Resetting Windows Firewall to defaults...");
         bool ok = await RunProcessAsync("netsh.exe", "advfirewall", "reset");
         Database.DbManager.LogAction("Reset Firewall", "Network Repair", ok ? "Success" : "Failed");
+        Database.DbManager.InsertAuditLog("NetworkRepair", "ResetFirewall", "netsh advfirewall reset", ok ? "SUCCESS" : "FAILED", privilegeMode: "Elevated", correlationId: Infrastructure.Logging.CrashLogger.CurrentCorrelationId);
         return ok;
     }
 

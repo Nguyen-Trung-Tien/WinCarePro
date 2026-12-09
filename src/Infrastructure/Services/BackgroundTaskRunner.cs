@@ -89,7 +89,8 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner
         IProgress<BackgroundTaskProgress>? progress = null,
         Func<TItem, string?>? itemLabelSelector = null,
         string? correlationId = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        TimeSpan? progressThrottleInterval = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(worker);
@@ -110,6 +111,11 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner
 
         var results = new TResult[items.Count];
         int completed = 0;
+        TimeSpan throttle = progressThrottleInterval ?? TimeSpan.FromMilliseconds(50);
+        long minIntervalTicks = throttle <= TimeSpan.Zero
+            ? 0
+            : (long)(throttle.TotalSeconds * Stopwatch.Frequency);
+        long lastReportTicks = 0;
 
         try
         {
@@ -132,8 +138,26 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner
                         results[index] = await worker(item, ct).ConfigureAwait(false);
 
                         int done = Interlocked.Increment(ref completed);
-                        string? label = itemLabelSelector?.Invoke(item);
-                        progress?.Report(new BackgroundTaskProgress(done, items.Count, label));
+                        if (progress != null)
+                        {
+                            bool shouldReport = done == items.Count || minIntervalTicks == 0;
+                            if (!shouldReport)
+                            {
+                                long nowTicks = Stopwatch.GetTimestamp();
+                                long prevTicks = Volatile.Read(ref lastReportTicks);
+                                if (nowTicks - prevTicks >= minIntervalTicks &&
+                                    Interlocked.CompareExchange(ref lastReportTicks, nowTicks, prevTicks) == prevTicks)
+                                {
+                                    shouldReport = true;
+                                }
+                            }
+
+                            if (shouldReport)
+                            {
+                                string? label = itemLabelSelector?.Invoke(item);
+                                progress.Report(new BackgroundTaskProgress(done, items.Count, label));
+                            }
+                        }
                     }
                     finally
                     {

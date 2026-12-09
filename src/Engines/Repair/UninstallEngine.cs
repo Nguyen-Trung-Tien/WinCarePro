@@ -112,58 +112,45 @@ public partial class UninstallEngine
                 }
             }
             
-            var psi = new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = exe,
-                Arguments = WinCarePro.Infrastructure.Security.InputSanitizer.Sanitize(args),
-                UseShellExecute = true,
-                Verb = "runas"
-            };
-            
-            bool isSystemTool = exe.Equals("msiexec", StringComparison.OrdinalIgnoreCase) || 
+            bool isSystemTool = exe.Equals("msiexec", StringComparison.OrdinalIgnoreCase) ||
                                exe.Equals("msiexec.exe", StringComparison.OrdinalIgnoreCase) ||
                                exe.StartsWith(Environment.SystemDirectory, StringComparison.OrdinalIgnoreCase);
 
             if (isSystemTool)
             {
                 exe = WinCarePro.Core.Helpers.ProcessRunner.ResolveSafeExecutablePath(Path.GetFileName(exe));
-                psi.FileName = exe;
-                psi.WorkingDirectory = Environment.SystemDirectory;
             }
-            else
+
+            var argList = new List<string>();
+            if (!string.IsNullOrWhiteSpace(args))
             {
-                // Set working directory to installation folder if valid
-                if (!string.IsNullOrEmpty(app.InstallLocation) && Directory.Exists(app.InstallLocation))
+                string sanitizedArgs = WinCarePro.Infrastructure.Security.InputSanitizer.Sanitize(args);
+                foreach (var token in sanitizedArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 {
-                    psi.WorkingDirectory = app.InstallLocation;
-                }
-                else if (!string.IsNullOrEmpty(exe))
-                {
-                    try
-                    {
-                        string? dir = Path.GetDirectoryName(exe);
-                        if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
-                        {
-                            psi.WorkingDirectory = dir;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        WinCarePro.Infrastructure.Logging.CrashLogger.LogException("UninstallEngine.ResolveWorkingDir", ex);
-                    }
+                    argList.Add(token);
                 }
             }
-            
+
             ProgressChanged?.Invoke(50);
-            using var process = System.Diagnostics.Process.Start(psi);
-            if (process == null) return false;
-            
             Log("Standard uninstaller launched. Please follow the prompt/UI instruction to finish uninstallation.");
-            ProgressChanged?.Invoke(75);
-            await process.WaitForExitAsync(cancellationToken);
-            Log($"Standard uninstaller exited. Exit Code: {process.ExitCode}");
+            var procResult = await WinCarePro.Core.Helpers.ProcessRunner.RunElevatedAsync(
+                exe,
+                argList,
+                TimeSpan.FromMinutes(10),
+                cancellationToken);
+
+            Log($"Standard uninstaller exited. Exit Code: {procResult.ExitCode}");
+            WinCarePro.Database.DbManager.InsertAuditLog(
+                "AppUninstaller",
+                "RunStandardUninstaller",
+                WinCarePro.Infrastructure.Logging.CrashLogger.Sanitize(app.DisplayName),
+                procResult.Success ? "SUCCESS" : "FAILED",
+                privilegeMode: "Elevated",
+                errorCode: procResult.ErrorCode,
+                correlationId: WinCarePro.Infrastructure.Logging.CrashLogger.CurrentCorrelationId,
+                detailsJson: $"{{\"exitCode\":{procResult.ExitCode}}}");
             ProgressChanged?.Invoke(100);
-            return true;
+            return procResult.Success;
         }
         catch (Exception ex)
         {

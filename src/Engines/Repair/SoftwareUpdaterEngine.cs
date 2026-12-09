@@ -231,49 +231,23 @@ public partial class SoftwareUpdaterEngine
 
             try
             {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = "winget.exe",
-                    Arguments = "upgrade --accept-source-agreements --disable-interactivity",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    StandardOutputEncoding = System.Text.Encoding.UTF8,
-                    StandardErrorEncoding = System.Text.Encoding.UTF8,
-                    CreateNoWindow = true
-                };
+                var procResult = await ProcessRunner.RunAsync(
+                    "winget.exe",
+                    new[] { "upgrade", "--accept-source-agreements", "--disable-interactivity" },
+                    TimeSpan.FromSeconds(12),
+                    workingDirectory: null,
+                    onOutput: null,
+                    onError: null,
+                    cancellationToken: cancellationToken);
 
-                using var process = new Process { StartInfo = psi };
-                process.Start();
-
-                using var registration = cancellationToken.Register(() =>
+                if (procResult.TimedOut)
                 {
-                    try { if (!process.HasExited) process.Kill(true); }
-                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
-                    {
-                        // Process already exited during cancellation
-                    }
-                });
-
-                var readTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
-                var errTask = process.StandardError.ReadToEndAsync(cancellationToken);
-                var exitTask = process.WaitForExitAsync(cancellationToken);
-                var allTasks = Task.WhenAll(readTask, errTask, exitTask);
-                var completedTask = await Task.WhenAny(allTasks, Task.Delay(12000, cancellationToken));
-                
-                if (completedTask != allTasks)
-                {
-                    try { if (!process.HasExited) process.Kill(true); }
-                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
-                    {
-                        // Process already exited after timeout
-                    }
                     Log("Winget scan response delayed (>12s), transitioning to fast registry audit...");
                 }
                 else
                 {
-                    string output = await readTask;
-                    if (process.ExitCode == 0 || !string.IsNullOrEmpty(output))
+                    string output = procResult.Output;
+                    if (procResult.ExitCode == 0 || !string.IsNullOrEmpty(output))
                     {
                         var parsedList = ParseWingetUpgradeOutput(output);
                         foreach (var item in parsedList)

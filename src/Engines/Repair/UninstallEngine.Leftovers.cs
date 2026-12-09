@@ -437,6 +437,13 @@ public partial class UninstallEngine
         }, cancellationToken);
         
         Log($"Residual cleanup complete. Successfully removed {deletedCount} leftovers.");
+        WinCarePro.Database.DbManager.InsertAuditLog(
+            "AppUninstaller",
+            "DeleteLeftovers",
+            $"{items.Count} items",
+            "SUCCESS",
+            correlationId: WinCarePro.Infrastructure.Logging.CrashLogger.CurrentCorrelationId,
+            detailsJson: $"{{\"deletedCount\":{deletedCount},\"requestedCount\":{items.Count}}}");
         ProgressChanged?.Invoke(100);
         return deletedCount;
     }

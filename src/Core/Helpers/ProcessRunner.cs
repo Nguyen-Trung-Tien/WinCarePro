@@ -83,16 +83,16 @@ public static class ProcessRunner
             }
             catch (OperationCanceledException)
             {
+                try { process.Kill(entireProcessTree: true); }
+                catch (Exception killEx) when (killEx is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                {
+                    // Process already exited or cannot be terminated
+                }
                 if (cancellationToken.IsCancellationRequested) throw;
                 result.TimedOut = true;
                 result.ExitCode = -1;
                 result.ErrorCode = Models.ErrorCodes.NetTimeout;
                 result.Error = "Elevated process execution timed out.";
-                try { process.Kill(true); }
-                catch (Exception killEx) when (killEx is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
-                {
-                    // Process already exited or cannot be terminated
-                }
             }
         }
         catch (System.ComponentModel.Win32Exception w32Ex) when (w32Ex.NativeErrorCode == 1223)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Win32;
 using WinCarePro.Database;
+using WinCarePro.Infrastructure.Logging;
 
 namespace WinCarePro.Services.Implementations;
 
@@ -77,18 +78,21 @@ public class UndoManagerService
         if (!WinCarePro.Core.Helpers.SafeRegistryGuard.IsSafeToModifyKey(keyPath))
         {
             DbManager.LogAction($"Rollback Blocked: Protected registry key '{keyPath}' rejected by SafeRegistryGuard.", "UndoManager", "Blocked");
+            DbManager.InsertAuditLog("RegistryUndo", "RollbackSnapshot", CrashLogger.Sanitize(keyPath), "BLOCKED", errorCode: WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, correlationId: CrashLogger.CurrentCorrelationId);
             return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, $"Operation blocked: Registry key '{keyPath}' is protected.");
         }
 
         if (!WinCarePro.Core.Helpers.SafeRegistryGuard.IsSafeToModifyValue(keyPath, valName))
         {
             DbManager.LogAction($"Rollback Blocked: Protected registry value '{valName}' under '{keyPath}' rejected by SafeRegistryGuard.", "UndoManager", "Blocked");
+            DbManager.InsertAuditLog("RegistryUndo", "RollbackSnapshot", CrashLogger.Sanitize($"{keyPath}\\{valName}"), "BLOCKED", errorCode: WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, correlationId: CrashLogger.CurrentCorrelationId);
             return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, $"Operation blocked: Registry value '{valName}' is protected.");
         }
 
         if (isDelete && !WinCarePro.Core.Helpers.SafeRegistryGuard.IsSafeToDeleteValue(keyPath, valName))
         {
             DbManager.LogAction($"Rollback Blocked: Value '{valName}' under '{keyPath}' is protected against deletion.", "UndoManager", "Blocked");
+            DbManager.InsertAuditLog("RegistryUndo", "RollbackSnapshot", CrashLogger.Sanitize($"{keyPath}\\{valName}"), "BLOCKED", errorCode: WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, correlationId: CrashLogger.CurrentCorrelationId);
             return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.RegKeyBlocked, $"Operation blocked: Value '{valName}' is protected against deletion.");
         }
 
@@ -137,11 +141,13 @@ public class UndoManagerService
             }
 
             DbManager.LogAction($"Rollback Snapshot: {snapshot.KeyName}", "UndoManager", "Success");
+            DbManager.InsertAuditLog("RegistryUndo", "RollbackSnapshot", CrashLogger.Sanitize(snapshot.KeyName), "SUCCESS", correlationId: CrashLogger.CurrentCorrelationId);
             return WinCarePro.Core.Models.OperationResult.Ok($"Rollback completed successfully for '{snapshot.KeyName}'.");
         }
         catch (Exception ex)
         {
             DbManager.LogAction($"Rollback Failed: {snapshot.KeyName} - {ex.Message}", "UndoManager", "Failed");
+            DbManager.InsertAuditLog("RegistryUndo", "RollbackSnapshot", CrashLogger.Sanitize(snapshot.KeyName), "FAILED", errorCode: WinCarePro.Core.Models.ErrorCodes.InternalUnexpected, correlationId: CrashLogger.CurrentCorrelationId);
             return WinCarePro.Core.Models.OperationResult.FailCode(WinCarePro.Core.Models.ErrorCodes.InternalUnexpected, $"Rollback failed: {ex.Message}", ex);
         }
     }

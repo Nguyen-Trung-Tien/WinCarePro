@@ -43,25 +43,29 @@ public partial class SoftwareUpdaterEngine
 
         try
         {
-            var psi = new ProcessStartInfo
+            string safeAppId = WinCarePro.Infrastructure.Security.InputSanitizer.Sanitize(appId);
+            if (string.IsNullOrWhiteSpace(safeAppId))
             {
-                FileName = "winget.exe",
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardOutputEncoding = System.Text.Encoding.UTF8,
-                StandardErrorEncoding = System.Text.Encoding.UTF8,
-                CreateNoWindow = true
-            };
-            psi.ArgumentList.Add("upgrade");
-            psi.ArgumentList.Add("--id");
-            psi.ArgumentList.Add(appId);
-            psi.ArgumentList.Add("--exact");
-            psi.ArgumentList.Add("--accept-package-agreements");
-            psi.ArgumentList.Add("--accept-source-agreements");
-            psi.ArgumentList.Add("--disable-interactivity");
+                Database.DbManager.InsertAuditLog(
+                    "SoftwareUpdater",
+                    "UpgradeWinget",
+                    CrashLogger.Sanitize(appId),
+                    "BLOCKED",
+                    errorCode: Core.Models.ErrorCodes.ValidationInvalidInput,
+                    correlationId: CrashLogger.CurrentCorrelationId);
+                return false;
+            }
 
-            using var process = new Process { StartInfo = psi };
+            var wingetArgs = new[]
+            {
+                "upgrade",
+                "--id",
+                safeAppId,
+                "--exact",
+                "--accept-package-agreements",
+                "--accept-source-agreements",
+                "--disable-interactivity"
+            };
 
             string currentUrl = "";
             string currentBytes = "";
@@ -69,107 +73,103 @@ public partial class SoftwareUpdaterEngine
             int currentPercent = 10;
             string currentSpeed = "";
 
-            process.OutputDataReceived += (sender, e) =>
+            var procResult = await ProcessRunner.RunAsync(
+                "winget.exe",
+                wingetArgs,
+                TimeSpan.FromSeconds(180),
+                workingDirectory: null,
+                onOutput: rawLine =>
+                {
+                    if (string.IsNullOrEmpty(rawLine)) return;
+                    string cleanLine = AnsiRegex.Replace(rawLine, "").Trim();
+                    if (string.IsNullOrWhiteSpace(cleanLine)) return;
+
+                    Log(cleanLine);
+
+                    var urlMatch = DownloadUrlRegex.Match(cleanLine);
+                    if (urlMatch.Success)
+                    {
+                        currentUrl = urlMatch.Groups[1].Value.Trim();
+                        currentPhase = "Downloading";
+                    }
+
+                    var bytesMatch = BytesProgressRegex.Match(cleanLine);
+                    if (bytesMatch.Success)
+                    {
+                        currentBytes = bytesMatch.Value.Trim();
+                        currentPhase = "Downloading";
+                    }
+
+                    var percentMatch = PercentPatternRegex.Match(cleanLine);
+                    if (percentMatch.Success && int.TryParse(percentMatch.Groups[1].Value, out int p))
+                    {
+                        currentPercent = Math.Clamp(p, 0, 100);
+                    }
+
+                    if (cleanLine.Contains("Downloading", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentPhase = "Downloading";
+                    }
+                    else if (cleanLine.Contains("verif", StringComparison.OrdinalIgnoreCase) || cleanLine.Contains("hash", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentPhase = "Verifying Hash";
+                        currentPercent = Math.Max(currentPercent, 90);
+                    }
+                    else if (cleanLine.Contains("Starting package install", StringComparison.OrdinalIgnoreCase) || cleanLine.Contains("install", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentPhase = "Installing";
+                        currentPercent = Math.Max(currentPercent, 95);
+                    }
+
+                    string statusText = !string.IsNullOrEmpty(currentBytes)
+                        ? $"Downloading {currentBytes} ({currentPercent}%)"
+                        : $"{currentPhase}...";
+
+                    var rep = new SoftwareUpdateProgressReport
+                    {
+                        AppId = appId,
+                        Percent = currentPercent,
+                        Phase = currentPhase,
+                        StatusText = statusText,
+                        DownloadUrl = currentUrl,
+                        BytesProgress = currentBytes,
+                        SpeedText = currentSpeed
+                    };
+                    UpdateProgressReported?.Invoke(rep);
+                    ItemProgressChanged?.Invoke(appId, currentPercent, statusText);
+                },
+                onError: errLine =>
+                {
+                    if (!string.IsNullOrEmpty(errLine))
+                    {
+                        Log($"[winget err] {errLine}");
+                    }
+                },
+                cancellationToken: cancellationToken);
+
+            if (procResult.TimedOut)
             {
-                if (string.IsNullOrEmpty(e.Data)) return;
-                string cleanLine = AnsiRegex.Replace(e.Data, "").Trim();
-                if (string.IsNullOrWhiteSpace(cleanLine)) return;
-
-                Log(cleanLine);
-
-                // Check for URL
-                var urlMatch = DownloadUrlRegex.Match(cleanLine);
-                if (urlMatch.Success)
-                {
-                    currentUrl = urlMatch.Groups[1].Value.Trim();
-                    currentPhase = "Downloading";
-                }
-
-                // Check for Bytes (e.g. 167 MB / 360 MB)
-                var bytesMatch = BytesProgressRegex.Match(cleanLine);
-                if (bytesMatch.Success)
-                {
-                    currentBytes = bytesMatch.Value.Trim();
-                    currentPhase = "Downloading";
-                }
-
-                // Check for Percentage
-                var percentMatch = PercentPatternRegex.Match(cleanLine);
-                if (percentMatch.Success && int.TryParse(percentMatch.Groups[1].Value, out int p))
-                {
-                    currentPercent = Math.Clamp(p, 0, 100);
-                }
-
-                // Phase detection
-                if (cleanLine.Contains("Downloading", StringComparison.OrdinalIgnoreCase))
-                {
-                    currentPhase = "Downloading";
-                }
-                else if (cleanLine.Contains("verif", StringComparison.OrdinalIgnoreCase) || cleanLine.Contains("hash", StringComparison.OrdinalIgnoreCase))
-                {
-                    currentPhase = "Verifying Hash";
-                    currentPercent = Math.Max(currentPercent, 90);
-                }
-                else if (cleanLine.Contains("Starting package install", StringComparison.OrdinalIgnoreCase) || cleanLine.Contains("install", StringComparison.OrdinalIgnoreCase))
-                {
-                    currentPhase = "Installing";
-                    currentPercent = Math.Max(currentPercent, 95);
-                }
-
-                string statusText = !string.IsNullOrEmpty(currentBytes) 
-                    ? $"Downloading {currentBytes} ({currentPercent}%)"
-                    : $"{currentPhase}...";
-
-                var rep = new SoftwareUpdateProgressReport
-                {
-                    AppId = appId,
-                    Percent = currentPercent,
-                    Phase = currentPhase,
-                    StatusText = statusText,
-                    DownloadUrl = currentUrl,
-                    BytesProgress = currentBytes,
-                    SpeedText = currentSpeed
-                };
-                UpdateProgressReported?.Invoke(rep);
-                ItemProgressChanged?.Invoke(appId, currentPercent, statusText);
-            };
-
-            process.ErrorDataReceived += (sender, e) =>
-            {
-                if (!string.IsNullOrEmpty(e.Data))
-                {
-                    Log($"[winget err] {e.Data}");
-                }
-            };
-
-            process.Start();
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-
-            using var reg = cancellationToken.Register(() =>
-            {
-                try { if (!process.HasExited) process.Kill(true); }
-                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
-                {
-                    // Process already exited during cancellation
-                }
-            });
-
-            var exitTask = process.WaitForExitAsync(cancellationToken);
-            var completedTask = await Task.WhenAny(exitTask, Task.Delay(180000, cancellationToken));
-            if (completedTask != exitTask)
-            {
-                try { if (!process.HasExited) process.Kill(true); }
-                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
-                {
-                    // Process already exited after timeout
-                }
+                Database.DbManager.InsertAuditLog(
+                    "SoftwareUpdater",
+                    "UpgradeWinget",
+                    CrashLogger.Sanitize(safeAppId),
+                    "FAILED",
+                    errorCode: Core.Models.ErrorCodes.NetTimeout,
+                    correlationId: CrashLogger.CurrentCorrelationId);
                 throw new TimeoutException("Winget upgrade timed out.");
             }
 
-            bool ok = process.ExitCode == 0;
-            Log($"Upgrade of {appId} finished. Exit Code: {process.ExitCode}");
+            bool ok = procResult.ExitCode == 0;
+            Log($"Upgrade of {appId} finished. Exit Code: {procResult.ExitCode}");
             Database.DbManager.LogAction($"Update Software {appId}", "Software Updater", ok ? "Success" : "Failed");
+            Database.DbManager.InsertAuditLog(
+                "SoftwareUpdater",
+                "UpgradeWinget",
+                CrashLogger.Sanitize(safeAppId),
+                ok ? "SUCCESS" : "FAILED",
+                errorCode: ok ? null : Core.Models.ErrorCodes.WingetExitNonZero,
+                correlationId: CrashLogger.CurrentCorrelationId,
+                detailsJson: $"{{\"exitCode\":{procResult.ExitCode}}}");
             
             if (!ok)
             {
@@ -394,60 +394,60 @@ public partial class SoftwareUpdaterEngine
             ItemProgressChanged?.Invoke(appId, 98, "Installing...");
 
             string msiexecPath = Path.Combine(Environment.SystemDirectory, "msiexec.exe");
-            var psi = new ProcessStartInfo
-            {
-                FileName = cleanExt.Equals(".msi", StringComparison.OrdinalIgnoreCase) ? msiexecPath : filePath,
-                UseShellExecute = true,
-                Verb = "runas",
-                WorkingDirectory = Path.GetDirectoryName(filePath) ?? Environment.SystemDirectory
-            };
+            bool isMsi = cleanExt.Equals(".msi", StringComparison.OrdinalIgnoreCase);
+            string targetExecutable = isMsi ? msiexecPath : filePath;
+            var installerArgs = new List<string>();
 
-            if (cleanExt.Equals(".msi", StringComparison.OrdinalIgnoreCase))
+            if (isMsi)
             {
-                psi.ArgumentList.Add("/i");
-                psi.ArgumentList.Add(filePath);
-                if (!string.IsNullOrWhiteSpace(app.SilentArguments))
-                {
-                    foreach (var arg in app.SilentArguments.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                    {
-                        psi.ArgumentList.Add(arg);
-                    }
-                }
+                installerArgs.Add("/i");
+                installerArgs.Add(filePath);
             }
-            else if (!string.IsNullOrWhiteSpace(app.SilentArguments))
+
+            if (!string.IsNullOrWhiteSpace(app.SilentArguments))
             {
                 foreach (var arg in app.SilentArguments.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 {
-                    psi.ArgumentList.Add(arg);
+                    string safeArg = WinCarePro.Infrastructure.Security.InputSanitizer.Sanitize(arg);
+                    if (!string.IsNullOrWhiteSpace(safeArg))
+                    {
+                        installerArgs.Add(safeArg);
+                    }
                 }
             }
 
-            using var process = Process.Start(psi);
-            if (process == null)
-            {
-                throw new Exception("Failed to start installer process.");
-            }
-
-            using var procReg = cancellationToken.Register(() =>
-            {
-                try { if (!process.HasExited) process.Kill(true); }
-                catch (Exception killEx) { Infrastructure.Logging.CrashLogger.LogException("SoftwareUpdaterEngine.KillOnCancel", killEx); }
-            });
-
             Log("Installer running in background, waiting for completion...");
-            
-            var exitTask = process.WaitForExitAsync(cancellationToken);
-            var completedTask = await Task.WhenAny(exitTask, Task.Delay(180000, cancellationToken));
-            if (completedTask != exitTask)
+            var installerResult = await ProcessRunner.RunElevatedAsync(
+                targetExecutable,
+                installerArgs,
+                TimeSpan.FromSeconds(180),
+                cancellationToken);
+
+            if (installerResult.TimedOut)
             {
-                try { if (!process.HasExited) process.Kill(true); }
-                catch (Exception killEx) { Infrastructure.Logging.CrashLogger.LogException("SoftwareUpdaterEngine.KillOnTimeout", killEx); }
+                Database.DbManager.InsertAuditLog(
+                    "SoftwareUpdater",
+                    "InstallDirectPackage",
+                    CrashLogger.Sanitize(appId),
+                    "FAILED",
+                    privilegeMode: "Elevated",
+                    errorCode: Core.Models.ErrorCodes.NetTimeout,
+                    correlationId: CrashLogger.CurrentCorrelationId);
                 throw new TimeoutException("Installer process timed out.");
             }
 
-            bool ok = process.ExitCode == 0;
-            Log($"Installation finished for {app.Name}. Exit code: {process.ExitCode}");
+            bool ok = installerResult.ExitCode == 0;
+            Log($"Installation finished for {app.Name}. Exit code: {installerResult.ExitCode}");
             Database.DbManager.LogAction($"Update Software {appId}", "Software Updater", ok ? "Success" : "Failed");
+            Database.DbManager.InsertAuditLog(
+                "SoftwareUpdater",
+                "InstallDirectPackage",
+                CrashLogger.Sanitize(appId),
+                ok ? "SUCCESS" : "FAILED",
+                privilegeMode: "Elevated",
+                errorCode: ok ? null : installerResult.ErrorCode,
+                correlationId: CrashLogger.CurrentCorrelationId,
+                detailsJson: $"{{\"exitCode\":{installerResult.ExitCode}}}");
             
             try { if (SafePathGuard.IsSafeToDelete(filePath)) File.Delete(filePath); } catch (Exception ex) { Log($"Notice: Failed to clean up installer file: {ex.Message}"); }
 

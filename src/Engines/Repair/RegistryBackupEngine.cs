@@ -119,6 +119,14 @@ public class RegistryBackupEngine
                 }
 
                 Database.DbManager.LogAction($"Created Registry Backup: {name}", "Registry Tools", success ? "Success" : "Failed");
+                Database.DbManager.InsertAuditLog(
+                    "RegistryBackup",
+                    "CreateRegistryBackup",
+                    CrashLogger.Sanitize(backupFile),
+                    success ? "SUCCESS" : "FAILED",
+                    errorCode: success ? null : Core.Models.ErrorCodes.RegBackupFailed,
+                    correlationId: CrashLogger.CurrentCorrelationId,
+                    detailsJson: $"{{\"backupPath\":\"{CrashLogger.Sanitize(backupFile).Replace("\\", "\\\\")}\"}}");
                 return success;
             }
             catch (Exception ex)
@@ -155,6 +163,14 @@ public class RegistryBackupEngine
             var result = await ProcessRunner.RunAsync("reg.exe", new[] { "export", keyPath, backupPath, "/y" }, TimeSpan.FromSeconds(15));
             bool ok = result.Success && File.Exists(backupPath);
             Database.DbManager.LogAction($"Backup Key: {keyPath}", "Registry Tools", ok ? "Success" : "Failed");
+            Database.DbManager.InsertAuditLog(
+                "RegistryBackup",
+                "BackupKey",
+                CrashLogger.Sanitize(keyPath),
+                ok ? "SUCCESS" : "FAILED",
+                errorCode: ok ? null : Core.Models.ErrorCodes.RegBackupFailed,
+                correlationId: CrashLogger.CurrentCorrelationId,
+                detailsJson: $"{{\"backupPath\":\"{CrashLogger.Sanitize(backupPath).Replace("\\", "\\\\")}\"}}");
             return ok;
         }
         catch (Exception ex)
@@ -226,6 +242,14 @@ public class RegistryBackupEngine
             var result = await ProcessRunner.RunAsync("reg.exe", new[] { "import", filePath }, TimeSpan.FromSeconds(15), cancellationToken: ct);
             bool success = result.ExitCode == 0;
             Database.DbManager.LogAction($"Restored Registry Backup: {Path.GetFileName(filePath)}", "Registry Tools", success ? "Success" : "Failed");
+            Database.DbManager.InsertAuditLog(
+                "RegistryBackup",
+                "RestoreRegistryBackup",
+                CrashLogger.Sanitize(filePath),
+                success ? "SUCCESS" : "FAILED",
+                errorCode: success ? null : Core.Models.ErrorCodes.InternalUnexpected,
+                correlationId: CrashLogger.CurrentCorrelationId,
+                detailsJson: $"{{\"backupPath\":\"{CrashLogger.Sanitize(filePath).Replace("\\", "\\\\")}\"}}");
             return success;
         }
         catch (Exception ex)

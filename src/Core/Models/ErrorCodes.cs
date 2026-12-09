@@ -11,6 +11,7 @@ public static class ErrorCodes
     public const string IoPathBlocked = "IO_PATH_BLOCKED";
     public const string IoFileLocked = "IO_FILE_LOCKED";
     public const string IoDiskFull = "IO_DISK_FULL";
+    public const string IoPathNotFound = "IO_PATH_NOT_FOUND";
     public const string OsPermElevationRequired = "OS_PERM_ELEVATION_REQUIRED";
     public const string OsPermUacCancelled = "OS_PERM_UAC_CANCELLED";
     public const string RegKeyBlocked = "REG_KEY_BLOCKED";
@@ -18,6 +19,8 @@ public static class ErrorCodes
     public const string SvcProtected = "SVC_PROTECTED";
     public const string DbLockTimeout = "DB_LOCK_TIMEOUT";
     public const string DbMigrationFailed = "DB_MIGRATION_FAILED";
+    public const string WingetUnavailable = "WINGET_UNAVAILABLE";
+    public const string WingetExitNonZero = "WINGET_EXIT_NON_ZERO";
     public const string ValidationInvalidInput = "VALIDATION_INVALID_INPUT";
     public const string NetOffline = "NET_OFFLINE";
     public const string NetTimeout = "NET_TIMEOUT";
@@ -30,6 +33,7 @@ public static class ErrorCodes
         [IoPathBlocked] = "Err_IoPathBlocked",
         [IoFileLocked] = "Err_IoFileLocked",
         [IoDiskFull] = "Err_IoDiskFull",
+        [IoPathNotFound] = "Err_IoPathNotFound",
         [OsPermElevationRequired] = "Err_OsPermElevationRequired",
         [OsPermUacCancelled] = "Err_OsPermUacCancelled",
         [RegKeyBlocked] = "Err_RegKeyBlocked",
@@ -37,6 +41,8 @@ public static class ErrorCodes
         [SvcProtected] = "Err_SvcProtected",
         [DbLockTimeout] = "Err_DbLockTimeout",
         [DbMigrationFailed] = "Err_DbMigrationFailed",
+        [WingetUnavailable] = "Err_WingetUnavailable",
+        [WingetExitNonZero] = "Err_WingetExitNonZero",
         [ValidationInvalidInput] = "Err_ValidationInvalidInput",
         [NetOffline] = "Err_NetOffline",
         [NetTimeout] = "Err_NetTimeout",
@@ -49,6 +55,12 @@ public static class ErrorCodes
     /// All canonical error codes defined in the dictionary.
     /// </summary>
     public static IEnumerable<string> All => I18nKeyMap.Keys;
+
+    /// <summary>
+    /// Returns true if the supplied code is a registered canonical error code.
+    /// </summary>
+    public static bool IsKnownCode(string? errorCode)
+        => !string.IsNullOrWhiteSpace(errorCode) && I18nKeyMap.ContainsKey(errorCode);
 
     /// <summary>
     /// Resolves a canonical error code to its TranslationManager i18n key.

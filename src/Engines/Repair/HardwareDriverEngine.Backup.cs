@@ -86,11 +86,26 @@ public partial class HardwareDriverEngine
             }
 
             progress?.Report(100);
+            WinCarePro.Database.DbManager.InsertAuditLog(
+                "SystemRepair",
+                "BackupThirdPartyDrivers",
+                CrashLogger.Sanitize(backupDir),
+                result.Success ? "SUCCESS" : "FAILED",
+                errorCode: result.Success ? null : WinCarePro.Core.Models.ErrorCodes.InternalUnexpected,
+                correlationId: CrashLogger.CurrentCorrelationId,
+                detailsJson: $"{{\"driverCount\":{result.DriverCount}}}");
         }
         catch (Exception ex)
         {
             result.Success = false;
             result.Message = "Driver backup failed: " + ex.Message;
+            WinCarePro.Database.DbManager.InsertAuditLog(
+                "SystemRepair",
+                "BackupThirdPartyDrivers",
+                CrashLogger.Sanitize(result.BackupPath),
+                "FAILED",
+                errorCode: WinCarePro.Core.Models.ErrorCodes.InternalUnexpected,
+                correlationId: CrashLogger.CurrentCorrelationId);
         }
 
         return result;

@@ -47,7 +47,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{x:Bind StartupVm.StatusMessage, Mode=OneWay}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                        <Button Grid.Column="1" Click="OnRefreshStartupClick" IsEnabled="{x:Bind IsNotBusy(StartupVm.IsBusy), Mode=OneWay}" Style="{StaticResource DefaultButtonStyle}" Padding="14,6">
+                        <Button Grid.Column="1" Click="OnRefreshStartupClick" IsEnabled="{x:Bind IsNotBusy(StartupVm.IsBusy), Mode=OneWay}" Style="{StaticResource DefaultButtonStyle}" Height="34" CornerRadius="8" Padding="14,0">
                             <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}"/>
                         </Button>
                     </Grid>
@@ -88,7 +88,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{x:Bind ServicesVm.StatusMessage, Mode=OneWay}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                        <Button Grid.Column="1" Click="OnRefreshServicesClick" IsEnabled="{x:Bind IsNotBusy(ServicesVm.IsBusy), Mode=OneWay}" Style="{StaticResource DefaultButtonStyle}" Padding="14,6">
+                        <Button Grid.Column="1" Click="OnRefreshServicesClick" IsEnabled="{x:Bind IsNotBusy(ServicesVm.IsBusy), Mode=OneWay}" Style="{StaticResource DefaultButtonStyle}" Height="34" CornerRadius="8" Padding="14,0">
                             <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}"/>
                         </Button>
                     </Grid>

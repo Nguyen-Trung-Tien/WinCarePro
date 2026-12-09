@@ -174,7 +174,7 @@
 
                             <!-- Flagship Action Bar (Right Column) -->
                             <StackPanel x:Name="GaugeActionPanel" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <Button x:Name="OneClickCareBtn" Style="{StaticResource PrimaryGradientButtonStyle}" Click="OnOneClickSmartCareClick" IsEnabled="{x:Bind GetOneClickEnabled(ViewModel.IsScanning, ViewModel.IsOptimizing), Mode=OneWay}" MinHeight="36" Padding="14,6" CornerRadius="8"
+                                <Button x:Name="OneClickCareBtn" Style="{StaticResource PrimaryGradientButtonStyle}" Click="OnOneClickSmartCareClick" IsEnabled="{x:Bind GetOneClickEnabled(ViewModel.IsScanning, ViewModel.IsOptimizing), Mode=OneWay}" Height="34" Padding="14,0" CornerRadius="8"
                                         AutomationProperties.Name="1-Click Smart Care"
                                         AutomationProperties.HelpText="Instantly scan and optimize system performance, RAM, and junk files in one single click.">
                                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -185,7 +185,7 @@
 
                                 <ProgressRing x:Name="GaugeActionProgressRing" IsActive="{x:Bind GetProgressRingActive(ViewModel.IsScanning, ViewModel.IsOptimizing), Mode=OneWay}" Visibility="{x:Bind GetProgressRingVisibility(ViewModel.IsScanning, ViewModel.IsOptimizing), Mode=OneWay}" Width="18" Height="18" Foreground="{StaticResource PrimaryCtaGradientBrush}" VerticalAlignment="Center" Margin="2,0" />
 
-                                <Button x:Name="ScanSystemBtn" Style="{StaticResource StandardSecondaryButtonStyle}" IsEnabled="{x:Bind IsNot(ViewModel.IsScanning), Mode=OneWay}" MinHeight="36" Padding="12,6" CornerRadius="8"
+                                <Button x:Name="ScanSystemBtn" Style="{StaticResource StandardSecondaryButtonStyle}" IsEnabled="{x:Bind IsNot(ViewModel.IsScanning), Mode=OneWay}" Height="34" Padding="14,0" CornerRadius="8"
                                         AutomationProperties.Name="Scan System"
                                         AutomationProperties.HelpText="Initiates deep system scan for junk files, performance issues, and security status.">
                                     <Button.Flyout>
@@ -225,7 +225,7 @@
                                     </StackPanel>
                                 </Button>
 
-                                <Button x:Name="OptimizeBtn" Style="{StaticResource StandardSecondaryButtonStyle}" Click="OnOptimizeClick" Visibility="{x:Bind GetOptimizeVisibility(ViewModel.HasScanned, ViewModel.IsScanning), Mode=OneWay}" IsEnabled="{x:Bind IsNot(ViewModel.IsOptimizing), Mode=OneWay}" MinHeight="36" Padding="12,6" CornerRadius="8"
+                                <Button x:Name="OptimizeBtn" Style="{StaticResource StandardSecondaryButtonStyle}" Click="OnOptimizeClick" Visibility="{x:Bind GetOptimizeVisibility(ViewModel.HasScanned, ViewModel.IsScanning), Mode=OneWay}" IsEnabled="{x:Bind IsNot(ViewModel.IsOptimizing), Mode=OneWay}" Height="34" Padding="14,0" CornerRadius="8"
                                         AutomationProperties.Name="Optimize System"
                                         AutomationProperties.HelpText="Optimizes system performance using the selected profile mode.">
                                     <Button.ContextFlyout>

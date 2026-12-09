@@ -590,5 +590,36 @@ public partial class TranslationManager
         if (en != null) en["Execute network repair action: {0}? Active connections may momentarily reset."] = "Execute network repair action: {0}? Active connections may momentarily reset.";
         vi["Execute"] = "Thực thi";
         if (en != null) en["Execute"] = "Execute";
+
+        // Internet Speed Test
+        vi["Internet Speed Test"] = "Đo tốc độ Internet";
+        if (en != null) en["Internet Speed Test"] = "Internet Speed Test";
+        vi["Start Speed Test"] = "Bắt đầu đo";
+        if (en != null) en["Start Speed Test"] = "Start Speed Test";
+        vi["Cancel"] = "Hủy";
+        if (en != null) en["Cancel"] = "Cancel";
+        vi["Ping"] = "Ping";
+        if (en != null) en["Ping"] = "Ping";
+        vi["Jitter"] = "Jitter";
+        if (en != null) en["Jitter"] = "Jitter";
+        vi["Download"] = "Tải xuống";
+        if (en != null) en["Download"] = "Download";
+        vi["Upload"] = "Tải lên";
+        if (en != null) en["Upload"] = "Upload";
+        vi["Measuring Ping & Jitter..."] = "Đang đo Ping & Jitter...";
+        if (en != null) en["Measuring Ping & Jitter..."] = "Measuring Ping & Jitter...";
+        vi["Testing Download Speed..."] = "Đang đo tốc độ tải xuống...";
+        if (en != null) en["Testing Download Speed..."] = "Testing Download Speed...";
+        vi["Testing Upload Speed..."] = "Đang đo tốc độ tải lên...";
+        if (en != null) en["Testing Upload Speed..."] = "Testing Upload Speed...";
+        vi["Completed"] = vi.TryGetValue("Completed", out var existingComp) ? existingComp : "Đã hoàn thành";
+        vi["SpeedTest_Completed"] = "Hoàn tất";
+        if (en != null) en["SpeedTest_Completed"] = "Completed";
+        vi["SpeedTest_Cancelled"] = "Đã hủy";
+        if (en != null) en["SpeedTest_Cancelled"] = "Cancelled";
+        vi["SpeedTest_Failed"] = "Thất bại";
+        if (en != null) en["SpeedTest_Failed"] = "Failed";
+        vi["SpeedTest_Ready"] = "Sẵn sàng";
+        if (en != null) en["SpeedTest_Ready"] = "Ready";
     }
 }

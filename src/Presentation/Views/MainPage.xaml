@@ -9,8 +9,8 @@
     Background="Transparent">
 
     <Grid Background="Transparent">
-        <!-- OpenPaneLength set to 220px, CompactPaneLength to 60px -->
-        <NavigationView x:Name="NavView" PaneDisplayMode="Auto" SelectionChanged="OnNavSelectionChanged" BackRequested="OnNavBackRequested" IsBackButtonVisible="Auto" AlwaysShowHeader="False" IsSettingsVisible="False" OpenPaneLength="220" CompactPaneLength="60" Background="Transparent">
+        <!-- OpenPaneLength set to 236px, CompactPaneLength to 60px -->
+        <NavigationView x:Name="NavView" PaneDisplayMode="Auto" SelectionChanged="OnNavSelectionChanged" BackRequested="OnNavBackRequested" IsBackButtonVisible="Auto" AlwaysShowHeader="False" IsSettingsVisible="False" OpenPaneLength="236" CompactPaneLength="60" Background="Transparent">
 
             <!-- Navigation Pane Footer -->
             <NavigationView.PaneFooter>
@@ -29,8 +29,8 @@
                                 <Border Width="8" Height="8" CornerRadius="4" Background="{ThemeResource AppStatusGoodBrush}" BorderBrush="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
                             </Grid>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1" Margin="10,0,0,0" Visibility="{x:Bind NavView.IsPaneOpen, Mode=OneWay}">
-                                <TextBlock x:Name="NavUserName" Text="User" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource NavigationViewItemForeground}" TextTrimming="CharacterEllipsis" MaxWidth="130" FontFamily="Segoe UI Variable Display"/>
-                                <TextBlock x:Name="NavMachineName" Text="PC" FontSize="11" Foreground="{ThemeResource NavigationViewItemHeaderForeground}" TextTrimming="CharacterEllipsis" MaxWidth="130" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
+                                <TextBlock x:Name="NavUserName" Text="User" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource NavigationViewItemForeground}" TextTrimming="CharacterEllipsis" MaxWidth="146" FontFamily="Segoe UI Variable Display"/>
+                                <TextBlock x:Name="NavMachineName" Text="PC" FontSize="11" Foreground="{ThemeResource NavigationViewItemHeaderForeground}" TextTrimming="CharacterEllipsis" MaxWidth="146" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
                             </StackPanel>
                         </Grid>
                     </Button>
@@ -39,7 +39,7 @@
 
             <NavigationView.MenuItems>
                 <!-- WINCARE PRO V7.0.0 LEAN 6 + 1 WORKSPACES -->
-                <NavigationViewItem x:Name="NavDashboard" Tag="Dashboard" Content="Dashboard &amp; Health Advisor" Visibility="Visible" AutomationProperties.Name="Dashboard &amp; Health Advisor" AutomationProperties.HelpText="Overview of system health, hardware telemetry, and Health Advisor recommendations.">
+                <NavigationViewItem x:Name="NavDashboard" Tag="Dashboard" Content="Dashboard" Visibility="Visible" ToolTipService.ToolTip="Dashboard &amp; Health Advisor" AutomationProperties.Name="Dashboard &amp; Health Advisor" AutomationProperties.HelpText="Overview of system health, hardware telemetry, and Health Advisor recommendations.">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
@@ -78,7 +78,7 @@
 
             <!-- Navigation Footer Menu Items (Settings & Audit Logs) -->
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem x:Name="NavSettings" Tag="Settings" Content="Settings &amp; Audit Logs" Visibility="Visible" AutomationProperties.Name="Settings &amp; Audit Logs" AutomationProperties.HelpText="General &amp; Theme, Auto-Care Scheduler, Audit Logs, and Updates.">
+                <NavigationViewItem x:Name="NavSettings" Tag="Settings" Content="Settings" Visibility="Visible" ToolTipService.ToolTip="Settings &amp; Audit Logs" AutomationProperties.Name="Settings &amp; Audit Logs" AutomationProperties.HelpText="General &amp; Theme, Auto-Care Scheduler, Audit Logs, and Updates.">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using WinCarePro.Core.Models;
 using WinCarePro.Models;
 
 namespace WinCarePro.Services.Contracts;
@@ -62,4 +63,5 @@ public interface INetworkService
     Task<bool> RestoreDnsBackupAsync(System.Threading.CancellationToken cancellationToken = default);
     Task<NetworkDiagnosticsResult> RunOnDemandDiagnosticsAsync(System.Threading.CancellationToken cancellationToken = default);
     Task<bool> ResetWinsockAndTcpIpAsync(System.Threading.CancellationToken cancellationToken = default);
+    Task<OperationResult<NetworkSpeedTestResult>> RunSpeedTestAsync(IProgress<NetworkSpeedTestProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default);
 }

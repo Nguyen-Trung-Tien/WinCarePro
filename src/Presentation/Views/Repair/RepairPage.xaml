@@ -90,14 +90,14 @@
             </controls:AuraPageHeader.SubtitleBadgeContent>
             <controls:AuraPageHeader.RightContent>
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button x:Name="CancelHeaderBtn" Click="OnCancelOperationClick" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource DangerDestructiveButtonStyle}" CornerRadius="8" Padding="14,8" FontWeight="Bold">
+                    <Button x:Name="CancelHeaderBtn" Click="OnCancelOperationClick" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource DangerDestructiveButtonStyle}" Height="34" CornerRadius="8" Padding="14,0" FontWeight="SemiBold">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <FontIcon Glyph="&#xE711;" FontSize="13" />
                             <TextBlock Text="{Binding Source='Cancel', Converter={StaticResource TranslationConverter}}" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="ScanDiagnosticsBtn" Style="{StaticResource SecondaryGlassButtonStyle}" Click="OnScanDiagnosticsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="8" Padding="16,8" FontWeight="Bold">
+                    <Button x:Name="ScanDiagnosticsBtn" Style="{StaticResource SecondaryGlassButtonStyle}" Click="OnScanDiagnosticsClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" Height="34" CornerRadius="8" Padding="14,0" FontWeight="SemiBold">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ProgressRing x:Name="ScanDiagRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
                             <FontIcon x:Name="ScanDiagIcon" Glyph="&#xE721;" FontSize="13" />
@@ -105,7 +105,7 @@
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="FixSelectedBtn" Click="OnFixSelectedClick" IsEnabled="{x:Bind CanFixSelected(ViewModel.DiscoveredIssuesCount, ViewModel.IsBusy), Mode=OneWay}" Style="{StaticResource PrimaryGradientButtonStyle}" CornerRadius="8" Padding="16,8" FontWeight="Bold">
+                    <Button x:Name="FixSelectedBtn" Click="OnFixSelectedClick" IsEnabled="{x:Bind CanFixSelected(ViewModel.DiscoveredIssuesCount, ViewModel.IsBusy), Mode=OneWay}" Style="{StaticResource PrimaryGradientButtonStyle}" Height="34" CornerRadius="8" Padding="14,0" FontWeight="SemiBold">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ProgressRing x:Name="FixSelectedRing" IsActive="False" Visibility="Collapsed" Width="14" Height="14" Foreground="{ThemeResource AuraHeroOnAccentBrush}" VerticalAlignment="Center"/>
                             <FontIcon x:Name="FixSelectedIcon" Glyph="&#xE77F;" FontSize="13" />

@@ -820,7 +820,7 @@ public partial class TranslationManager
         if (en != null) en["Services"] = "Services";
         vi["Refresh"] = "Làm mới";
         if (en != null) en["Refresh"] = "Refresh";
-        vi["Network & Privacy"] = "Mạng & Quyền riêng tư";
+        vi["Network & Privacy"] = "Mạng & Bảo mật";
         if (en != null) en["Network & Privacy"] = "Network & Privacy";
         vi["Network & DNS, Windows Defender & Privacy Controls"] = "Mạng & DNS, Windows Defender & Kiểm soát riêng tư";
         if (en != null) en["Network & DNS, Windows Defender & Privacy Controls"] = "Network & DNS, Windows Defender & Privacy Controls";

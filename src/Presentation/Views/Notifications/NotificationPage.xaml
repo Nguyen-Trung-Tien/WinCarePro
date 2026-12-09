@@ -97,16 +97,16 @@
                     <!-- Segmented Tabs -->
                     <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1" Padding="3" CornerRadius="8">
+                            BorderThickness="1" Padding="4" CornerRadius="9">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button x:Name="BtnTabAlerts" Click="OnTabAlertsClick" Style="{StaticResource ActivePresetChipButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                            <Button x:Name="BtnTabAlerts" Click="OnTabAlertsClick" Style="{StaticResource ActivePresetChipButtonStyle}" Height="32" Padding="14,0" CornerRadius="7">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE7BA;" FontSize="12"/>
                                     <TextBlock Text="{Binding Source='System Alerts', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
 
-                            <Button x:Name="BtnTabLogs" Click="OnTabLogsClick" Style="{StaticResource InactivePresetChipButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                            <Button x:Name="BtnTabLogs" Click="OnTabLogsClick" Style="{StaticResource InactivePresetChipButtonStyle}" Height="32" Padding="14,0" CornerRadius="7">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE81C;" FontSize="12"/>
                                     <TextBlock Text="{Binding Source='Activity History', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold"/>

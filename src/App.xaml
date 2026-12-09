@@ -635,7 +635,12 @@
 
             <!-- Global default style for standard buttons -->
             <Style TargetType="Button">
+                <Setter Property="MinHeight" Value="34" />
                 <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="UseSystemFocusVisuals" Value="True" />
                 <Setter Property="FocusVisualPrimaryThickness" Value="2" />
                 <Setter Property="FocusVisualMargin" Value="-2" />
@@ -1231,8 +1236,11 @@
                 <Setter Property="Foreground" Value="White" />
                 <Setter Property="BorderBrush" Value="#FF0D5CA6" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="12,8" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="CornerRadius" Value="7" />
+                <Setter Property="Padding" Value="14,0" />
+                <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="Bold" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>
@@ -1243,8 +1251,11 @@
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="12,8" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="CornerRadius" Value="7" />
+                <Setter Property="Padding" Value="14,0" />
+                <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>

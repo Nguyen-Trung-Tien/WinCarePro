@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using WinCarePro.Services.Contracts;
 using WinCarePro.Engines;
+using WinCarePro.Core.Models;
 using WinCarePro.Models;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -158,4 +159,7 @@ public class NetworkService : INetworkService
 
     public Task<bool> ResetWinsockAndTcpIpAsync(System.Threading.CancellationToken cancellationToken = default) =>
         _engine.ResetWinsockAndTcpIpAsync(cancellationToken);
+
+    public Task<OperationResult<NetworkSpeedTestResult>> RunSpeedTestAsync(IProgress<NetworkSpeedTestProgress>? progress = null, System.Threading.CancellationToken cancellationToken = default) =>
+        _engine.RunSpeedTestAsync(progress, cancellationToken);
 }

@@ -376,8 +376,20 @@ public sealed partial class NetworkPage : Page
         }
     }
 
+    // ==================== SPEED TEST HANDLERS ====================
+    private async void OnStartSpeedTestClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.StartSpeedTestAsync();
+    }
+
+    private void OnCancelSpeedTestClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.CancelSpeedTest();
+    }
+
     // ==================== FORMATTING & BINDING HELPERS ====================
     public bool IsNot(bool val) => !val;
+    public Visibility IsNotVisibility(bool val) => val ? Visibility.Collapsed : Visibility.Visible;
     public Visibility EmptyStateVisibility(int count, bool isBusy) =>
         (count == 0 && !isBusy) ? Visibility.Visible : Visibility.Collapsed;
     public string FormatMs(double val) => val >= 1000 ? $"{val / 1000.0:F2} s" : $"{val:F0} ms";

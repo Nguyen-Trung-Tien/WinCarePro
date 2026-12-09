@@ -59,7 +59,7 @@
                             <TextBlock Text="{x:Bind DiskVm.SummaryText, Mode=OneWay}" FontSize="14" FontWeight="Bold" Typography.NumeralAlignment="Tabular"/>
                             <TextBlock Text="{x:Bind DiskVm.StatusMessage, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="1" Click="OnAnalyzeDiskClick" IsEnabled="{x:Bind IsNotBusy(DiskVm.IsBusy), Mode=OneWay}" Style="{StaticResource PrimaryGradientButtonStyle}" Padding="16,8">
+                        <Button Grid.Column="1" Click="OnAnalyzeDiskClick" IsEnabled="{x:Bind IsNotBusy(DiskVm.IsBusy), Mode=OneWay}" Style="{StaticResource PrimaryGradientButtonStyle}" Height="34" CornerRadius="8" Padding="14,0">
                             <TextBlock Text="{Binding Source='Analyze Drive', Converter={StaticResource TranslationConverter}}" FontWeight="Bold"/>
                         </Button>
                     </Grid>
@@ -100,7 +100,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{x:Bind SmartVm.StatusMessage, Mode=OneWay}" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
-                        <Button Grid.Column="1" Click="OnRefreshSmartClick" IsEnabled="{x:Bind IsNotBusy(SmartVm.IsBusy), Mode=OneWay}" Style="{StaticResource PrimaryGradientButtonStyle}" Padding="16,8">
+                        <Button Grid.Column="1" Click="OnRefreshSmartClick" IsEnabled="{x:Bind IsNotBusy(SmartVm.IsBusy), Mode=OneWay}" Style="{StaticResource PrimaryGradientButtonStyle}" Height="34" CornerRadius="8" Padding="14,0">
                             <TextBlock Text="{Binding Source='Refresh S.M.A.R.T', Converter={StaticResource TranslationConverter}}" FontWeight="Bold"/>
                         </Button>
                     </Grid>

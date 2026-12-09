@@ -443,6 +443,7 @@ public partial class NetworkViewModel : ViewModelBase, IDisposable
             _cts = null;
         }
         CancelDnsBenchmark();
+        CancelSpeedTest();
         IsBusy = false;
     }
 

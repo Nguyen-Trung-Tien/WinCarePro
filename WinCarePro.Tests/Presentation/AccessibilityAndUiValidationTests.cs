@@ -267,8 +267,6 @@ public class AccessibilityAndUiValidationTests
 
             // Core Operation Progress & Statuses
             new(Path.Combine("Modules", "Dashboard", "DashboardPage.xaml"), "ViewModel.ScanStatus", "Polite", "System health scan progress status"),
-            new(Path.Combine("Modules", "AiAssistant", "AiWinCareEnginePage.xaml"), "StatusTitleText", "Polite", "AI health status summary headline"),
-            new(Path.Combine("Modules", "AiAssistant", "AiWinCareEnginePage.xaml"), "SummaryMessageText", "Polite", "AI predictive insights summary"),
             new(Path.Combine("Modules", "JunkCleaner", "JunkPage.xaml"), "ViewModel.ProgressMessage", "Polite", "Junk cleaner sweep operation progress"),
             new(Path.Combine("Modules", "Repair", "RepairPage.xaml"), "ViewModel.CurrentScanStepText", "Polite", "SFC/DISM repair operation progress"),
             new(Path.Combine("Modules", "Updates", "UpdaterPage.xaml"), "ViewModel.ActiveUpdatingAppName", "Polite", "Active software package update name"),

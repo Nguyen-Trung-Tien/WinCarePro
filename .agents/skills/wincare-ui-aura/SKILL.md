@@ -99,3 +99,27 @@ WinCare Pro features a premium Fluent 2.0 design system codenamed **Aura Glass**
 5. **Lifecycle Cleanup:** In both `OnNavigatedFrom` and `Unloaded`, detach handlers (`-=`), cancel/dispose `CancellationTokenSource`, and pause Composition / `LiveChartsCore` animations.
 6. **100% i18n & 0 Emoji:** Zero hardcoded display strings; register both `vi-VN` and `en-US` in `TranslationManager.Translations.*.cs`.
 
+---
+
+## 🧩 5. 6+1 Workspace Tab, Button, Card Depth & Overlay Hygiene
+
+1. **Compact Segmented Pill Tab Bars:**
+   - NEVER stretch tab-switcher buttons across `Width="*"` full-width grids.
+   - Wrap tab buttons in `<Border HorizontalAlignment="Left" CornerRadius="9" Padding="4">` with `<StackPanel Orientation="Horizontal" Spacing="4">` and compact buttons (`Height="32"`, `Padding="14,0"`, `CornerRadius="7"`).
+2. **3-Tier Button & Spacing Standardization:**
+   - Standardize Primary, Secondary Glass, and Danger action buttons to `MinHeight="34"` (`Height="34"` in toolbars), `CornerRadius="8"`, `Padding="14,0"` (or `14,7`), `FontSize="12"`, `FontFamily="Segoe UI Variable Display"`.
+   - Use `Padding="20,12,20,16"` and `RowSpacing="8"` on top-level workspace pages, with `AuraPageHeader` bottom margin `Margin="0,0,0,4"`.
+3. **Nested Sub-Pages Inside Tabbed Workspaces:**
+   - Hosted child `<Frame>` pages MUST use `Background="Transparent"` (no opaque `AppDeepObsidianBackground` or duplicate `AmbientMeshGlowGrid`), `Padding="0,2,0,0"`, and a compact single-row action bar. Keep `<controls:AuraPageHeader Visibility="Collapsed" />` if required by regression tests.
+   - NEVER call `Dispose()` on cached `<Frame>` tab pages during tab switching; only cancel active work and dispose in `Unloaded`.
+4. **Overlay Hit-Testing & Opacity Safety:**
+   - Idle/empty overlay containers (e.g., `ToastScrollViewer` at high `Canvas.ZIndex`) MUST set `IsHitTestVisible="False"`.
+   - Modal/loading overlays (`LoadingOverlayGrid`, `StepOverlayGrid`) MUST toggle `IsHitTestVisible` with visibility and deterministically reset `Opacity = 0; Visibility = Visibility.Collapsed;` in `Unloaded`.
+   - Entrance animations (`FluidAnimationHelper.ApplyStaggeredEntrance`) MUST restore `visual.Opacity = 1f` when Reduced Motion is active.
+5. **Subtle Hover Tint (No Hover Jump):**
+   - Do NOT animate `Translation.Y` upward or `Scale > 1.0` on `PointerEntered` / `PointerOver` for buttons, icon chips, or cards.
+   - Use subtle `Opacity` dim/tint (`0.82`–`0.88`) and border/background brush transitions (`150ms`) on hover, reserving `Scale` (`0.985f`) strictly for active `PointerPressed` feedback.
+6. **Bounded Log/Terminal Containers & Subtle Card Depth:**
+   - Terminal/console log viewports MUST declare a fixed `Height` (e.g., `Height="360"`) with internal `ScrollViewer` so logs never stretch parent pages.
+   - Apply subtle card depth using `ThemeShadow` (`AuraCardShadow`) + `animations:FluidAnimationHelper.CardElevationDepth="12"` (`"16"` for elevated cards) — never set `UIElement.Translation` directly inside a XAML `<Style>` `<Setter>` (`WMC0095`).
+

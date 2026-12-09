@@ -34,6 +34,10 @@ appsettings.*.json
 # Credentials, API Keys, Tokens & Auth caches
 *credential*
 *secret*
+# Never ignore C# source files matching the patterns above (e.g. ISecretStore.cs, DpapiSecretStore.cs).
+# obj/ and bin/ stay excluded because their parent directories are ignored.
+!src/**/*.cs
+!WinCarePro.Tests/**/*.cs
 *.token
 *.auth
 id_rsa

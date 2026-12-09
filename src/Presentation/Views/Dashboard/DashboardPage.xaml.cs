@@ -159,8 +159,8 @@ public sealed partial class DashboardPage : Page
                     visual?.StopAnimation("Opacity");
                 }
             }
-            catch { }
-            try { ViewModel?.StopMonitoring(); } catch { }
+            catch (Exception ex) { Infrastructure.Logging.CrashLogger.LogException("DashboardPage.StopGaugeAnimation", ex); }
+            try { ViewModel?.StopMonitoring(); } catch (Exception ex) { Infrastructure.Logging.CrashLogger.LogException("DashboardPage.StopMonitoring", ex); }
             ThemeManager.Instance.UnregisterPage(this);
             if (_themeChangedHandler != null)
             {

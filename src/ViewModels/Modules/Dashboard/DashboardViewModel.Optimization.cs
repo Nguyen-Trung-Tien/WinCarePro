@@ -67,7 +67,7 @@ public partial class DashboardViewModel
     public void CancelOptimize()
     {
         try { _optimizeCts?.Cancel(); }
-        catch (ObjectDisposedException) { }
+        catch (ObjectDisposedException) { /* CTS already disposed */ }
     }
 
     public async Task<OptimizationSummary?> OptimizeSystemAsync()

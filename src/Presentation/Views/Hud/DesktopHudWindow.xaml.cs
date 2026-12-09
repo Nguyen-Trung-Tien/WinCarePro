@@ -273,7 +273,7 @@ public sealed partial class DesktopHudWindow : Window
 
             var audit = App.Services?.GetService<AuditLogService>();
             audit?.LogAction("HUD", "QuickBoost", "WorkingSet", "Success", $"Trimmed {trimmed} processes");
-            DbManager.InsertAuditLog("DesktopHud", "QuickBoost", "WorkingSet", "Success", "STANDARD_USER");
+            Services.Implementations.AuditLogService.RecordAudit("DesktopHud", "QuickBoost", "WorkingSet", "Success", "STANDARD_USER");
             UpdateTelemetry();
         }
         catch (OperationCanceledException)

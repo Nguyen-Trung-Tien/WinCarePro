@@ -15,11 +15,11 @@ public class ActiveConnectionInfo
     public int Pid { get; set; }
     public string ProcessId => $"PID: {Pid}";
 
-    public Microsoft.UI.Xaml.Media.Brush StateBadgeBg => (State?.ToUpper() == "ESTABLISHED" || State?.ToUpper() == "LISTEN" || State?.ToUpper() == "LISTENING")
-        ? new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 16, 185, 129))
-        : new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 139, 92, 246));
+    public string StateBadgeBgHex => (State?.ToUpper() == "ESTABLISHED" || State?.ToUpper() == "LISTEN" || State?.ToUpper() == "LISTENING")
+        ? "#2310B981"
+        : "#238B5CF6";
 
-    public Microsoft.UI.Xaml.Media.Brush StateBadgeFg => (State?.ToUpper() == "ESTABLISHED" || State?.ToUpper() == "LISTEN" || State?.ToUpper() == "LISTENING")
-        ? new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 16, 185, 129))
-        : new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 139, 92, 246));
+    public string StateBadgeFgHex => (State?.ToUpper() == "ESTABLISHED" || State?.ToUpper() == "LISTEN" || State?.ToUpper() == "LISTENING")
+        ? "#FF10B981"
+        : "#FF8B5CF6";
 }

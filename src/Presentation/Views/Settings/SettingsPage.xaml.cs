@@ -177,7 +177,7 @@ public sealed partial class SettingsPage : Page
                 System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= OnNetworkStatusChanged;
                 System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
             }
-            catch { }
+            catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
             _aboutTelemetryTimer?.Stop();
         };
     }
@@ -251,7 +251,7 @@ public sealed partial class SettingsPage : Page
             System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= OnNetworkStatusChanged;
             System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
@@ -382,7 +382,7 @@ public sealed partial class SettingsPage : Page
             EnableVerboseLogsToggle.IsOn = profile.EnableVerboseLogs;
             EnableExperimentalAiToggle.IsOn = profile.EnableExperimentalAi;
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
         finally
         {
             _loadingSettings = false;
@@ -567,7 +567,7 @@ public sealed partial class SettingsPage : Page
                     }
                 });
             }
-            catch { }
+            catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
             finally
             {
                 lts.IsLoading = false;
@@ -588,7 +588,7 @@ public sealed partial class SettingsPage : Page
                     scheduler.DeleteTask("WinCarePro_Maintenance");
                 }
             }
-            catch { }
+            catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
         }
     }
 
@@ -701,7 +701,7 @@ public sealed partial class SettingsPage : Page
                 scheduler.ScheduleTask("WinCarePro_Maintenance", exe, "--autoclean", DateTime.Today.AddHours(3), frequencyStr);
             }
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
     }
 
     // Theme Segmented Cards click handlers
@@ -826,7 +826,7 @@ public sealed partial class SettingsPage : Page
             string backupPath = Path.Combine(appData, $"WinCarePro_SettingsBackup_{DateTime.Now:yyyyMMdd_HHmmss}.json");
 
             await File.WriteAllTextAsync(backupPath, json);
-            DbManager.LogAction($"Exported settings backup to {backupPath}", "Settings", "Success");
+            Services.Implementations.AuditLogService.RecordAction($"Exported settings backup to {backupPath}", "Settings", "Success");
 
             App.MainWindowInstance?.ShowToastNotification("Backup Exported".T(), string.Format("Settings saved successfully to: {0}".T(), Path.GetFileName(backupPath)), "Success");
         }
@@ -882,7 +882,7 @@ public sealed partial class SettingsPage : Page
             SettingsService.Instance.ResetToDefaults();
             SyncUIWithSettings(SettingsService.Instance.CurrentSettings);
             ApplyRuntimeSettings(SettingsService.Instance.CurrentSettings);
-            DbManager.LogAction("Reset all settings to factory defaults", "Settings", "Warning");
+            Services.Implementations.AuditLogService.RecordAction("Reset all settings to factory defaults", "Settings", "Warning");
             App.MainWindowInstance?.ShowToastNotification("Reset Complete".T(), "All settings have been restored to factory defaults.".T(), "Success");
         }
     }

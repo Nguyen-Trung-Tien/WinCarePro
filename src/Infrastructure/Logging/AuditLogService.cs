@@ -163,4 +163,28 @@ public class AuditLogService
             Infrastructure.Logging.CrashLogger.LogException("AuditLogService.PersistAuditRecord", ex);
         }
     }
+
+    public static void RecordAction(string action, string module, string status)
+        => Database.DbManager.LogAction(action, module, status);
+
+    public static void RecordAudit(string module, string action, string? targetSanitized, string outcome, string privilegeMode = "Standard", string? correlationId = null, string? errorCode = null, string? detailsJson = null)
+        => Database.DbManager.InsertAuditLog(module, action, targetSanitized, outcome, privilegeMode, correlationId, errorCode, detailsJson);
+
+    public static System.Collections.Generic.List<Database.LogEntry> GetLogs(string? module = null, string? search = null)
+        => Database.DbManager.GetLogs(module, search);
+
+    public static long GetLogCount()
+        => Database.DbManager.GetLogCount();
+
+    public static void ClearAllLogs()
+        => Database.DbManager.ClearAllLogs();
+
+    public static void ClearAllReports()
+        => Database.DbManager.ClearAllReports();
+
+    public static void RunDatabaseMaintenance()
+        => Database.DbManager.RunDatabaseMaintenance();
+
+    public static void ShutdownDatabase()
+        => Database.DbManager.ShutdownDatabase();
 }

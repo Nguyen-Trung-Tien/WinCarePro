@@ -376,7 +376,7 @@ public class RepairViewModel : ViewModelBase, IDisposable
         if (cts != null && !cts.IsCancellationRequested)
         {
             SetOperationState(OperationState.Cancelling);
-            try { cts.Cancel(); } catch (ObjectDisposedException) { }
+            try { cts.Cancel(); } catch (ObjectDisposedException) { /* CTS already disposed */ }
             LogText("Cancelling current operation by user request...".T());
             CurrentScanStepText = "Cancelling operation...".T();
         }

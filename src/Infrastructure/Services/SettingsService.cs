@@ -254,11 +254,14 @@ public class SettingsService : ISettingsService, IDisposable
             string json = JsonSerializer.Serialize(source);
             return JsonSerializer.Deserialize<SettingsProfile>(json) ?? new SettingsProfile();
         }
-        catch
+        catch (Exception ex)
         {
+            Infrastructure.Logging.CrashLogger.LogException("SettingsService.CloneSettings", ex);
             return new SettingsProfile();
         }
     }
+
+    public static string GetRawSettingsJson() => DbManager.GetSettings();
 
     public void Dispose()
     {

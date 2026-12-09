@@ -382,6 +382,6 @@ public partial class NetworkViewModel
     private System.Windows.Input.ICommand? _cancelOperationCommand;
     public System.Windows.Input.ICommand CancelOperationCommand => _cancelOperationCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(() =>
     {
-        try { _cts?.Cancel(); } catch (ObjectDisposedException) { }
+        try { _cts?.Cancel(); } catch (ObjectDisposedException) { /* CTS already disposed */ }
     });
 }

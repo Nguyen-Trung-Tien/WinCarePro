@@ -440,7 +440,7 @@ public static class ProcessRunner
                 }
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { /* Expected cancellation */ }
         catch (Exception ex)
         {
             Debug.WriteLine($"Error reading process stream: {ex.Message}");

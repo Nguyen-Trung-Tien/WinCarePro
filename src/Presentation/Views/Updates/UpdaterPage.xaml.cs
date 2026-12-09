@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WinCarePro.ViewModels;
 using WinCarePro.Models;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Presentation.Helpers;
 using WinCarePro.Services;
 using WinCarePro.Shared.Components;
 
@@ -352,7 +353,7 @@ public sealed partial class UpdaterPage : Page
 
         if (confirmed)
         {
-            WinCarePro.Database.DbManager.InsertAuditLog("DriverBackup", "RestoreDrivers", targetDir, "Initiated", "ON_DEMAND_ELEVATION");
+            Services.Implementations.AuditLogService.RecordAudit("DriverBackup", "RestoreDrivers", targetDir, "Initiated", "ON_DEMAND_ELEVATION");
             var result = await ViewModel.RestoreDriversAsync(targetDir);
             if (result.Success)
             {

@@ -235,7 +235,7 @@ public sealed partial class NetworkPage : Page
                 package.SetText(ViewModel.PublicIpAddress);
                 Clipboard.SetContent(package);
             }
-            catch { }
+            catch (Exception ex) { Infrastructure.Logging.CrashLogger.LogException("NetworkPage.CopyPublicIp", ex); }
         }
     }
 
@@ -291,7 +291,7 @@ public sealed partial class NetworkPage : Page
                 package.SetText($"Process: {conn.ProcessName} (PID: {conn.Pid})\nProtocol: {conn.Protocol}\nLocal: {conn.LocalAddress}\nRemote: {conn.RemoteAddress}\nState: {conn.State}");
                 Clipboard.SetContent(package);
             }
-            catch { }
+            catch (Exception ex) { Infrastructure.Logging.CrashLogger.LogException("NetworkPage.CopyConnectionInfo", ex); }
         }
     }
 
@@ -327,7 +327,7 @@ public sealed partial class NetworkPage : Page
                     confirmText: "Execute".T());
                 if (!confirmed) return;
             }
-            WinCarePro.Database.DbManager.InsertAuditLog("NetworkCenter", operation, "NetworkStack", "Initiated", "ON_DEMAND_ELEVATION");
+            Services.Implementations.AuditLogService.RecordAudit("NetworkCenter", operation, "NetworkStack", "Initiated", "ON_DEMAND_ELEVATION");
             await ViewModel.RunRepairOperationAsync(operation);
         }
     }

@@ -8,7 +8,7 @@ using Microsoft.UI.Dispatching;
 using WinCarePro.Services;
 using WinCarePro.Shared.Animations;
 
-namespace WinCarePro.Core.Helpers;
+namespace WinCarePro.Presentation.Helpers;
 
 public static class UiLoadingHelper
 {

@@ -33,8 +33,8 @@ public class LogEntry
     public string DisplayModule => Services.TranslationManager.Instance.T(Module);
     public string DisplayStatus => Services.TranslationManager.Instance.T(Status);
 
-    public Microsoft.UI.Xaml.Media.Brush StatusBrush => GetStatusBrush(Status);
-    public Microsoft.UI.Xaml.Media.Brush StatusTintBrush => GetStatusTintBrush(Status);
+    public string StatusColorHex => GetStatusColorHex(Status);
+    public string StatusTintHex => GetStatusTintHex(Status);
     public string StatusGlyph => GetStatusGlyph(Status);
 
     public string RelativeTimeAgo
@@ -50,40 +50,30 @@ public class LogEntry
         }
     }
 
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush SuccessBrush = new(Windows.UI.Color.FromArgb(255, 16, 185, 129));
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush WarningBrush = new(Windows.UI.Color.FromArgb(255, 245, 158, 11));
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush ErrorBrush = new(Windows.UI.Color.FromArgb(255, 239, 68, 68));
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush InfoBrush = new(Windows.UI.Color.FromArgb(255, 139, 92, 246));
-
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush SuccessTint = new(Windows.UI.Color.FromArgb(38, 16, 185, 129));
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush WarningTint = new(Windows.UI.Color.FromArgb(38, 245, 158, 11));
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush ErrorTint = new(Windows.UI.Color.FromArgb(38, 239, 68, 68));
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush InfoTint = new(Windows.UI.Color.FromArgb(38, 139, 92, 246));
-
-    public static Microsoft.UI.Xaml.Media.SolidColorBrush GetStatusBrush(string? status)
+    public static string GetStatusColorHex(string? status)
     {
-        if (string.IsNullOrEmpty(status)) return InfoBrush;
+        if (string.IsNullOrEmpty(status)) return "#FF8B5CF6";
         string lower = status.ToLower();
         if (lower.Contains("fail") || lower.Contains("err") || lower.Contains("crit"))
-            return ErrorBrush;
+            return "#FFEF4444";
         if (lower.Contains("warn") || lower.Contains("skip"))
-            return WarningBrush;
+            return "#FFF59E0B";
         if (lower.Contains("succ") || lower.Contains("ok") || lower.Contains("done") || lower.Contains("clean"))
-            return SuccessBrush;
-        return InfoBrush;
+            return "#FF10B981";
+        return "#FF8B5CF6";
     }
 
-    public static Microsoft.UI.Xaml.Media.SolidColorBrush GetStatusTintBrush(string? status)
+    public static string GetStatusTintHex(string? status)
     {
-        if (string.IsNullOrEmpty(status)) return InfoTint;
+        if (string.IsNullOrEmpty(status)) return "#268B5CF6";
         string lower = status.ToLower();
         if (lower.Contains("fail") || lower.Contains("err") || lower.Contains("crit"))
-            return ErrorTint;
+            return "#26EF4444";
         if (lower.Contains("warn") || lower.Contains("skip"))
-            return WarningTint;
+            return "#26F59E0B";
         if (lower.Contains("succ") || lower.Contains("ok") || lower.Contains("done") || lower.Contains("clean"))
-            return SuccessTint;
-        return InfoTint;
+            return "#2610B981";
+        return "#268B5CF6";
     }
 
     public static string GetStatusGlyph(string? status)

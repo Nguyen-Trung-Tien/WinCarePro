@@ -271,7 +271,7 @@ public partial class DashboardViewModel
             IsModeScanning = false;
             var cts = _modeScanCts;
             _modeScanCts = null;
-            try { cts?.Dispose(); } catch { }
+            try { cts?.Dispose(); } catch (ObjectDisposedException) { /* CTS already disposed */ }
         }
     }
 
@@ -629,7 +629,7 @@ public partial class DashboardViewModel
             IsModeFixing = false;
             var cts = _modeFixCts;
             _modeFixCts = null;
-            try { cts?.Dispose(); } catch { }
+            try { cts?.Dispose(); } catch (ObjectDisposedException) { /* CTS already disposed */ }
         }
     }
 }

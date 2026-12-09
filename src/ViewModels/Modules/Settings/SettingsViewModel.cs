@@ -206,7 +206,7 @@ public class SettingsViewModel : ViewModelBase, IDirtyStateGuard
 
     public void CancelAuditLogs()
     {
-        try { _auditCts?.Cancel(); } catch (ObjectDisposedException) { }
+        try { _auditCts?.Cancel(); } catch (ObjectDisposedException) { /* CTS already disposed */ }
     }
 
     private void ApplyAuditFilter()

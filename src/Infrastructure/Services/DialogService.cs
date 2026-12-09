@@ -63,11 +63,11 @@ public class DialogService : IDialogService
                 var itemPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
                 
                 FrameworkElement iconElement;
-                if (app.HasIcon)
+                if (app.HasIcon && Uri.TryCreate(app.IconPath, UriKind.Absolute, out var iconUri))
                 {
                     iconElement = new Image
                     {
-                        Source = app.IconImageSource,
+                        Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(iconUri),
                         Width = 20,
                         Height = 20,
                         Stretch = Microsoft.UI.Xaml.Media.Stretch.Uniform,

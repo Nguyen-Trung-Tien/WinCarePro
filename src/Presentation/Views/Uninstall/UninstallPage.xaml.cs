@@ -9,6 +9,7 @@ using WinCarePro.Models;
 using WinCarePro.Services;
 using WinCarePro.Services.Contracts;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Presentation.Helpers;
 using WinCarePro.Shared.Components;
 using WinCarePro.Shared.Animations;
 
@@ -196,7 +197,7 @@ public sealed partial class UninstallPage : Page
 
             if (confirmed)
             {
-                WinCarePro.Database.DbManager.InsertAuditLog("Uninstall", "UninstallApp", app.DisplayName, "Initiated", "STANDARD_USER");
+                Services.Implementations.AuditLogService.RecordAudit("Uninstall", "UninstallApp", app.DisplayName, "Initiated", "STANDARD_USER");
                 await ViewModel.UninstallAppAsync(app);
             }
         }
@@ -220,7 +221,7 @@ public sealed partial class UninstallPage : Page
             confirmText: "Wipe Leftovers Now".T());
 
         if (!confirmed) return;
-        WinCarePro.Database.DbManager.InsertAuditLog("RegistryCenter", "WipeLeftovers", ViewModel.SelectedApp?.DisplayName ?? "Leftovers", "Initiated", "STANDARD_USER");
+        Services.Implementations.AuditLogService.RecordAudit("RegistryCenter", "WipeLeftovers", ViewModel.SelectedApp?.DisplayName ?? "Leftovers", "Initiated", "STANDARD_USER");
 
         var btn = WipeLeftoversBtn ?? (sender as Button);
         await UiLoadingHelper.ExecuteWithLoadingAsync(
@@ -266,7 +267,7 @@ public sealed partial class UninstallPage : Page
 
             if (confirmed)
             {
-                WinCarePro.Database.DbManager.InsertAuditLog("Uninstall", "UninstallApp", app.DisplayName, "Initiated", "STANDARD_USER");
+                Services.Implementations.AuditLogService.RecordAudit("Uninstall", "UninstallApp", app.DisplayName, "Initiated", "STANDARD_USER");
                 await ViewModel.UninstallAppAsync(app);
             }
         }

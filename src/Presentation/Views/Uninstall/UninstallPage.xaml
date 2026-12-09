@@ -417,9 +417,9 @@
 
                                         <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" />
 
-                                        <Grid Grid.Column="1" Width="40" Height="40" CornerRadius="8" Background="{x:Bind IconBackground}" Margin="0,0,12,0" VerticalAlignment="Center">
-                                            <FontIcon Glyph="{x:Bind DefaultIconGlyph}" Foreground="{x:Bind IconForeground}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind FallbackVisibility, Mode=OneWay}"/>
-                                            <Image Source="{x:Bind IconImageSource, Mode=OneWay}" Width="32" Height="32" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind IconVisibility, Mode=OneWay}"/>
+                                        <Grid Grid.Column="1" Width="40" Height="40" CornerRadius="8" Background="{x:Bind IconBackgroundHex, Converter={StaticResource HexToBrushConverter}}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <FontIcon Glyph="{x:Bind DefaultIconGlyph}" Foreground="{x:Bind IconForegroundHex, Converter={StaticResource HexToBrushConverter}}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind HasIcon, Converter={StaticResource InverseBooleanToVisibilityConverter}, Mode=OneWay}"/>
+                                            <Image Source="{x:Bind IconPath, Converter={StaticResource IconPathToImageSourceConverter}, Mode=OneWay}" Width="32" Height="32" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind HasIcon, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}"/>
                                         </Grid>
 
                                         <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
@@ -441,7 +441,7 @@
                                                 <TextBlock Text="{Binding Source='Store', Converter={StaticResource TranslationConverter}}" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusCyanBrush}"/>
                                             </Border>
                                             <!-- Bloatware Badge -->
-                                            <Border Background="{ThemeResource AppStatusDangerBackground}" BorderBrush="{ThemeResource AppStatusDangerBorder}" BorderThickness="1" CornerRadius="6" Padding="6,2" Visibility="{x:Bind BloatwareVisibility, Mode=OneWay}">
+                                            <Border Background="{ThemeResource AppStatusDangerBackground}" BorderBrush="{ThemeResource AppStatusDangerBorder}" BorderThickness="1" CornerRadius="6" Padding="6,2" Visibility="{x:Bind IsBloatware, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
                                                 <StackPanel Orientation="Horizontal" Spacing="3">
                                                     <FontIcon Glyph="&#xE7BA;" FontSize="8.5" Foreground="{ThemeResource AppStatusDangerBrush}"/>
                                                     <TextBlock Text="{Binding Source='Bloatware', Converter={StaticResource TranslationConverter}}" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusDangerBrush}"/>
@@ -490,9 +490,9 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <Grid Grid.Column="0" Width="52" Height="52" CornerRadius="12" Background="{x:Bind ViewModel.SelectedApp.IconBackground, Mode=OneWay}" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <FontIcon Glyph="{x:Bind ViewModel.SelectedApp.DefaultIconGlyph, Mode=OneWay}" Foreground="{x:Bind ViewModel.SelectedApp.IconForeground, Mode=OneWay}" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.SelectedApp.FallbackVisibility, Mode=OneWay}"/>
-                                        <Image Source="{x:Bind ViewModel.SelectedApp.IconImageSource, Mode=OneWay}" Width="40" Height="40" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.SelectedApp.IconVisibility, Mode=OneWay}"/>
+                                    <Grid Grid.Column="0" Width="52" Height="52" CornerRadius="12" Background="{x:Bind ViewModel.SelectedApp.IconBackgroundHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <FontIcon Glyph="{x:Bind ViewModel.SelectedApp.DefaultIconGlyph, Mode=OneWay}" Foreground="{x:Bind ViewModel.SelectedApp.IconForegroundHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.SelectedApp.HasIcon, Converter={StaticResource InverseBooleanToVisibilityConverter}, Mode=OneWay}"/>
+                                        <Image Source="{x:Bind ViewModel.SelectedApp.IconPath, Converter={StaticResource IconPathToImageSourceConverter}, Mode=OneWay}" Width="40" Height="40" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.SelectedApp.HasIcon, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}"/>
                                     </Grid>
 
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
@@ -527,7 +527,7 @@
                                         <TextBlock Text="Residual Risk:" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         <TextBlock Text="{x:Bind ViewModel.SelectedApp.ResidualRiskText, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                     </Grid>
-                                    <Grid Visibility="{x:Bind ViewModel.SelectedApp.BloatwareVisibility, Mode=OneWay}">
+                                    <Grid Visibility="{x:Bind ViewModel.SelectedApp.IsBloatware, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
                                         <TextBlock Text="AI Analysis:" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         <TextBlock Text="{x:Bind ViewModel.SelectedApp.HealthBadgeText, Mode=OneWay}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource AppStatusDangerBrush}" HorizontalAlignment="Right"/>
                                     </Grid>
@@ -772,8 +772,8 @@
                                         </Grid.ColumnDefinitions>
                                         <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="20" />
 
-                                        <Grid Grid.Column="1" Width="28" Height="28" CornerRadius="6" Background="{x:Bind IconBackground, Mode=OneWay}" Margin="0,0,12,0" VerticalAlignment="Center">
-                                            <FontIcon Glyph="{x:Bind IconGlyph, Mode=OneWay}" Foreground="{x:Bind IconForeground, Mode=OneWay}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Grid Grid.Column="1" Width="28" Height="28" CornerRadius="6" Background="{x:Bind IconBackgroundHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <FontIcon Glyph="{x:Bind IconGlyph, Mode=OneWay}" Foreground="{x:Bind IconForegroundHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
 
                                         <StackPanel Grid.Column="2" VerticalAlignment="Center">

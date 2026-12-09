@@ -318,11 +318,11 @@
                                             </Grid.ColumnDefinitions>
 
                                             <!-- Priority Accent Strip -->
-                                            <Border Grid.Column="0" Width="3.5" CornerRadius="1.75" Background="{Binding LevelBrush}" HorizontalAlignment="Left" Margin="0,2,12,2"/>
+                                            <Border Grid.Column="0" Width="3.5" CornerRadius="1.75" Background="{Binding LevelHex, Converter={StaticResource HexToBrushConverter}}" HorizontalAlignment="Left" Margin="0,2,12,2"/>
 
                                             <!-- Status Icon Circle -->
-                                            <Border Grid.Column="1" Width="34" Height="34" CornerRadius="17" Background="{Binding LevelBadgeBg}" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <FontIcon Glyph="{Binding LevelGlyph}" FontSize="16" Foreground="{Binding LevelColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Border Grid.Column="1" Width="34" Height="34" CornerRadius="17" Background="{Binding LevelTintHex, Converter={StaticResource HexToBrushConverter}}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <FontIcon Glyph="{Binding LevelGlyph}" FontSize="16" Foreground="{Binding LevelHex, Converter={StaticResource HexToBrushConverter}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
 
                                             <!-- Title & Message -->
@@ -334,7 +334,7 @@
                                                         <TextBlock Text="{Binding Source}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                                     </Border>
                                                     <!-- NEW Badge with Soft Glow -->
-                                                    <Border Visibility="{Binding UnreadVisibility}" Background="{ThemeResource AuraBadgeCriticalBg}" BorderBrush="{ThemeResource AuraBadgeCriticalBorder}" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
+                                                    <Border Visibility="{Binding IsRead, Converter={StaticResource InverseBooleanToVisibilityConverter}}" Background="{ThemeResource AuraBadgeCriticalBg}" BorderBrush="{ThemeResource AuraBadgeCriticalBorder}" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
                                                         <TextBlock Text="NEW" FontSize="9.5" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeCriticalFg}"/>
                                                     </Border>
                                                 </StackPanel>
@@ -342,7 +342,7 @@
                                             </StackPanel>
 
                                             <!-- Contextual Quick Action Button -->
-                                            <Button Grid.Column="3" Click="OnQuickActionClick" DataContext="{Binding}" Visibility="{Binding QuickActionVisibility}"
+                                            <Button Grid.Column="3" Click="OnQuickActionClick" DataContext="{Binding}" Visibility="{Binding HasQuickAction, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                     Style="{StaticResource VibrantPrimaryButtonStyle}" Height="30" Padding="12,0" CornerRadius="8" VerticalAlignment="Center" Margin="0,0,10,0">
                                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                                     <FontIcon Glyph="{Binding QuickActionGlyph}" FontSize="11.5"/>
@@ -541,8 +541,8 @@
                                             </Grid.ColumnDefinitions>
 
                                             <!-- Status Icon Circle -->
-                                            <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15" Background="{Binding StatusTintBrush}" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <FontIcon Glyph="{Binding StatusGlyph}" FontSize="14" Foreground="{Binding StatusBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15" Background="{Binding StatusTintHex, Converter={StaticResource HexToBrushConverter}}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <FontIcon Glyph="{Binding StatusGlyph}" FontSize="14" Foreground="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
 
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
@@ -553,8 +553,8 @@
                                                 <TextBlock Text="{Binding DisplayModule}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource PrimaryAccentBrush}"/>
                                             </Border>
                                             
-                                            <Border Grid.Column="3" Background="{Binding StatusTintBrush}" BorderBrush="{Binding StatusBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2.5" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding DisplayStatus}" FontSize="11" FontWeight="Bold" Foreground="{Binding StatusBrush}"/>
+                                            <Border Grid.Column="3" Background="{Binding StatusTintHex, Converter={StaticResource HexToBrushConverter}}" BorderBrush="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}" BorderThickness="1" CornerRadius="6" Padding="8,2.5" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayStatus}" FontSize="11" FontWeight="Bold" Foreground="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"/>
                                             </Border>
 
                                             <StackPanel Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="1">

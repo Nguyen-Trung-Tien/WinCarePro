@@ -18,44 +18,8 @@ public class NetworkAdapterInfo
     public string DisplayStatus => Status.T();
     public string DisplaySpeed => Speed.T();
 
-    private static Microsoft.UI.Xaml.Media.Brush? _upBgBrush;
-    private static Microsoft.UI.Xaml.Media.Brush? _downBgBrush;
-    private static Microsoft.UI.Xaml.Media.Brush? _upFgBrush;
-    private static Microsoft.UI.Xaml.Media.Brush? _downFgBrush;
-
-    public Microsoft.UI.Xaml.Media.Brush? StatusBadgeBg
-    {
-        get
-        {
-            try
-            {
-                return Status == "Up"
-                    ? (_upBgBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 16, 185, 129)))
-                    : (_downBgBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 239, 68, 68)));
-            }
-            catch
-            {
-                return null;
-            }
-        }
-    }
-
-    public Microsoft.UI.Xaml.Media.Brush? StatusBadgeFg
-    {
-        get
-        {
-            try
-            {
-                return Status == "Up"
-                    ? (_upFgBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 16, 185, 129)))
-                    : (_downFgBrush ??= new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 239, 68, 68)));
-            }
-            catch
-            {
-                return null;
-            }
-        }
-    }
+    public string StatusBadgeBgHex => Status == "Up" ? "#2310B981" : "#23EF4444";
+    public string StatusBadgeFgHex => Status == "Up" ? "#FF10B981" : "#FFEF4444";
 
     // New optimized telemetry fields
     public string SubnetMask { get; set; } = "";

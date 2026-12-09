@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 
 namespace WinCarePro.Models;
 
@@ -16,12 +14,8 @@ public class NotificationItem
     public bool ShowToast { get; set; } = true;
     public string CreatedAtFormatted => CreatedAt.ToString("yyyy-MM-dd HH:mm:ss");
 
-    public Visibility UnreadVisibility => IsRead ? Visibility.Collapsed : Visibility.Visible;
-
-    public Brush LevelBrush => GetLevelBrush(Level);
-    public Brush LevelTintBrush => GetLevelTintBrush(Level);
-    public Brush LevelColor => LevelBrush;
-    public Brush LevelBadgeBg => LevelTintBrush;
+    public string LevelHex => GetLevelHex(Level);
+    public string LevelTintHex => GetLevelTintHex(Level);
     public string LevelGlyph => GetLevelGlyph(Level);
     public string Source => ExtractSource(Title, Message);
 
@@ -29,7 +23,6 @@ public class NotificationItem
     public string? QuickActionText => DetermineQuickActionText(QuickActionType);
     public string QuickActionGlyph => DetermineQuickActionGlyph(QuickActionType);
     public bool HasQuickAction => !string.IsNullOrEmpty(QuickActionType);
-    public Visibility QuickActionVisibility => HasQuickAction ? Visibility.Visible : Visibility.Collapsed;
 
     private static string ExtractSource(string title, string message)
     {
@@ -85,40 +78,30 @@ public class NotificationItem
         };
     }
 
-    private static readonly SolidColorBrush GreenBrush = new(Windows.UI.Color.FromArgb(255, 16, 185, 129));
-    private static readonly SolidColorBrush AmberBrush = new(Windows.UI.Color.FromArgb(255, 245, 158, 11));
-    private static readonly SolidColorBrush RedBrush = new(Windows.UI.Color.FromArgb(255, 239, 68, 68));
-    private static readonly SolidColorBrush PurpleBrush = new(Windows.UI.Color.FromArgb(255, 139, 92, 246));
-
-    private static readonly SolidColorBrush GreenTint = new(Windows.UI.Color.FromArgb(38, 16, 185, 129));
-    private static readonly SolidColorBrush AmberTint = new(Windows.UI.Color.FromArgb(38, 245, 158, 11));
-    private static readonly SolidColorBrush RedTint = new(Windows.UI.Color.FromArgb(38, 239, 68, 68));
-    private static readonly SolidColorBrush PurpleTint = new(Windows.UI.Color.FromArgb(38, 139, 92, 246));
-
-    public static SolidColorBrush GetLevelBrush(string? level)
+    public static string GetLevelHex(string? level)
     {
-        if (string.IsNullOrEmpty(level)) return PurpleBrush;
+        if (string.IsNullOrEmpty(level)) return "#FF8B5CF6";
         string lower = level.ToLower();
         if (lower.Contains("crit") || lower.Contains("err") || lower.Contains("fail"))
-            return RedBrush;
+            return "#FFEF4444";
         if (lower.Contains("warn") || lower.Contains("cảnh báo"))
-            return AmberBrush;
+            return "#FFF59E0B";
         if (lower.Contains("succ") || lower.Contains("thành công"))
-            return GreenBrush;
-        return PurpleBrush;
+            return "#FF10B981";
+        return "#FF8B5CF6";
     }
 
-    public static SolidColorBrush GetLevelTintBrush(string? level)
+    public static string GetLevelTintHex(string? level)
     {
-        if (string.IsNullOrEmpty(level)) return PurpleTint;
+        if (string.IsNullOrEmpty(level)) return "#268B5CF6";
         string lower = level.ToLower();
         if (lower.Contains("crit") || lower.Contains("err") || lower.Contains("fail"))
-            return RedTint;
+            return "#26EF4444";
         if (lower.Contains("warn") || lower.Contains("cảnh báo"))
-            return AmberTint;
+            return "#26F59E0B";
         if (lower.Contains("succ") || lower.Contains("thành công"))
-            return GreenTint;
-        return PurpleTint;
+            return "#2610B981";
+        return "#268B5CF6";
     }
 
     public static string GetLevelGlyph(string? level)

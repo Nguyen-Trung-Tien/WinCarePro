@@ -295,7 +295,7 @@ public partial class DashboardViewModel
         {
             SetOperationState(OperationState.Cancelling);
             try { _scanCts.Cancel(); }
-            catch (ObjectDisposedException) { }
+            catch (ObjectDisposedException) { /* CTS already disposed */ }
         }
     }
 

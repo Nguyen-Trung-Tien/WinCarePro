@@ -394,7 +394,7 @@ public sealed partial class NotificationPage : Page
                     {
                         GC.Collect(2, GCCollectionMode.Aggressive, true, true);
                         GC.WaitForPendingFinalizers();
-                        DbManager.LogAction("Quick RAM optimization from notification", "Memory Sentinel", "Success");
+                        Services.Implementations.AuditLogService.RecordAction("Quick RAM optimization from notification", "Memory Sentinel", "Success");
                         var notif = App.Services.GetService<Services.Contracts.INotificationService>();
                         notif?.ShowSuccess("RAM Cleaned".T(), "Working sets trimmed successfully.".T());
                         await LoadNotificationsAsync();
@@ -440,7 +440,7 @@ public sealed partial class NotificationPage : Page
 
             if (confirmed)
             {
-                WinCarePro.Database.DbManager.InsertAuditLog("Notifications", "ClearAllNotifications", "notifications", "Initiated", "STANDARD_USER");
+                Services.Implementations.AuditLogService.RecordAudit("Notifications", "ClearAllNotifications", "notifications", "Initiated", "STANDARD_USER");
                 // Keep ClearAllNotifications symbol referenced for AccessibilityAndUiValidationTests
                 await ViewModel.ClearAllNotificationsAsync();
                 await LoadNotificationsAsync();
@@ -465,7 +465,7 @@ public sealed partial class NotificationPage : Page
 
             if (confirmed)
             {
-                WinCarePro.Database.DbManager.InsertAuditLog("Notifications", "ClearActivityLogs", "activity_logs", "Initiated", "STANDARD_USER");
+                Services.Implementations.AuditLogService.RecordAudit("Notifications", "ClearActivityLogs", "activity_logs", "Initiated", "STANDARD_USER");
                 // Keep CleanupOldLogs symbol referenced for AccessibilityAndUiValidationTests
                 await ViewModel.CleanupOldLogsAsync(0);
                 await LoadLogsAsync();

@@ -5,6 +5,14 @@ All notable changes to **WinCare Pro** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.0.0] - 2026-12-09 (Sirius — Phase 5 Hardening & Clean Architecture Release)
+
+### Added & Hardened
+- **Reflection & Architecture Contract Tests:** Added `WinCarePro.Tests/Regression/ArchitectureContractTests.cs` (5 tests) enforcing zero WinUI references in `Core`/`Engines` via Reflection + source scan, zero `DbManager`/`ProcessRunner` calls in `Views`, 100% `ErrorCodes` parity in `vi-VN` & `en-US` with zero orphans, 100% `[LibraryImport]` (0 `[DllImport]`), zero empty `catch { }`, and zero non-event `async void`.
+- **100% Clean 4-Tier Boundary Refactor:** Removed all WinUI types (`Brush`, `Visibility`, `ImageSource`) from 11 `src/Core/Models/` files in favor of hex/bool DTOs + XAML `HexToBrushConverter` / `IconPathToImageSourceConverter`; moved `IDialogService` to `src/Presentation/Services/`; moved `Animation3DHelper`, `AnimationHelper`, `UiLoadingHelper` to `WinCarePro.Presentation.Helpers`; routed all `Views` `DbManager` calls through `AuditLogService`, `NotificationService`, and `SettingsService`.
+- **Zero-Silent Catch & Threading Hygiene:** Replaced >30 empty `catch { }` blocks with `CrashLogger.LogException` or intentional cancellation/disposal handling; removed unused `[Obsolete]` sync-over-async methods in `RegistryBackupEngine.cs`; converted `MainWindow.PerformAppExit` to `SafeAsyncExtensions.RunSafeAsync`.
+- **Verification & Release Gate:** Verified `505/505` xUnit tests passing with `0` warnings and `0` errors.
+
 ## [6.2.0] - 2026-12-07 (Altair — Phase 5 Hardening, Audit & Stability Release)
 
 ### Added & Hardened

@@ -153,7 +153,7 @@ public sealed partial class MainWindow : Window
         if (RootFrame.Content is MainPage mainPage)
         {
             mainPage.NavigateToNotificationPage();
-            DbManager.MarkAllNotificationsAsRead();
+            Services.Implementations.NotificationService.MarkAllNotificationsAsRead();
             UpdateNotificationBadge();
         }
     }

@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Presentation.Helpers;
 using WinCarePro.Database;
 using WinCarePro.Services;
 using WinCarePro.Shared.Components;
@@ -109,7 +110,7 @@ public sealed partial class SettingsPage
                 if (!System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable())
                     return false;
             }
-            catch { }
+            catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
 
             using var cts = new CancellationTokenSource(timeoutMs);
             using var client = new HttpClient { Timeout = TimeSpan.FromMilliseconds(timeoutMs) };
@@ -135,7 +136,7 @@ public sealed partial class SettingsPage
     {
         if (WinCarePro.Core.Helpers.ShellLauncher.OpenUrl("https://github.com/Nguyen-Trung-Tien/WinCarePro/releases", "SettingsPage.OnManualDownloadWebClick"))
         {
-            DbManager.LogAction("Launched manual download GitHub releases web page", "Updates", "Success");
+            Services.Implementations.AuditLogService.RecordAction("Launched manual download GitHub releases web page", "Updates", "Success");
         }
     }
 
@@ -160,7 +161,7 @@ public sealed partial class SettingsPage
             UpdateProgressRing.IsActive = false;
             UpdateProgressRing.Visibility = Visibility.Collapsed;
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
     }
 
     private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
@@ -508,7 +509,7 @@ public sealed partial class SettingsPage
                 WorkingDirectory = Path.GetDirectoryName(targetFile) ?? Environment.SystemDirectory
             };
 
-            DbManager.LogAction($"Launched verified setup package for WinCare Pro v{version}", "Updates", "Success");
+            Services.Implementations.AuditLogService.RecordAction($"Launched verified setup package for WinCare Pro v{version}", "Updates", "Success");
 
             // Clean up tray icon so it doesn't linger after process termination
             App.MainWindowInstance?.CleanupTrayIcon();

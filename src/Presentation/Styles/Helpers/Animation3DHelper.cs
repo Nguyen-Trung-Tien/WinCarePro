@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 
-namespace WinCarePro.Core.Helpers;
+namespace WinCarePro.Presentation.Helpers;
 
 /// <summary>
 /// Legacy stub superseded by <see cref="WinCarePro.Shared.Animations.FluidAnimationHelper"/>.

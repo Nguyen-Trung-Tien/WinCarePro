@@ -59,7 +59,7 @@ public class JunkCleanerEngineTests
 
         Assert.Equal("42 files", category.FileCountFormatted);
         Assert.Contains("10", category.SizeFormatted);
-        Assert.Equal(Microsoft.UI.Xaml.Visibility.Collapsed, category.LockedSizeVisibility);
+        Assert.False(category.HasLockedSize);
     }
 
     [Fact]

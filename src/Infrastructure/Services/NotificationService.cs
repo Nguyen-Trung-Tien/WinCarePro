@@ -415,5 +415,26 @@ public partial class NotificationService : INotificationService
             _toastPool.Push(toast);
         }
     }
+
+    public static void AddNotificationRecord(string title, string message, string level = "Info", bool showToast = true)
+        => Database.DbManager.AddNotification(title, message, level, showToast);
+
+    public static void MarkAllNotificationsAsRead()
+        => Database.DbManager.MarkAllNotificationsAsRead();
+
+    public static int GetUnreadNotificationsCount()
+        => Database.DbManager.GetUnreadNotificationsCount();
+
+    public static void SubscribeNotifications(Action<Models.NotificationItem> onAdded, Action onChanged)
+    {
+        Database.DbManager.OnNotificationAdded += onAdded;
+        Database.DbManager.OnNotificationsChanged += onChanged;
+    }
+
+    public static void UnsubscribeNotifications(Action<Models.NotificationItem> onAdded, Action onChanged)
+    {
+        Database.DbManager.OnNotificationAdded -= onAdded;
+        Database.DbManager.OnNotificationsChanged -= onChanged;
+    }
 }
 

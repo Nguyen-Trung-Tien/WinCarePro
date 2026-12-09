@@ -490,7 +490,7 @@
                         </ListView.ItemContainerStyle>
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="models:SoftwareUpdateInfo">
-                                <Border Background="{x:Bind CardBackgroundBrush, Mode=OneWay}" BorderBrush="{x:Bind CardBorderBrush, Mode=OneWay}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,3">
+                                <Border Background="{x:Bind CardBackgroundHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderBrush="{x:Bind CardBorderHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,3">
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -502,13 +502,13 @@
                                         </Grid.ColumnDefinitions>
 
                                         <!-- Checkbox for multi selection -->
-                                        <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" IsEnabled="{x:Bind CanUpdate, Mode=OneWay}" Visibility="{x:Bind IsNotUpdatingVisibility, Mode=OneWay}" VerticalAlignment="Center"/>
+                                        <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" IsEnabled="{x:Bind CanUpdate, Mode=OneWay}" Visibility="{x:Bind IsNotUpdating, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}" VerticalAlignment="Center"/>
 
                                         <!-- Package Brand Icon with Crisp Glowing Container -->
                                         <Grid Grid.Column="1" Width="44" Height="44" VerticalAlignment="Center">
-                                            <Border CornerRadius="12" Background="{x:Bind BrandBgBrush, Mode=OneWay}" />
-                                            <Border CornerRadius="12" BorderBrush="{x:Bind BrandBorderBrush, Mode=OneWay}" BorderThickness="1.5" />
-                                            <FontIcon Glyph="{x:Bind IconGlyph, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" Foreground="{x:Bind BrandColorBrush, Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Border CornerRadius="12" Background="{x:Bind BrandBgHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" />
+                                            <Border CornerRadius="12" BorderBrush="{x:Bind BrandBorderHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderThickness="1.5" />
+                                            <FontIcon Glyph="{x:Bind IconGlyph, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" Foreground="{x:Bind BrandColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
 
                                         <!-- Name, Category Tag, AI SmartSummary, ID & Source -->
@@ -556,27 +556,27 @@
                                             <TextBlock Text="{x:Bind CurrentInstalledVersionDisplay, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         </Border>
                                         <FontIcon Glyph="&#xE72A;" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
-                                        <Border Background="{x:Bind StatusBgColor, Mode=OneWay}" BorderBrush="{x:Bind StatusBorderColor, Mode=OneWay}" BorderThickness="1" Padding="7,3" CornerRadius="6">
+                                        <Border Background="{x:Bind StatusBgColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderBrush="{x:Bind StatusBorderColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderThickness="1" Padding="7,3" CornerRadius="6">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <TextBlock Text="{x:Bind AvailableVersion}" FontSize="11" FontWeight="Bold" Foreground="{x:Bind StatusForegroundColor, Mode=OneWay}"/>
-                                                <FontIcon Glyph="{x:Bind StatusIconGlyph, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{x:Bind StatusForegroundColor, Mode=OneWay}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{x:Bind AvailableVersion}" FontSize="11" FontWeight="Bold" Foreground="{x:Bind StatusForegroundColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}"/>
+                                                <FontIcon Glyph="{x:Bind StatusIconGlyph, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{x:Bind StatusForegroundColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
 
                                     <!-- Status Badge / Progress Bar Section with Live MB Metrics -->
                                     <Grid Grid.Column="4" Margin="0,0,10,0" VerticalAlignment="Center" MinWidth="160">
-                                        <StackPanel Visibility="{x:Bind IsUpdatingVisibility, Mode=OneWay}" Spacing="4">
+                                        <StackPanel Visibility="{x:Bind IsUpdating, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}" Spacing="4">
                                             <Grid>
                                                 <TextBlock Text="{x:Bind ProgressText, Mode=OneWay}" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Left" Foreground="{ThemeResource PrimaryAccentBrush}" TextTrimming="CharacterEllipsis" MaxWidth="100"/>
                                                 <TextBlock Text="{x:Bind BytesProgress, Mode=OneWay}" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                                             </Grid>
                                             <ProgressBar Value="{x:Bind DownloadProgress, Mode=OneWay}" IsIndeterminate="{x:Bind IsIndeterminate, Mode=OneWay}" Maximum="100" Height="5" CornerRadius="2.5" Foreground="{StaticResource PrimaryAccentGradient}" Background="{ThemeResource ControlStrokeColorDefaultBrush}" />
                                         </StackPanel>
-                                        <Border Visibility="{x:Bind IsNotUpdatingVisibility, Mode=OneWay}" Background="{x:Bind StatusBgColor, Mode=OneWay}" BorderBrush="{x:Bind StatusBorderColor, Mode=OneWay}" BorderThickness="1" CornerRadius="8" Padding="9,3" HorizontalAlignment="Center">
+                                        <Border Visibility="{x:Bind IsNotUpdating, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}" Background="{x:Bind StatusBgColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderBrush="{x:Bind StatusBorderColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderThickness="1" CornerRadius="8" Padding="9,3" HorizontalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" Spacing="5">
-                                                <FontIcon Glyph="{x:Bind StatusIconGlyph, Mode=OneWay}" FontSize="10" Foreground="{x:Bind StatusForegroundColor, Mode=OneWay}"/>
-                                                <TextBlock Text="{x:Bind UpdateStatusDisplay, Mode=OneWay}" Foreground="{x:Bind StatusForegroundColor, Mode=OneWay}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                                <FontIcon Glyph="{x:Bind StatusIconGlyph, Mode=OneWay}" FontSize="10" Foreground="{x:Bind StatusForegroundColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}"/>
+                                                <TextBlock Text="{x:Bind UpdateStatusDisplay, Mode=OneWay}" Foreground="{x:Bind StatusForegroundColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center"/>
                                             </StackPanel>
                                         </Border>
                                     </Grid>

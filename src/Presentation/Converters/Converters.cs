@@ -139,9 +139,43 @@ public class HexToBrushConverter : IValueConverter
                     return brush;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("HexToBrushConverter.Convert", ex);
+            }
         }
         return TransparentBrush;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, string language)
+    {
+        return Microsoft.UI.Xaml.DependencyProperty.UnsetValue;
+    }
+}
+
+public class IconPathToImageSourceConverter : IValueConverter
+{
+    public object? Convert(object value, Type targetType, object parameter, string language)
+    {
+        if (value is string path && !string.IsNullOrWhiteSpace(path))
+        {
+            try
+            {
+                if (Uri.TryCreate(path, UriKind.Absolute, out var uri))
+                {
+                    return new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(uri);
+                }
+                if (System.IO.File.Exists(path))
+                {
+                    return new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(System.IO.Path.GetFullPath(path)));
+                }
+            }
+            catch (Exception ex)
+            {
+                Infrastructure.Logging.CrashLogger.LogException("IconPathToImageSourceConverter.Convert", ex);
+            }
+        }
+        return null;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, string language)

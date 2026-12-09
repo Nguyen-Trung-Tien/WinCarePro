@@ -471,7 +471,7 @@ public sealed partial class MainPage : Page
     {
         try
         {
-            string raw = Database.DbManager.GetSettings();
+            string raw = Services.Implementations.SettingsService.GetRawSettingsJson();
             if (!string.IsNullOrEmpty(raw))
             {
                 using var doc = System.Text.Json.JsonDocument.Parse(raw);

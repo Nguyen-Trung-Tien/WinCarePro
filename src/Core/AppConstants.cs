@@ -11,10 +11,10 @@ public static class AppConstants
 {
     public const string AppName = "WinCare Pro";
     public const string Publisher = "Nguyen Trung Tien";
-    public const string Codename = "Altair";
-    public const string DefaultVersionString = "6.2.0";
-    public const string DefaultAssemblyVersionString = "6.2.0.0";
-    public const string DefaultBuildDate = "2026-12-07";
+    public const string Codename = "Sirius";
+    public const string DefaultVersionString = "7.0.0";
+    public const string DefaultAssemblyVersionString = "7.0.0.0";
+    public const string DefaultBuildDate = "2026-12-09";
     public const string TargetWindowsVersion = "Windows 10 / 11 (64-bit)";
     public const string Architecture = "x64 Native";
     public const string CompanyName = "WinCare Pro";
@@ -24,7 +24,7 @@ public static class AppConstants
     /// The runtime assembly version.
     /// </summary>
     public static readonly Version CurrentVersion = 
-        typeof(AppConstants).Assembly.GetName().Version ?? new Version(6, 2, 0, 0);
+        typeof(AppConstants).Assembly.GetName().Version ?? new Version(7, 0, 0, 0);
 
     /// <summary>
     /// Standard semantic version string (e.g., "6.1.0").

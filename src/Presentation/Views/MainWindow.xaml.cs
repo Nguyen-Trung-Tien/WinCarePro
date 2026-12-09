@@ -96,7 +96,7 @@ public sealed partial class MainWindow : Window
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { Infrastructure.Logging.CrashLogger.LogException("MainWindow.ExtractTaskbarIcon", ex); }
 
         // Subclass window to enforce minimum bounds (960 x 640 DIPs)
         SubclassWindow();
@@ -243,8 +243,7 @@ public sealed partial class MainWindow : Window
         ApplyMotionPreferences();
 
         // Decoupled notification listener from Database layer
-        DbManager.OnNotificationAdded += OnDbNotificationAdded;
-        DbManager.OnNotificationsChanged += UpdateNotificationBadge;
+        Services.Implementations.NotificationService.SubscribeNotifications(OnDbNotificationAdded, UpdateNotificationBadge);
 
         // Handle window resizing and start async application initialization on load
         if (RootGrid != null)
@@ -535,7 +534,7 @@ public sealed partial class MainWindow : Window
             {
                 try
                 {
-                    Database.DbManager.RunDatabaseMaintenance();
+                    Services.Implementations.AuditLogService.RunDatabaseMaintenance();
                 }
                 catch (Exception ex)
                 {
@@ -559,8 +558,8 @@ public sealed partial class MainWindow : Window
         {
             // Fallback: Ensure app is navigable if anything throws
             Infrastructure.Logging.CrashLogger.LogException("MainWindow.InitializeAppAsync", ex);
-            try { StartClockTicker(); } catch { }
-            try { Database.DbManager.LogAction($"Startup failed: {ex.Message}", "System", "Failed"); } catch { }
+            try { StartClockTicker(); } catch (Exception clockEx) { Infrastructure.Logging.CrashLogger.LogException("MainWindow.StartClockTicker", clockEx); }
+            try { Services.Implementations.AuditLogService.RecordAction($"Startup failed: {ex.Message}", "System", "Failed"); } catch (Exception logEx) { Infrastructure.Logging.CrashLogger.LogException("MainWindow.LogStartupFailure", logEx); }
             try
             {
                 if (RootFrame != null && RootFrame.Content == null)
@@ -761,8 +760,7 @@ public sealed partial class MainWindow : Window
         {
             ThemeManager.Instance.AccentChanged -= _themeAccentChangedHandler;
         }
-        DbManager.OnNotificationAdded -= OnDbNotificationAdded;
-        DbManager.OnNotificationsChanged -= UpdateNotificationBadge;
+        Services.Implementations.NotificationService.UnsubscribeNotifications(OnDbNotificationAdded, UpdateNotificationBadge);
         CleanupTrayIcon();
         UnsubclassWindow();
         if (_hIconBig != IntPtr.Zero)
@@ -805,7 +803,7 @@ public sealed partial class MainWindow : Window
         try
         {
             WinCarePro.Services.Implementations.SettingsService.Instance.FlushPendingSave();
-            DbManager.ShutdownDatabase();
+            Services.Implementations.AuditLogService.ShutdownDatabase();
             App.ReleaseSingleInstanceMutex();
         }
         catch (Exception ex)
@@ -893,12 +891,12 @@ public sealed partial class MainWindow : Window
 
                                 App.MainDispatcherQueue?.TryEnqueue(() =>
                                 {
-                                    DbManager.LogAction("Manual RAM optimization triggered from toast", "Smart Boost", "Success");
+                                    Services.Implementations.AuditLogService.RecordAction("Manual RAM optimization triggered from toast", "Smart Boost", "Success");
                                     var service = App.Services.GetService<Services.Contracts.INotificationService>();
                                     service?.ShowSuccess("RAM Cleaned".T(), "Memory has been successfully optimized.");
                                 });
                             }
-                            catch { }
+                            catch (Exception ex) { Infrastructure.Logging.CrashLogger.LogException("MainWindow.ToastRamBoost", ex); }
                         });
                     }
                 }
@@ -962,7 +960,7 @@ public sealed partial class MainWindow : Window
         ExitProgressPercent.Text = $"{(int)Math.Min(100, Math.Round(targetValue))}%";
     }
 
-    public async void PerformAppExit() => await PerformAppExitAsync();
+    public void PerformAppExit() => _ = Core.Helpers.SafeAsyncExtensions.RunSafeAsync(PerformAppExitAsync, "MainWindow.PerformAppExit");
 
     public async Task PerformAppExitAsync()
     {
@@ -988,7 +986,7 @@ public sealed partial class MainWindow : Window
             try
             {
                 WinCarePro.Services.Implementations.SettingsService.Instance.FlushPendingSave();
-                DbManager.ShutdownDatabase();
+                Services.Implementations.AuditLogService.ShutdownDatabase();
             }
             catch (Exception ex)
             {
@@ -1082,7 +1080,7 @@ public sealed partial class MainWindow : Window
     {
         this.DispatcherQueue.TryEnqueue(() =>
         {
-            int count = DbManager.GetUnreadNotificationsCount();
+            int count = Services.Implementations.NotificationService.GetUnreadNotificationsCount();
             if (count > 0)
             {
                 NotificationBadge.Visibility = Visibility.Visible;

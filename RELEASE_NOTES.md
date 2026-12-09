@@ -5,6 +5,7 @@
 
 | Phiên bản | Codename | Ngày phát hành | Ghi chú phát hành |
 | :--- | :--- | :--- | :--- |
+| **v7.0.0** | `Sirius` | 09/12/2026 | [Feature & Maintenance Release](docs/releases/v7.0.0.md) |
 | **v6.2.0** | `Altair` | 07/12/2026 | [Phase 5 Hardening, Audit & Stability Release](docs/releases/v6.2.0.md) |
 | **v6.1.0** | `Vega` | 03/12/2026 | [Unified Aura UI, GPU Motion & Clean Architecture](docs/releases/v6.1.0.md) |
 | **v6.0.0** | `Polaris` | 11/11/2026 | [Polaris Next-Gen Architecture & Unified Dynamic Ecosystem](docs/releases/v6.0.0.md) |

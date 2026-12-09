@@ -667,7 +667,7 @@ public class JunkViewModel : ViewModelBase, IDisposable
     public void CancelScan()
     {
         try { _scanCts?.Cancel(); }
-        catch (ObjectDisposedException) { }
+        catch (ObjectDisposedException) { /* CTS already disposed */ }
     }
 
     private System.Windows.Input.ICommand? _scanCommand;

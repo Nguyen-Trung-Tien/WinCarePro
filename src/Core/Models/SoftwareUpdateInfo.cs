@@ -1,8 +1,5 @@
 using System;
 using System.ComponentModel;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
-using Windows.UI;
 using WinCarePro.Services;
 
 namespace WinCarePro.Models;
@@ -160,13 +157,11 @@ public class SoftwareUpdateInfo : INotifyPropertyChanged
                 OnPropertyChanged(nameof(IsAvailable));
                 OnPropertyChanged(nameof(CanUpdate));
                 OnPropertyChanged(nameof(CanRetry));
-                OnPropertyChanged(nameof(IsUpdatingVisibility));
-                OnPropertyChanged(nameof(IsNotUpdatingVisibility));
-                OnPropertyChanged(nameof(StatusBgColor));
-                OnPropertyChanged(nameof(StatusBorderColor));
-                OnPropertyChanged(nameof(StatusForegroundColor));
-                OnPropertyChanged(nameof(CardBackgroundBrush));
-                OnPropertyChanged(nameof(CardBorderBrush));
+                OnPropertyChanged(nameof(StatusBgColorHex));
+                OnPropertyChanged(nameof(StatusBorderColorHex));
+                OnPropertyChanged(nameof(StatusForegroundColorHex));
+                OnPropertyChanged(nameof(CardBackgroundHex));
+                OnPropertyChanged(nameof(CardBorderHex));
                 OnPropertyChanged(nameof(StatusIconGlyph));
                 OnPropertyChanged(nameof(CurrentInstalledVersionDisplay));
                 OnPropertyChanged(nameof(ActionBtnText));
@@ -187,8 +182,7 @@ public class SoftwareUpdateInfo : INotifyPropertyChanged
     public bool CanRetry => UpdateStatus == StatusFailed;
     public bool IsActionBtnEnabled => UpdateStatus == StatusAvailable || UpdateStatus == StatusFailed;
 
-    public Visibility IsUpdatingVisibility => IsUpdating ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility IsNotUpdatingVisibility => IsNotUpdating ? Visibility.Visible : Visibility.Collapsed;
+
 
     public string CurrentInstalledVersionDisplay => IsCompleted ? AvailableVersion : InstalledVersion;
 
@@ -279,125 +273,50 @@ public class SoftwareUpdateInfo : INotifyPropertyChanged
         _ => "\uE895"                // Download
     };
 
-    private static SolidColorBrush? _cardBgCompleted;
-    private static SolidColorBrush? _cardBgUpdating;
-    private static SolidColorBrush? _cardBgFailed;
-    private static SolidColorBrush? _cardBgDefault;
-
-    private static SolidColorBrush? _cardBorderCompleted;
-    private static SolidColorBrush? _cardBorderUpdating;
-    private static SolidColorBrush? _cardBorderFailed;
-    private static SolidColorBrush? _cardBorderDefault;
-
-    private static SolidColorBrush? _statusBgCompleted;
-    private static SolidColorBrush? _statusBgFailed;
-    private static SolidColorBrush? _statusBgUpdating;
-    private static SolidColorBrush? _statusBgDefault;
-
-    private static SolidColorBrush? _statusBorderCompleted;
-    private static SolidColorBrush? _statusBorderFailed;
-    private static SolidColorBrush? _statusBorderUpdating;
-    private static SolidColorBrush? _statusBorderDefault;
-
-    private static SolidColorBrush? _statusFgCompleted;
-    private static SolidColorBrush? _statusFgFailed;
-    private static SolidColorBrush? _statusFgUpdating;
-    private static SolidColorBrush? _statusFgDefault;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string CardBackgroundHex => UpdateStatus switch
+    {
+        StatusCompleted => "#1210B981",
+        StatusUpdating => "#16F59E0B",
+        StatusFailed => "#16EF4444",
+        _ => "#00000000"
+    };
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public Brush? CardBackgroundBrush
+    public string CardBorderHex => UpdateStatus switch
     {
-        get
-        {
-            try
-            {
-                return UpdateStatus switch
-                {
-                    StatusCompleted => _cardBgCompleted ??= new SolidColorBrush(Color.FromArgb(18, 16, 185, 129)),
-                    StatusUpdating => _cardBgUpdating ??= new SolidColorBrush(Color.FromArgb(22, 245, 158, 11)),
-                    StatusFailed => _cardBgFailed ??= new SolidColorBrush(Color.FromArgb(22, 239, 68, 68)),
-                    _ => _cardBgDefault ??= new SolidColorBrush(Color.FromArgb(0, 0, 0, 0))
-                };
-            }
-            catch { return null; }
-        }
-    }
+        StatusCompleted => "#4610B981",
+        StatusUpdating => "#78F59E0B",
+        StatusFailed => "#64EF4444",
+        _ => "#20808080"
+    };
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public Brush? CardBorderBrush
+    public string StatusBgColorHex => UpdateStatus switch
     {
-        get
-        {
-            try
-            {
-                return UpdateStatus switch
-                {
-                    StatusCompleted => _cardBorderCompleted ??= new SolidColorBrush(Color.FromArgb(70, 16, 185, 129)),
-                    StatusUpdating => _cardBorderUpdating ??= new SolidColorBrush(Color.FromArgb(120, 245, 158, 11)),
-                    StatusFailed => _cardBorderFailed ??= new SolidColorBrush(Color.FromArgb(100, 239, 68, 68)),
-                    _ => _cardBorderDefault ??= new SolidColorBrush(Color.FromArgb(32, 128, 128, 128))
-                };
-            }
-            catch { return null; }
-        }
-    }
+        StatusCompleted => "#1E10B981",
+        StatusFailed => "#1EEF4444",
+        StatusUpdating => "#1EF59E0B",
+        _ => "#143B82F6"
+    };
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public Brush? StatusBgColor
+    public string StatusBorderColorHex => UpdateStatus switch
     {
-        get
-        {
-            try
-            {
-                return UpdateStatus switch
-                {
-                    StatusCompleted => _statusBgCompleted ??= new SolidColorBrush(Color.FromArgb(30, 16, 185, 129)),
-                    StatusFailed => _statusBgFailed ??= new SolidColorBrush(Color.FromArgb(30, 239, 68, 68)),
-                    StatusUpdating => _statusBgUpdating ??= new SolidColorBrush(Color.FromArgb(30, 245, 158, 11)),
-                    _ => _statusBgDefault ??= new SolidColorBrush(Color.FromArgb(20, 59, 130, 246))
-                };
-            }
-            catch { return null; }
-        }
-    }
+        StatusCompleted => "#3010B981",
+        StatusFailed => "#30EF4444",
+        StatusUpdating => "#30F59E0B",
+        _ => "#203B82F6"
+    };
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public Brush? StatusBorderColor
+    public string StatusForegroundColorHex => UpdateStatus switch
     {
-        get
-        {
-            try
-            {
-                return UpdateStatus switch
-                {
-                    StatusCompleted => _statusBorderCompleted ??= new SolidColorBrush(Color.FromArgb(48, 16, 185, 129)),
-                    StatusFailed => _statusBorderFailed ??= new SolidColorBrush(Color.FromArgb(48, 239, 68, 68)),
-                    StatusUpdating => _statusBorderUpdating ??= new SolidColorBrush(Color.FromArgb(48, 245, 158, 11)),
-                    _ => _statusBorderDefault ??= new SolidColorBrush(Color.FromArgb(32, 59, 130, 246))
-                };
-            }
-            catch { return null; }
-        }
-    }
-
-    [System.Text.Json.Serialization.JsonIgnore]
-    public Brush? StatusForegroundColor
-    {
-        get
-        {
-            try
-            {
-                return UpdateStatus switch
-                {
-                    StatusCompleted => _statusFgCompleted ??= new SolidColorBrush(Color.FromArgb(255, 16, 185, 129)),
-                    StatusFailed => _statusFgFailed ??= new SolidColorBrush(Color.FromArgb(255, 239, 68, 68)),
-                    StatusUpdating => _statusFgUpdating ??= new SolidColorBrush(Color.FromArgb(255, 245, 158, 11)),
-                    _ => _statusFgDefault ??= new SolidColorBrush(Color.FromArgb(255, 59, 130, 246))
-                };
-            }
-            catch { return null; }
-        }
-    }
+        StatusCompleted => "#FF10B981",
+        StatusFailed => "#FFEF4444",
+        StatusUpdating => "#FFF59E0B",
+        _ => "#FF3B82F6"
+    };
 
     // App Branding & Icon Properties
     public string IconGlyph
@@ -451,46 +370,10 @@ public class SoftwareUpdateInfo : INotifyPropertyChanged
     }
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public Brush? BrandColorBrush
-    {
-        get
-        {
-            try
-            {
-                var color = ColorFromHex(BrandColorHex);
-                return new SolidColorBrush(color);
-            }
-            catch { return null; }
-        }
-    }
+    public string BrandBgHex => $"#37{BrandColorHex.TrimStart('#')}";
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public Brush? BrandBgBrush
-    {
-        get
-        {
-            try
-            {
-                var color = ColorFromHex(BrandColorHex);
-                return new SolidColorBrush(Color.FromArgb(55, color.R, color.G, color.B)); // 22% opacity tint for rich aura
-            }
-            catch { return null; }
-        }
-    }
-
-    [System.Text.Json.Serialization.JsonIgnore]
-    public Brush? BrandBorderBrush
-    {
-        get
-        {
-            try
-            {
-                var color = ColorFromHex(BrandColorHex);
-                return new SolidColorBrush(Color.FromArgb(120, color.R, color.G, color.B)); // 47% opacity for crisp border
-            }
-            catch { return null; }
-        }
-    }
+    public string BrandBorderHex => $"#78{BrandColorHex.TrimStart('#')}";
 
     public string AppInitials
     {
@@ -504,26 +387,6 @@ public class SoftwareUpdateInfo : INotifyPropertyChanged
             }
             return (parts[0][0].ToString() + parts[1][0].ToString()).ToUpperInvariant();
         }
-    }
-
-    private static Color ColorFromHex(string hex)
-    {
-        try
-        {
-            hex = hex.Replace("#", "");
-            if (hex.Length == 6)
-            {
-                byte r = byte.Parse(hex.Substring(0, 2), System.Globalization.NumberStyles.HexNumber);
-                byte g = byte.Parse(hex.Substring(2, 2), System.Globalization.NumberStyles.HexNumber);
-                byte b = byte.Parse(hex.Substring(4, 2), System.Globalization.NumberStyles.HexNumber);
-                return Color.FromArgb(255, r, g, b);
-            }
-        }
-        catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException or OverflowException)
-        {
-            // Fallback to default blue accent for malformed color strings
-        }
-        return Color.FromArgb(255, 59, 130, 246);
     }
 }
 

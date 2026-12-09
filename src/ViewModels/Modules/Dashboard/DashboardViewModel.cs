@@ -572,7 +572,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     public System.Windows.Input.ICommand CancelActiveOperationCommand => _cancelActiveOperationCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(() =>
     {
         CancelOptimize();
-        try { _scanCts?.Cancel(); } catch (ObjectDisposedException) { }
+        try { _scanCts?.Cancel(); } catch (ObjectDisposedException) { /* CTS already disposed */ }
     });
 
     public void Dispose()

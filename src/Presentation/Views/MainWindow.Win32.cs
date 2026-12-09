@@ -263,9 +263,9 @@ public sealed partial class MainWindow : Window
             // Flush database write-ahead logs and return 1 (TRUE) to allow clean shutdown.
             try
             {
-                DbManager.ShutdownDatabase();
+                Services.Implementations.AuditLogService.ShutdownDatabase();
             }
-            catch { }
+            catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
             return (IntPtr)1;
         }
         else if (msg == WM_ENDSESSION)
@@ -277,9 +277,9 @@ public sealed partial class MainWindow : Window
                     _clockTimer?.Stop();
                     _clockTimer = null;
                     CleanupTrayIcon();
-                    DbManager.ShutdownDatabase();
+                    Services.Implementations.AuditLogService.ShutdownDatabase();
                 }
-                catch { }
+                catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
             }
             return IntPtr.Zero;
         }
@@ -382,11 +382,11 @@ public sealed partial class MainWindow : Window
 
                         App.MainDispatcherQueue?.TryEnqueue(() =>
                         {
-                            Database.DbManager.LogAction("RAM optimization triggered from System Tray", "Smart Boost", "Success");
+                            Services.Implementations.AuditLogService.RecordAction("RAM optimization triggered from System Tray", "Smart Boost", "Success");
                             ShowTrayNotification("RAM Cleaned".T(), "Memory has been successfully optimized.".T());
                         });
                     }
-                    catch { }
+                    catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
                 });
             }
             else if (cmd == ID_TRAY_JUNK)
@@ -473,7 +473,7 @@ public sealed partial class MainWindow : Window
 
             _trayIconRegistered = Shell_NotifyIcon(NIM_ADD, ref nid);
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
     }
 
     public void CleanupTrayIcon()
@@ -549,7 +549,7 @@ public sealed partial class MainWindow : Window
             nid.SetInfoTitle(title.Length >= 64 ? title.Substring(0, 60) + "..." : title);
             Shell_NotifyIcon(NIM_MODIFY, ref nid);
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
     }
 
 }

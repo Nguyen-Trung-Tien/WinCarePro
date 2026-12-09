@@ -193,27 +193,9 @@ public class RegistryBackupEngine
         {
             return BackupKeyAsync(keyPath, targetFilePath).GetAwaiter().GetResult();
         }
-        catch
-        {
-            return false;
-        }
-    }
-
-    [Obsolete("Use CreateRegistryBackupAsync instead to avoid thread blocking.")]
-    public bool CreateRegistryBackup(string name)
-    {
-        try
-        {
-            string fileName = $"Backup_{name}_{DateTime.Now:yyyyMMdd_HHmmss}.reg";
-            string filePath = Path.Combine(BackupFolder, fileName);
-            if (!Directory.Exists(BackupFolder)) Directory.CreateDirectory(BackupFolder);
-
-            var result = ProcessRunner.RunAsync("reg.exe", new[] { "export", "HKCU", filePath, "/y" }, TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
-            return result.Success;
-        }
         catch (Exception ex)
         {
-            Database.DbManager.LogAction($"Registry backup failed: {ex.Message}", "Registry Tools", "Failed");
+            CrashLogger.LogException("RegistryBackupEngine.BackupKey", ex);
             return false;
         }
     }
@@ -260,21 +242,6 @@ public class RegistryBackupEngine
         finally
         {
             _backupSemaphore.Release();
-        }
-    }
-
-    [Obsolete("Use RestoreRegistryBackupAsync instead to avoid thread blocking.")]
-    public bool RestoreRegistryBackup(string filePath)
-    {
-        if (!File.Exists(filePath)) return false;
-        try
-        {
-            return RestoreRegistryBackupAsync(filePath).GetAwaiter().GetResult();
-        }
-        catch (Exception ex)
-        {
-            Database.DbManager.LogAction($"Registry restore failed: {ex.Message}", "Registry Tools", "Failed");
-            return false;
         }
     }
 

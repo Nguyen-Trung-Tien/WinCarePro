@@ -59,19 +59,19 @@ public partial class DashboardScanFinding : ObservableObject
         _ => "Info".T()
     };
 
-    public Microsoft.UI.Xaml.Media.SolidColorBrush BadgeBg => Severity switch
+    public string BadgeBgHex => Severity switch
     {
-        ScanFindingSeverity.Healthy => new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 16, 185, 129)),
-        ScanFindingSeverity.Warning => new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 245, 158, 11)),
-        ScanFindingSeverity.Danger => new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(35, 239, 68, 68)),
-        _ => new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(25, 148, 163, 184))
+        ScanFindingSeverity.Healthy => "#2310B981",
+        ScanFindingSeverity.Warning => "#23F59E0B",
+        ScanFindingSeverity.Danger => "#23EF4444",
+        _ => "#1994A3B8"
     };
 
-    public Microsoft.UI.Xaml.Media.SolidColorBrush BadgeFg => Severity switch
+    public string BadgeFgHex => Severity switch
     {
-        ScanFindingSeverity.Healthy => new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 16, 185, 129)),
-        ScanFindingSeverity.Warning => new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 245, 158, 11)),
-        ScanFindingSeverity.Danger => new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 239, 68, 68)),
-        _ => new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 148, 163, 184))
+        ScanFindingSeverity.Healthy => "#FF10B981",
+        ScanFindingSeverity.Warning => "#FFF59E0B",
+        ScanFindingSeverity.Danger => "#FFEF4444",
+        _ => "#FF94A3B8"
     };
 }

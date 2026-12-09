@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-namespace WinCarePro.Core.Helpers;
+namespace WinCarePro.Presentation.Helpers;
 
 /// <summary>
 /// Legacy stub superseded by <see cref="WinCarePro.Shared.Animations.FluidAnimationHelper"/>.

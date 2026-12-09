@@ -97,43 +97,13 @@ public class ProcessInfo : System.ComponentModel.INotifyPropertyChanged
             if (SetProperty(ref _iconPath, value))
             {
                 _iconSourceInitialized = false;
-                _cachedIconImageSource = null;
-                OnPropertyChanged(nameof(IconImageSource));
                 OnPropertyChanged(nameof(HasIcon));
-                OnPropertyChanged(nameof(FallbackVisibility));
-                OnPropertyChanged(nameof(IconVisibility));
             }
         }
     }
 
-    private Microsoft.UI.Xaml.Media.ImageSource? _cachedIconImageSource;
     private bool _hasIcon;
     private bool _iconSourceInitialized;
-
-    public Microsoft.UI.Xaml.Media.ImageSource? IconImageSource
-    {
-        get
-        {
-            if (!_iconSourceInitialized)
-            {
-                _iconSourceInitialized = true;
-                _hasIcon = !string.IsNullOrWhiteSpace(IconPath) && System.IO.File.Exists(IconPath);
-                if (_hasIcon)
-                {
-                    try
-                    {
-                        _cachedIconImageSource = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(IconPath));
-                    }
-                    catch
-                    {
-                        _cachedIconImageSource = null;
-                        _hasIcon = false;
-                    }
-                }
-            }
-            return _cachedIconImageSource;
-        }
-    }
 
     public bool HasIcon
     {
@@ -141,19 +111,12 @@ public class ProcessInfo : System.ComponentModel.INotifyPropertyChanged
         {
             if (!_iconSourceInitialized)
             {
-                _ = IconImageSource;
+                _iconSourceInitialized = true;
+                _hasIcon = !string.IsNullOrWhiteSpace(IconPath) && System.IO.File.Exists(IconPath);
             }
             return _hasIcon;
         }
     }
-
-    public Microsoft.UI.Xaml.Visibility IconVisibility => HasIcon 
-        ? Microsoft.UI.Xaml.Visibility.Visible 
-        : Microsoft.UI.Xaml.Visibility.Collapsed;
-
-    public Microsoft.UI.Xaml.Visibility FallbackVisibility => HasIcon 
-        ? Microsoft.UI.Xaml.Visibility.Collapsed 
-        : Microsoft.UI.Xaml.Visibility.Visible;
 
     // Detailed metadata properties (Lazy loaded on selection)
     private int _threadCount;

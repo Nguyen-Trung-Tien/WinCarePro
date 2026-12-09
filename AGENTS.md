@@ -1,6 +1,6 @@
 # 🤖 WinCare Pro Suite — AI Agent Operational Directive
 
-> **Version:** v6.2.0 (Codename: Altair) • **Phase 0 Target:** v7.0.0 | **Target Platform:** Windows 10/11 x64  
+> **Version:** v7.0.0 (Codename: Sirius) • **Phase 5 Complete:** Hardening & Clean Architecture | **Target Platform:** Windows 10/11 x64  
 > **Core Stack:** .NET 10.0 • C# 13 • Windows App SDK (WinUI 3) • SQLite 3 WAL • CommunityToolkit.Mvvm  
 > **Deep Reference Docs:** [AI Symbol Index & Architecture Map](docs/00_AI_SYMBOL_INDEX.md) • [12 Technical Rulebooks](.agents/rules/README.md) • [Phase 0 v7.0.0 Docs](docs/README.md) • [Specialized Skills](.agents/skills/README.md)
 
@@ -82,7 +82,7 @@ $$\text{Presentation (Views/XAML)} \longrightarrow \text{ViewModel} \longrightar
 | **SQLite Access** | Direct concurrent un-synchronized queries | `lock (_dbLock) { /* query */ }` |
 | **Source Inspection** | `view_file` whole file > 150 lines | `grep_search` target $\rightarrow$ `view_file` 30-60 line slice |
 | **Code Modification** | `write_to_file (Overwrite = true)` | `replace_file_content` / `multi_replace_file_content` (short anchor) |
-| **Test Execution** | `dotnet test` entire 465 suite (verbose) | `dotnet test --filter "..." --logger "console;verbosity=minimal"` |
+| **Test Execution** | `dotnet test` entire 505 suite (verbose) | `dotnet test --filter "..." --logger "console;verbosity=minimal"` |
 | **Syntax Verification** | `dotnet build` default verbosity | `dotnet build -c Debug -v q --nologo` |
 | **Legacy Symbol Calling** | Guessing signature or parameter overloads | `grep_search` original signature in `Core/` or `Engines/` |
 | **Telemetry Visuals** | Default `<ProgressBar Value="..." />` | Circular Ring Gauge (`Path` arc + round caps + aura glow) |

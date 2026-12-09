@@ -1,8 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
-using Windows.UI;
 using WinCarePro.Services;
 
 
@@ -44,13 +41,8 @@ public class JunkFileItem
     public string IconColor => IsLocked ? "#FFEF4444" : "#FFF59E0B"; // Red if locked, Amber if ready
     public string StatusText => IsLocked ? "Locked / In Use".T() : "Ready to Clean".T();
     
-    public Brush StatusBgColor => IsLocked 
-        ? new SolidColorBrush(Color.FromArgb(30, 239, 68, 68)) 
-        : new SolidColorBrush(Color.FromArgb(30, 16, 185, 129));
-
-    public Brush StatusForegroundColor => IsLocked 
-        ? new SolidColorBrush(Color.FromArgb(255, 239, 68, 68)) 
-        : new SolidColorBrush(Color.FromArgb(255, 16, 185, 129));
+    public string StatusBgColorHex => IsLocked ? "#1EEF4444" : "#1E10B981";
+    public string StatusForegroundColorHex => IsLocked ? "#FFEF4444" : "#FF10B981";
 }
 
 public class JunkCategory
@@ -65,7 +57,7 @@ public class JunkCategory
     public long LockedBytes { get; set; }
     public string CleanableSizeFormatted => WinCarePro.Core.Helpers.FormatHelper.FormatBytes(CleanableBytes);
     public string LockedSizeFormatted => WinCarePro.Core.Helpers.FormatHelper.FormatBytes(LockedBytes);
-    public Visibility LockedSizeVisibility => LockedBytes > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public bool HasLockedSize => LockedBytes > 0;
 
     public bool IsSelected { get; set; } = true;
     public int FileCount { get; set; }

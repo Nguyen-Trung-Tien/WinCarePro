@@ -151,11 +151,11 @@ public sealed partial class MainWindow : Window
 
             if (remoteVersion > currentVersion)
             {
-                DbManager.LogAction($"Update available: v{remoteVerStr}", "Software Updater", "Success");
+                Services.Implementations.AuditLogService.RecordAction($"Update available: v{remoteVerStr}", "Software Updater", "Success");
                 
                 if (string.IsNullOrWhiteSpace(expectedHash))
                 {
-                    DbManager.LogAction($"Update v{remoteVerStr} rejected: Missing required SHA-256 checksum in update manifest.", "Software Updater", "Failed");
+                    Services.Implementations.AuditLogService.RecordAction($"Update v{remoteVerStr} rejected: Missing required SHA-256 checksum in update manifest.", "Software Updater", "Failed");
                     return;
                 }
 
@@ -168,14 +168,14 @@ public sealed partial class MainWindow : Window
                 }
                 else
                 {
-                    DbManager.AddNotification("Software Update Available".T(), string.Format("A new version v{0} of WinCare Pro is available for download.".T(), remoteVerStr), "Warning");
+                    Services.Implementations.NotificationService.AddNotificationRecord("Software Update Available".T(), string.Format("A new version v{0} of WinCare Pro is available for download.".T(), remoteVerStr), "Warning");
                 }
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[SilentUpdateCheck] Error: {ex.Message}");
-            DbManager.LogAction($"Silent update check failed: {ex.Message}", "Software Updater", "Failed");
+            Services.Implementations.AuditLogService.RecordAction($"Silent update check failed: {ex.Message}", "Software Updater", "Failed");
         }
     }
 
@@ -187,13 +187,13 @@ public sealed partial class MainWindow : Window
 
         if (!Infrastructure.Security.UpdateSecurityValidator.IsTrustedDownloadUrl(downloadUrl, out string? urlError))
         {
-            DbManager.LogAction($"Update download rejected: Insecure or untrusted URL '{downloadUrl}'. Reason: {urlError}", "Software Updater", "Failed");
+            Services.Implementations.AuditLogService.RecordAction($"Update download rejected: Insecure or untrusted URL '{downloadUrl}'. Reason: {urlError}", "Software Updater", "Failed");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(expectedHash))
         {
-            DbManager.LogAction($"Update download rejected: Missing required SHA-256 checksum for v{remoteVerStr}.", "Software Updater", "Failed");
+            Services.Implementations.AuditLogService.RecordAction($"Update download rejected: Missing required SHA-256 checksum for v{remoteVerStr}.", "Software Updater", "Failed");
             return;
         }
         
@@ -241,7 +241,7 @@ public sealed partial class MainWindow : Window
                 {
                     Infrastructure.Logging.CrashLogger.LogException("MainWindow.ThemeUpdates.CleanupTruncatedSetup", delEx);
                 }
-                DbManager.LogAction($"Update download truncated: received {totalRead} of {totalBytes} bytes. Connection interrupted.", "Software Updater", "Failed");
+                Services.Implementations.AuditLogService.RecordAction($"Update download truncated: received {totalRead} of {totalBytes} bytes. Connection interrupted.", "Software Updater", "Failed");
                 return;
             }
 
@@ -262,7 +262,7 @@ public sealed partial class MainWindow : Window
             {
                 this.DispatcherQueue.TryEnqueue(() =>
                 {
-                    DbManager.AddNotification(
+                    Services.Implementations.NotificationService.AddNotificationRecord(
                         "Update Security Alert".T(),
                         validation.Message,
                         "Error");
@@ -275,7 +275,7 @@ public sealed partial class MainWindow : Window
 
             if (autoInstall)
             {
-                DbManager.LogAction($"Update v{remoteVerStr} downloaded and verified. Initiating silent background update installation...", "Software Updater", "Success");
+                Services.Implementations.AuditLogService.RecordAction($"Update v{remoteVerStr} downloaded and verified. Initiating silent background update installation...", "Software Updater", "Success");
                 this.DispatcherQueue.TryEnqueue(() =>
                 {
                     var notificationService = App.Services.GetService<Services.Contracts.INotificationService>();
@@ -292,7 +292,7 @@ public sealed partial class MainWindow : Window
             {
                 this.DispatcherQueue.TryEnqueue(() =>
                 {
-                    DbManager.AddNotification(
+                    Services.Implementations.NotificationService.AddNotificationRecord(
                         "Update Ready to Install".T(),
                         string.Format("Version {0} is successfully downloaded. Click here to restart and install now.".T(), remoteVerStr),
                         "Success"
@@ -302,7 +302,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            DbManager.LogAction($"Background download failed: {ex.Message}", "Software Updater", "Failed");
+            Services.Implementations.AuditLogService.RecordAction($"Background download failed: {ex.Message}", "Software Updater", "Failed");
         }
     }
 
@@ -352,7 +352,7 @@ public sealed partial class MainWindow : Window
             UpdateAuraMesh();
             ApplyTransparency(CurrentTransparencyLevel);
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
     }
 
     public void UpdateAuraMesh()
@@ -390,7 +390,7 @@ public sealed partial class MainWindow : Window
             if (AuraGlowStop1 != null) AuraGlowStop1.Color = color1;
             if (AuraGlowStop2 != null) AuraGlowStop2.Color = color2;
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
     }
 
     private void ThemeButton_Click(object sender, RoutedEventArgs e)
@@ -443,7 +443,7 @@ public sealed partial class MainWindow : Window
                 WorkingDirectory = Path.GetDirectoryName(_downloadedSetupPath) ?? Environment.SystemDirectory
             };
 
-            DbManager.LogAction($"Launching update installer {(silent ? "(Silent Auto-Install)" : "")}...", "Software Updater", "Success");
+            Services.Implementations.AuditLogService.RecordAction($"Launching update installer {(silent ? "(Silent Auto-Install)" : "")}...", "Software Updater", "Success");
             
             CleanupTrayIcon();
 
@@ -463,7 +463,7 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            string raw = DbManager.GetSettings();
+            string raw = Services.Implementations.SettingsService.GetRawSettingsJson();
             string lastVersionStr = "";
             bool versionChanged = false;
 
@@ -497,9 +497,9 @@ public sealed partial class MainWindow : Window
 
                 // Log to Activity Log
                 string logMessage = string.Format("System updated to version {0}".T(), currentVersion.ToString());
-                DbManager.LogAction(logMessage, "System", "Success");
+                Services.Implementations.AuditLogService.RecordAction(logMessage, "System", "Success");
             }
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(MainWindow), loggedEx); }
     }
 }

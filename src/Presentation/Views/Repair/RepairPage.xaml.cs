@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using WinCarePro.ViewModels;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Presentation.Helpers;
 using WinCarePro.Shared.Components;
 using WinCarePro.Services;
 
@@ -368,7 +369,7 @@ public sealed partial class RepairPage : Page
             "DISM /StartComponentCleanup",
             confirmText: "Start Component Cleanup".T());
         if (!confirmed) return;
-        WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", "DismStartComponentCleanup", "WinSxS", "Initiated", "ON_DEMAND_ELEVATION");
+        Services.Implementations.AuditLogService.RecordAudit("SystemRepair", "DismStartComponentCleanup", "WinSxS", "Initiated", "ON_DEMAND_ELEVATION");
 
         var btn = DismCleanBtn ?? (sender as Button);
         await UiLoadingHelper.ExecuteWithLoadingAsync(
@@ -391,7 +392,7 @@ public sealed partial class RepairPage : Page
             "wuauserv / SoftwareDistribution",
             confirmText: "Reset Components Now".T());
         if (!confirmed) return;
-        WinCarePro.Database.DbManager.InsertAuditLog("SystemRepair", "ResetWindowsUpdate", "wuauserv", "Initiated", "ON_DEMAND_ELEVATION");
+        Services.Implementations.AuditLogService.RecordAudit("SystemRepair", "ResetWindowsUpdate", "wuauserv", "Initiated", "ON_DEMAND_ELEVATION");
 
         try 
         { 
@@ -413,7 +414,7 @@ public sealed partial class RepairPage : Page
             "Protected Core Services (ServiceSafetyService)",
             confirmText: "Restore Defaults Now".T());
         if (!confirmed) return;
-        WinCarePro.Database.DbManager.InsertAuditLog("StartupServices", "RestoreCoreServices", "SystemServices", "Initiated", "ON_DEMAND_ELEVATION");
+        Services.Implementations.AuditLogService.RecordAudit("StartupServices", "RestoreCoreServices", "SystemServices", "Initiated", "ON_DEMAND_ELEVATION");
 
         try 
         { 

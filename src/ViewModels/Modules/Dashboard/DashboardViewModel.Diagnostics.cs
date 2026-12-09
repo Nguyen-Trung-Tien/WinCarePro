@@ -462,7 +462,7 @@ public partial class DashboardViewModel
 
             var cts = _scanCts;
             _scanCts = null;
-            try { cts?.Dispose(); } catch { }
+            try { cts?.Dispose(); } catch (ObjectDisposedException) { /* CTS already disposed */ }
         }
     }
 }

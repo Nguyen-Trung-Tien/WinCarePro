@@ -1,7 +1,5 @@
 using System;
 using System.ComponentModel;
-using Microsoft.UI.Xaml.Media;
-using Windows.UI;
 
 namespace WinCarePro.Models;
 
@@ -52,17 +50,17 @@ public class LeftoverItem : INotifyPropertyChanged
         _ => "\uE945"                       // Registry Key icon
     };
 
-    public Brush IconBackground => Type switch
+    public string IconBackgroundHex => Type switch
     {
-        LeftoverType.Directory => new SolidColorBrush(Color.FromArgb(25, 245, 158, 11)), // Orange
-        LeftoverType.File => new SolidColorBrush(Color.FromArgb(25, 59, 130, 246)),      // Blue
-        _ => new SolidColorBrush(Color.FromArgb(25, 139, 92, 246))                      // Purple
+        LeftoverType.Directory => "#19F59E0B",
+        LeftoverType.File => "#193B82F6",
+        _ => "#198B5CF6"
     };
 
-    public Brush IconForeground => Type switch
+    public string IconForegroundHex => Type switch
     {
-        LeftoverType.Directory => new SolidColorBrush(Color.FromArgb(255, 245, 158, 11)),
-        LeftoverType.File => new SolidColorBrush(Color.FromArgb(255, 59, 130, 246)),
-        _ => new SolidColorBrush(Color.FromArgb(255, 139, 92, 246))
+        LeftoverType.Directory => "#FFF59E0B",
+        LeftoverType.File => "#FF3B82F6",
+        _ => "#FF8B5CF6"
     };
 }

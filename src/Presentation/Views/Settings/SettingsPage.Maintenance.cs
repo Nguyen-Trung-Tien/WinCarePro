@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Presentation.Helpers;
 using WinCarePro.Database;
 using WinCarePro.Services;
 using WinCarePro.Shared.Components;
@@ -38,7 +39,7 @@ public sealed partial class SettingsPage
                 string dbPath = Path.Combine(appData, "wincaredb.db");
 
                 // 1. Logs
-                long logsCount = DbManager.GetLogCount();
+                long logsCount = Services.Implementations.AuditLogService.GetLogCount();
                 long dbSize = 0;
                 if (File.Exists(dbPath))
                 {
@@ -93,7 +94,7 @@ public sealed partial class SettingsPage
                     if (CacheDbSizeLabel != null) CacheDbSizeLabel.Text = cacheText;
                 });
             }
-            catch { }
+            catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
         });
     }
 
@@ -112,18 +113,18 @@ public sealed partial class SettingsPage
 
                     if (PurgeLogsCheckbox.IsChecked == true)
                     {
-                        DbManager.ClearAllLogs();
+                        Services.Implementations.AuditLogService.ClearAllLogs();
                     }
                     if (PurgeReportsCheckbox.IsChecked == true)
                     {
-                        DbManager.ClearAllReports();
+                        Services.Implementations.AuditLogService.ClearAllReports();
 
                         string reportsFolder = Path.Combine(appData, "Reports");
                         if (Directory.Exists(reportsFolder))
                         {
                             foreach (var file in Directory.GetFiles(reportsFolder))
                             {
-                                try { if (SafePathGuard.IsSafeToDelete(file)) File.Delete(file); } catch { }
+                                try { if (SafePathGuard.IsSafeToDelete(file)) File.Delete(file); } catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
                             }
                         }
                     }
@@ -134,7 +135,7 @@ public sealed partial class SettingsPage
                         {
                             foreach (var file in Directory.GetFiles(cacheFolder))
                             {
-                                try { if (SafePathGuard.IsSafeToDelete(file)) File.Delete(file); } catch { }
+                                try { if (SafePathGuard.IsSafeToDelete(file)) File.Delete(file); } catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
                             }
                         }
                         string directCacheFolder = Path.Combine(Path.GetTempPath(), "WinCareUpdates");
@@ -142,12 +143,12 @@ public sealed partial class SettingsPage
                         {
                             foreach (var file in Directory.GetFiles(directCacheFolder))
                             {
-                                try { if (SafePathGuard.IsSafeToDelete(file)) File.Delete(file); } catch { }
+                                try { if (SafePathGuard.IsSafeToDelete(file)) File.Delete(file); } catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
                             }
                         }
                     }
 
-                    DbManager.LogAction("Purged selected database rows and cache", "Settings", "Success");
+                    Services.Implementations.AuditLogService.RecordAction("Purged selected database rows and cache", "Settings", "Success");
                     UpdateStorageSizes();
 
                     App.MainWindowInstance?.ShowToastNotification("Purge Completed".T(), "Selected caches and database rows cleared successfully.".T(), "Success");
@@ -184,7 +185,7 @@ public sealed partial class SettingsPage
                 AboutDbStatusText.Text = "Encrypted WAL • Healthy".T();
             }
         }
-        catch { }
+        catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
     }
 
     private async void OnViewChangelogClick(object sender, RoutedEventArgs e)
@@ -427,7 +428,7 @@ public sealed partial class SettingsPage
                 "mailto:trungtiennguyen910@gmail.com?subject=WinCare%20Pro%20Feedback",
                 "SettingsPage.OnEmailDeveloperClick"))
             {
-                DbManager.LogAction("Launched default mail client for developer contact", "Settings", "Success");
+                Services.Implementations.AuditLogService.RecordAction("Launched default mail client for developer contact", "Settings", "Success");
             }
             else
             {
@@ -448,7 +449,7 @@ public sealed partial class SettingsPage
             dataPackage.SetText("trungtiennguyen910@gmail.com");
             Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
             App.MainWindowInstance?.ShowToastNotification("Email Copied".T(), "trungtiennguyen910@gmail.com has been copied to clipboard.".T(), "Success");
-            DbManager.LogAction("Copied developer contact email to clipboard", "Settings", "Success");
+            Services.Implementations.AuditLogService.RecordAction("Copied developer contact email to clipboard", "Settings", "Success");
         }
         catch (Exception ex)
         {
@@ -460,7 +461,7 @@ public sealed partial class SettingsPage
     {
         if (WinCarePro.Core.Helpers.ShellLauncher.OpenUrl("https://github.com/Nguyen-Trung-Tien/WinCarePro", "SettingsPage.OnOpenGitHubClick"))
         {
-            DbManager.LogAction("Opened GitHub project repository", "Settings", "Success");
+            Services.Implementations.AuditLogService.RecordAction("Opened GitHub project repository", "Settings", "Success");
         }
     }
 
@@ -468,7 +469,7 @@ public sealed partial class SettingsPage
     {
         if (WinCarePro.Core.Helpers.ShellLauncher.OpenUrl("https://github.com/Nguyen-Trung-Tien/WinCarePro/issues", "SettingsPage.OnReportIssueClick"))
         {
-            DbManager.LogAction("Opened GitHub issue tracker", "Settings", "Success");
+            Services.Implementations.AuditLogService.RecordAction("Opened GitHub issue tracker", "Settings", "Success");
         }
     }
 
@@ -501,7 +502,7 @@ public sealed partial class SettingsPage
                 metrics: metrics,
                 primaryButtonText: "OK");
 
-            DbManager.LogAction("Inspected system environment parameters", "Developer", "Success");
+            Services.Implementations.AuditLogService.RecordAction("Inspected system environment parameters", "Developer", "Success");
         }
         catch (Exception ex)
         {
@@ -525,7 +526,7 @@ public sealed partial class SettingsPage
             {
                 SetProcessWorkingSetSize(proc.Handle, -1, -1);
             }
-            catch { }
+            catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
 
             proc.Refresh();
             long afterBytes = proc.WorkingSet64;
@@ -538,7 +539,7 @@ public sealed partial class SettingsPage
                 string.Format("Forced Garbage Collection completed. Freed {0:F1} MB of RAM.".T(), freedMb),
                 "Success"
             );
-            DbManager.LogAction(string.Format("Forced GC and trimmed {0:F1} MB RAM working set", freedMb), "Developer", "Success");
+            Services.Implementations.AuditLogService.RecordAction(string.Format("Forced GC and trimmed {0:F1} MB RAM working set", freedMb), "Developer", "Success");
         }
         catch (Exception ex)
         {
@@ -550,7 +551,7 @@ public sealed partial class SettingsPage
     {
         try
         {
-            var logs = DbManager.GetLogs(null, null);
+            var logs = Services.Implementations.AuditLogService.GetLogs(null, null);
             var sb = new System.Text.StringBuilder();
 
             if (logs.Count == 0)
@@ -573,7 +574,7 @@ public sealed partial class SettingsPage
                 detailLog: sb.ToString(),
                 primaryButtonText: "Close");
 
-            DbManager.LogAction("Viewed SQLite audit records", "Developer", "Success");
+            Services.Implementations.AuditLogService.RecordAction("Viewed SQLite audit records", "Developer", "Success");
         }
         catch (Exception ex)
         {
@@ -599,7 +600,7 @@ public sealed partial class SettingsPage
                 WorkingSetMB = (proc.WorkingSet64 / (1024.0 * 1024.0)).ToString("F1"),
                 PrivateMemoryMB = (proc.PrivateMemorySize64 / (1024.0 * 1024.0)).ToString("F1"),
                 GCTotalMemoryMB = (GC.GetTotalMemory(false) / (1024.0 * 1024.0)).ToString("F1"),
-                RecentLogs = DbManager.GetLogs(null, null).Take(30).Select(l => new { l.CreatedAt, l.Module, l.Status, l.Action })
+                RecentLogs = Services.Implementations.AuditLogService.GetLogs(null, null).Take(30).Select(l => new { l.CreatedAt, l.Module, l.Status, l.Action })
             };
 
             string json = JsonSerializer.Serialize(diagObj, new JsonSerializerOptions { WriteIndented = true });
@@ -613,7 +614,7 @@ public sealed partial class SettingsPage
                 string.Format("Diagnostic bundle saved to Desktop:\n{0}".T(), Path.GetFileName(exportFile)),
                 "Success"
             );
-            DbManager.LogAction("Exported system diagnostic bundle to JSON", "Developer", "Success");
+            Services.Implementations.AuditLogService.RecordAction("Exported system diagnostic bundle to JSON", "Developer", "Success");
         }
         catch (Exception ex)
         {
@@ -625,7 +626,7 @@ public sealed partial class SettingsPage
     {
         if (WinCarePro.Core.Helpers.ShellLauncher.OpenUrl("https://github.com/Nguyen-Trung-Tien/WinCarePro/wiki/Plugins", "SettingsPage.OnBrowsePluginsClick"))
         {
-            DbManager.LogAction("Launched verified plugins browser URL", "Settings", "Success");
+            Services.Implementations.AuditLogService.RecordAction("Launched verified plugins browser URL", "Settings", "Success");
         }
     }
 }

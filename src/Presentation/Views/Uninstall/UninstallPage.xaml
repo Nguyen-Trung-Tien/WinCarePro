@@ -133,8 +133,8 @@
 
         <!-- Interactive Cyber-Bento Insights Deck (Collapsed to eliminate duplicate filter bar) -->
         <Border Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,16" Style="{StaticResource CockpitBentoCardStyle}" Padding="12,10">
-            <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
-                <Grid x:Name="TopStatsGrid" ColumnSpacing="12" MinWidth="720">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                <Grid x:Name="TopStatsGrid" ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1*" />
                         <ColumnDefinition Width="1*" />

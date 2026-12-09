@@ -21,6 +21,7 @@ public partial class ThemeManager
     public bool IsDark => CurrentTheme == ElementTheme.Dark;
     public string CurrentAccent { get; private set; } = "Default";
     public bool IsTransparencyEnabled => _uiSettings?.AdvancedEffectsEnabled ?? true;
+    public bool IsWindowActive { get; private set; } = true;
 
     /// <summary>
     /// Gets whether Reduced Motion is requested by the user or system accessibility settings.
@@ -31,6 +32,14 @@ public partial class ThemeManager
     public event EventHandler? ThemeChanged;
     public event EventHandler? AccentChanged;
     public event EventHandler? MotionPreferenceChanged;
+    public event EventHandler<bool>? WindowActivationChanged;
+
+    public void SetWindowActive(bool isActive)
+    {
+        if (IsWindowActive == isActive) return;
+        IsWindowActive = isActive;
+        WindowActivationChanged?.Invoke(this, isActive);
+    }
 
     /// <summary>
     /// Notifies registered subscribers that animation or motion settings have changed.
@@ -99,7 +108,43 @@ public partial class ThemeManager
                         : preferredBackdrop);
                 }
                 win.ApplyTransparency(win.CurrentTransparencyLevel);
+                ApplySolidSurfaceFallback();
             });
+        }
+    }
+
+    public void ApplySolidSurfaceFallback()
+    {
+        try
+        {
+            if (Application.Current?.Resources == null) return;
+            bool solidFallback = !IsTransparencyEnabled;
+            var darkBg = solidFallback ? Color.FromArgb(255, 22, 25, 34) : Color.FromArgb(230, 22, 25, 34);
+            var darkHover = solidFallback ? Color.FromArgb(255, 30, 35, 48) : Color.FromArgb(242, 28, 32, 44);
+            var lightBg = solidFallback ? Color.FromArgb(255, 255, 255, 255) : Color.FromArgb(248, 255, 255, 255);
+            var lightHover = solidFallback ? Color.FromArgb(255, 248, 250, 252) : Color.FromArgb(255, 241, 245, 249);
+
+            UpdateThemeDictionaryBrush(Application.Current.Resources, "Default", "GlassCardBackgroundBrush", darkBg);
+            UpdateThemeDictionaryBrush(Application.Current.Resources, "Default", "GlassCardHoverBackgroundBrush", darkHover);
+            UpdateThemeDictionaryBrush(Application.Current.Resources, "Light", "GlassCardBackgroundBrush", lightBg);
+            UpdateThemeDictionaryBrush(Application.Current.Resources, "Light", "GlassCardHoverBackgroundBrush", lightHover);
+        }
+        catch (Exception ex)
+        {
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("ThemeManager.ApplySolidSurfaceFallback", ex);
+        }
+    }
+
+    private static void UpdateThemeDictionaryBrush(ResourceDictionary root, string themeKey, string brushKey, Color color)
+    {
+        if (root.ThemeDictionaries.TryGetValue(themeKey, out var tdObj) && tdObj is ResourceDictionary td &&
+            td.TryGetValue(brushKey, out var brushObj) && brushObj is SolidColorBrush scb)
+        {
+            scb.Color = color;
+        }
+        foreach (var merged in root.MergedDictionaries)
+        {
+            UpdateThemeDictionaryBrush(merged, themeKey, brushKey, color);
         }
     }
 
@@ -201,6 +246,7 @@ public partial class ThemeManager
                     win.SetBackdropType(preferredBackdrop);
                 }
                 win.ApplyTransparency(win.CurrentTransparencyLevel);
+                ApplySolidSurfaceFallback();
             });
         }
 

@@ -17,11 +17,14 @@ public sealed partial class SkeletonCardControl : UserControl
     {
         try
         {
-            ShimmerPulseStoryboard.Begin();
+            if (WinCarePro.Shared.Animations.ReducedMotionHelper.AreAnimationsEnabled)
+            {
+                ShimmerPulseStoryboard.Begin();
+            }
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore if layout not ready
+            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("SkeletonCardControl.OnLoaded", ex);
         }
     }
 

@@ -1,0 +1,16 @@
+<UserControl
+    x:Class="WinCarePro.Presentation.Controls.ActionProgressBanner"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinCarePro.Presentation.Controls">
+
+    <controls:ExecutionProgressBanner
+        x:Name="InnerBanner"
+        StatusText="{x:Bind StatusText, Mode=OneWay}"
+        TargetItem="{x:Bind TargetItem, Mode=OneWay}"
+        ProgressPercentage="{x:Bind ProgressPercentage, Mode=OneWay}"
+        IsIndeterminate="{x:Bind IsIndeterminate, Mode=OneWay}"
+        CanCancel="{x:Bind CanCancel, Mode=OneWay}"
+        CancelText="{x:Bind CancelText, Mode=OneWay}"
+        CancelCommand="{x:Bind EffectiveCancelCommand}" />
+</UserControl>

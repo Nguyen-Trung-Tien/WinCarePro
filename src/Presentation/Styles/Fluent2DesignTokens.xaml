@@ -106,6 +106,7 @@
             <SolidColorBrush x:Key="WindowInactiveTextPrimaryBrush" Color="#FFA6B0C3" />
             <SolidColorBrush x:Key="WindowInactiveTextSecondaryBrush" Color="#FF6E788E" />
             <SolidColorBrush x:Key="FocusVisibleBorderBrush" Color="#FF00C6FF" />
+            <SolidColorBrush x:Key="SolidFallbackCardBrush" Color="#FF161922" />
         </ResourceDictionary>
 
         <!-- ==================== LIGHT MODE (MICA ALT NATIVE) ==================== -->
@@ -206,6 +207,7 @@
             <SolidColorBrush x:Key="WindowInactiveTextPrimaryBrush" Color="#FF4B5563" />
             <SolidColorBrush x:Key="WindowInactiveTextSecondaryBrush" Color="#FF6B7280" />
             <SolidColorBrush x:Key="FocusVisibleBorderBrush" Color="#FF0066CC" />
+            <SolidColorBrush x:Key="SolidFallbackCardBrush" Color="#FFFFFFFF" />
         </ResourceDictionary>
 
         <!-- ==================== HIGH CONTRAST MODE ==================== -->
@@ -295,6 +297,7 @@
             <StaticResource x:Key="WindowInactiveTextPrimaryBrush" ResourceKey="SystemColorWindowTextColorBrush" />
             <StaticResource x:Key="WindowInactiveTextSecondaryBrush" ResourceKey="SystemColorGrayTextColorBrush" />
             <StaticResource x:Key="FocusVisibleBorderBrush" ResourceKey="SystemColorHighlightBrush" />
+            <StaticResource x:Key="SolidFallbackCardBrush" ResourceKey="SystemColorWindowBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

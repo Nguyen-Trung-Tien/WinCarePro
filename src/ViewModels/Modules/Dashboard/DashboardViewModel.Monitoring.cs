@@ -156,6 +156,19 @@ public partial class DashboardViewModel
             {
                 while (!token.IsCancellationRequested)
                 {
+                    if (!ThemeManager.Instance.IsWindowActive)
+                    {
+                        try
+                        {
+                            await Task.Delay(1000, token);
+                        }
+                        catch (TaskCanceledException)
+                        {
+                            break;
+                        }
+                        continue;
+                    }
+
                     tickCount++;
 
                     var currentSettings = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings;

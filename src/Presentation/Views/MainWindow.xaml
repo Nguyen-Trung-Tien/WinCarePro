@@ -212,7 +212,7 @@
         </Grid>
 
         <!-- Subtle Refractive Fluent Glass Border under Title Bar -->
-        <Border Grid.Row="0" Height="1" VerticalAlignment="Bottom" Background="{ThemeResource ControlStrokeColorDefaultBrush}" Opacity="0.2" Canvas.ZIndex="5" />
+        <Border x:Name="TitleBarBottomBorder" Grid.Row="0" Height="1" VerticalAlignment="Bottom" Background="{ThemeResource AuraBorderHairlineBrush}" Opacity="0.6" Canvas.ZIndex="5" />
 
         <!-- Main Frame -->
         <Frame x:Name="RootFrame" Grid.Row="1" />

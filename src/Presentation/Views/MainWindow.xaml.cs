@@ -140,7 +140,9 @@ public sealed partial class MainWindow : Window
                     {
                         SearchBox.Text = string.Empty;
                         e.Handled = true;
+                        return;
                     }
+                    CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new WinCarePro.Core.Models.CancelActiveOperationMessage());
                     return;
                 }
 
@@ -286,7 +288,36 @@ public sealed partial class MainWindow : Window
 
     private void OnCommandPaletteExecuted(object? sender, string targetTag)
     {
-        if (!string.IsNullOrWhiteSpace(targetTag) && RootFrame?.Content is MainPage mainPage)
+        if (string.IsNullOrWhiteSpace(targetTag)) return;
+
+        if (targetTag.StartsWith("action:", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.Equals(targetTag, "action:toggle_hud", StringComparison.OrdinalIgnoreCase))
+            {
+                bool show = CpuChipButton == null || CpuChipButton.Visibility != Visibility.Visible;
+                var vis = show ? Visibility.Visible : Visibility.Collapsed;
+                if (CpuChipButton != null) CpuChipButton.Visibility = vis;
+                if (RamChipButton != null) RamChipButton.Visibility = vis;
+                CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new WinCarePro.Core.Models.QuickActionRequestMessage(targetTag));
+                return;
+            }
+
+            string? hostPage = targetTag switch
+            {
+                "action:quick_clean" => "cleaner",
+                "action:ram_trim" => "dashboard",
+                "action:network_flush" => "network",
+                _ => null
+            };
+            if (hostPage != null && RootFrame?.Content is MainPage mp)
+            {
+                mp.NavigateToPageExternal(hostPage);
+            }
+            CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new WinCarePro.Core.Models.QuickActionRequestMessage(targetTag));
+            return;
+        }
+
+        if (RootFrame?.Content is MainPage mainPage)
         {
             mainPage.NavigateToPageExternal(targetTag);
         }
@@ -297,13 +328,42 @@ public sealed partial class MainWindow : Window
         bool isActive = args.WindowActivationState != WindowActivationState.Deactivated;
         try
         {
+            ThemeManager.Instance.SetWindowActive(isActive);
             if (TitleBarGrid != null)
             {
                 TitleBarGrid.Opacity = isActive ? 1.0 : 0.72;
+                if (!isActive && Application.Current.Resources.TryGetValue("WindowInactiveSurface0Brush", out var inactSurf) && inactSurf is Microsoft.UI.Xaml.Media.Brush surfBrush)
+                {
+                    TitleBarGrid.Background = surfBrush;
+                }
+                else
+                {
+                    TitleBarGrid.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+                }
+            }
+            if (TitleBarBottomBorder != null)
+            {
+                string borderKey = isActive ? "AuraBorderHairlineBrush" : "WindowInactiveBorderBrush";
+                if (Application.Current.Resources.TryGetValue(borderKey, out var bObj) && bObj is Microsoft.UI.Xaml.Media.Brush bBrush)
+                {
+                    TitleBarBottomBorder.Background = bBrush;
+                }
             }
             if (AmbientAuraMesh != null && AmbientAuraMesh.Visibility == Visibility.Visible)
             {
-                AmbientAuraMesh.Opacity = isActive ? 0.12 : 0.04;
+                double activeOpacity = ThemeManager.Instance.IsDark ? 0.12 : 0.06;
+                AmbientAuraMesh.Opacity = isActive ? activeOpacity : 0.03;
+            }
+            if (!isActive && RootGrid != null && (!ThemeManager.Instance.IsTransparencyEnabled || string.Equals(CurrentBackdropType, "solid", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (Application.Current.Resources.TryGetValue("WindowInactiveCanvasBrush", out var inactCanvas) && inactCanvas is Microsoft.UI.Xaml.Media.Brush cBrush)
+                {
+                    RootGrid.Background = cBrush;
+                }
+            }
+            else if (isActive)
+            {
+                ApplyTransparency(CurrentTransparencyLevel);
             }
         }
         catch (Exception ex)
@@ -1016,9 +1076,15 @@ public sealed partial class MainWindow : Window
     {
         DispatcherQueue?.TryEnqueue(() =>
         {
+            bool allowMotion = !ThemeManager.Instance.IsReducedMotion;
             if (AmbientAuraMesh != null)
             {
-                AmbientAuraMesh.Visibility = Visibility.Collapsed;
+                bool showMesh = allowMotion && ThemeManager.Instance.IsTransparencyEnabled;
+                AmbientAuraMesh.Visibility = showMesh ? Visibility.Visible : Visibility.Collapsed;
+            }
+            if (RootFrame?.Content is MainPage mainPage)
+            {
+                mainPage.ApplyAnimationsEnabled(allowMotion);
             }
         });
     }

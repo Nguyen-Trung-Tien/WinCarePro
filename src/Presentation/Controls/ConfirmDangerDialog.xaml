@@ -1,0 +1,53 @@
+<ContentDialog
+    x:Class="WinCarePro.Presentation.Controls.ConfirmDangerDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    DefaultButton="Close"
+    CornerRadius="12"
+    Background="{ThemeResource ContentDialogBackground}"
+    BorderBrush="{ThemeResource ContentDialogBorderBrush}">
+
+    <StackPanel Spacing="12" MinWidth="380" MaxWidth="460">
+        <!-- Header with Fluent Vector Icon Badge (0 Emoji) -->
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <Border Width="40" Height="40" CornerRadius="10"
+                    Background="{ThemeResource AuraBadgeCriticalBg}"
+                    BorderBrush="{ThemeResource AuraBadgeCriticalBorder}"
+                    BorderThickness="1">
+                <FontIcon x:Name="CategoryIcon" Glyph="&#xE7BA;" FontSize="18"
+                          Foreground="{ThemeResource AuraBadgeCriticalFg}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock x:Name="DialogTitleText" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                <TextBlock x:Name="CategorySubtitleText" Style="{ThemeResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Warning Message -->
+        <TextBlock x:Name="WarningMessageText" Style="{ThemeResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+
+        <!-- Target Path / Key / Service Summary -->
+        <Border x:Name="TargetSummaryBorder" Visibility="Collapsed"
+                Background="{ThemeResource AuraSurface0Brush}"
+                BorderBrush="{ThemeResource AuraBorderHairlineBrush}"
+                BorderThickness="1" CornerRadius="8" Padding="10,8">
+            <TextBlock x:Name="TargetSummaryText" FontFamily="Consolas" FontSize="12"
+                       TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Border>
+
+        <!-- Auto-Backup Status Banner -->
+        <Border x:Name="BackupStatusBanner" Visibility="Collapsed"
+                Background="{ThemeResource AuraBadgeGoodBg}"
+                BorderBrush="{ThemeResource AuraBadgeGoodBorder}"
+                BorderThickness="1" CornerRadius="8" Padding="10,8">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource AuraBadgeGoodFg}" VerticalAlignment="Center" />
+                <TextBlock x:Name="BackupStatusLabel" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{ThemeResource AuraBadgeGoodFg}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</ContentDialog>

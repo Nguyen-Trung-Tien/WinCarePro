@@ -70,3 +70,21 @@ WinCare Pro features a premium Fluent 2.0 design system codenamed **Aura Glass**
     <!-- Card Content with Themed Icon Badge & Tabular Numerals -->
 </Border>
 ```
+
+---
+
+## 🧩 3. Phase 3 Standardized Shared Controls & Adaptive Shell
+
+1. **5-State UI (`StateViewContainer`):**
+   - Wrap page/section content in `controls:StateViewContainer` (`UiViewState`: `Loading`, `Empty`, `FilteredEmpty`, `Error`, `Populated`).
+   - `FilteredEmpty` provides a 1-click `ResetFilterCommand`; `Error` displays localized `ErrorCode`, copyable `CorrelationId`, and `RetryCommand`.
+2. **Cancelable Background Progress (`ActionProgressBanner`):**
+   - Bind `CancellationSource="{x:Bind ViewModel.ActiveCts, Mode=OneWay}"` (or `CancelCommand`) so clicking **Cancel** immediately cancels the active `CancellationTokenSource` and displays `"Cancelling..."`.
+3. **Destructive Action Confirmation (`ConfirmDangerDialog`):**
+   - Use `await ConfirmDangerDialog.ShowAsync(XamlRoot, DangerActionCategory.*, ...)` for file deletion, registry modification, app uninstallation, and service control — always displaying the auto-backup status banner when a restore point/backup is created.
+4. **Window Inactive & OS Solid Fallback:**
+   - `ThemeManager.Instance.SetWindowActive(isActive)` notifies views/VMs (`DashboardViewModel.Monitoring`) to pause `LiveChartsCore` and sensor polling when inactive.
+   - `ThemeManager.Instance.ApplySolidSurfaceFallback()` switches `GlassCardBackgroundBrush` to opaque `SolidFallbackCardBrush` (`#FF161922` / `#FFFFFFFF`) when `UISettings.AdvancedEffectsEnabled == false`.
+5. **Anti-Scroll & Virtualization:**
+   - Never nest a `ListView`/`ItemsRepeater` inside an outer vertical `ScrollViewer`; enforce `HorizontalScrollBarVisibility="Disabled"` and `ItemsStackPanel` for lists `> 50` items.
+

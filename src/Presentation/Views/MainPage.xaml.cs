@@ -488,8 +488,11 @@ public sealed partial class MainPage : Page
 
     public void ApplyAnimationsEnabled(bool enabled)
     {
-        _animationsEnabled = false;
-        ContentFrame.ContentTransitions = null;
+        _animationsEnabled = enabled && WinCarePro.Shared.Animations.ReducedMotionHelper.AreAnimationsEnabled;
+        if (!_animationsEnabled)
+        {
+            ContentFrame.ContentTransitions = null;
+        }
     }
 
     public void UpdateHeader()

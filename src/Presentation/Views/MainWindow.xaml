@@ -178,7 +178,8 @@
         <Frame x:Name="RootFrame" Grid.Row="1" />
 
         <!-- Dynamic Toast Notification Container (Top-Center Floating Island) -->
-        <ScrollViewer Grid.Row="0" Grid.RowSpan="2"
+        <ScrollViewer x:Name="ToastScrollViewer"
+                      Grid.Row="0" Grid.RowSpan="2"
                       VerticalAlignment="Top"
                       HorizontalAlignment="Center"
                       Margin="0,58,0,0"
@@ -186,6 +187,7 @@
                       HorizontalScrollBarVisibility="Disabled"
                       Width="400"
                       MaxHeight="260"
+                      IsHitTestVisible="False"
                       Canvas.ZIndex="3000">
             <StackPanel x:Name="ToastContainer" Spacing="8" VerticalAlignment="Top" HorizontalAlignment="Center" />
         </ScrollViewer>

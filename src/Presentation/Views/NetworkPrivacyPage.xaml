@@ -8,7 +8,7 @@
     mc:Ignorable="d"
     Background="Transparent">
 
-    <Grid Padding="20,12,20,20" RowSpacing="12">
+    <Grid Padding="20,12,20,16" RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -21,20 +21,15 @@
             Subtitle="{Binding Source='Network &amp; DNS, Windows Defender &amp; Privacy Controls', Converter={StaticResource TranslationConverter}}"
             IconGlyph="&#xE968;" />
 
-        <Border Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="10" Padding="4" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-            <Grid ColumnSpacing="4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <Button x:Name="BtnTabNetwork" Grid.Column="0" Click="OnTabNetworkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+        <Border Grid.Row="1" HorizontalAlignment="Left" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="9" Padding="4" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="BtnTabNetwork" Click="OnTabNetworkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" MinHeight="32" Height="32" MinWidth="130" CornerRadius="7" Padding="14,0">
                     <TextBlock Text="{Binding Source='Network &amp; DNS', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="12"/>
                 </Button>
-                <Button x:Name="BtnTabPrivacy" Grid.Column="1" Click="OnTabPrivacyClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                <Button x:Name="BtnTabPrivacy" Click="OnTabPrivacyClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="32" Height="32" MinWidth="140" CornerRadius="7" Padding="14,0">
                     <TextBlock Text="{Binding Source='Defender &amp; Privacy', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
                 </Button>
-            </Grid>
+            </StackPanel>
         </Border>
 
         <Grid Grid.Row="2">

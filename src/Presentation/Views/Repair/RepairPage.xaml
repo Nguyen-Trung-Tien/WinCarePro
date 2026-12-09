@@ -26,23 +26,8 @@
         </TransitionCollection>
     </Page.Transitions>
 
-    <Grid Background="{ThemeResource AppDeepObsidianBackground}">
-        <!-- Ambient Mesh Glow (Deep Obsidian Canvas with Cyan/Indigo Luminous Atmosphere in Dark Mode) -->
-        <Grid x:Name="AmbientMeshGlowGrid" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            <!-- Top-Left Radial Mesh Glow (Cyan #00D2FF &amp; Indigo #7B2CBF) -->
-            <Rectangle HorizontalAlignment="Left" VerticalAlignment="Top"
-                       Width="720" Height="540" Margin="-100,-100,0,0"
-                       Opacity="0.12"
-                       Fill="{StaticResource AppAmbientMeshGlowBrush}" />
-
-            <!-- Bottom-Right Subtle Accent Glow -->
-            <Rectangle HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                       Width="560" Height="440" Margin="0,0,-80,-80"
-                       Opacity="0.08"
-                       Fill="{StaticResource AppSecondaryMeshGlowBrush}" />
-        </Grid>
-
-        <Grid Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <Grid Background="Transparent">
+        <Grid Padding="20,12,20,16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutVisualStates">
                 <!-- Wide Layout: Viewport Width >= 1150px -->
@@ -244,33 +229,27 @@
         </Border>
 
         <!-- ==================== 3. CYBER SEGMENTED TABS ==================== -->
-        <Border Grid.Row="3" Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,0,0,12">
-            <Grid ColumnSpacing="6">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <Button x:Name="BtnTabDiagnostics" Grid.Column="0" Click="OnTabDiagnosticsClick" Style="{StaticResource VibrantPrimaryButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+        <Border Grid.Row="3" HorizontalAlignment="Left" Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="9" Padding="4" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="BtnTabDiagnostics" Click="OnTabDiagnosticsClick" Style="{StaticResource VibrantPrimaryButtonStyle}" MinHeight="32" Height="32" MinWidth="140" CornerRadius="7" Padding="14,0">
                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                         <FontIcon Glyph="&#xE721;" FontSize="13" Foreground="{ThemeResource AppStatusInfoBrush}"/>
                         <TextBlock Text="Diagnostics &amp; Issues" FontWeight="Bold" FontSize="12"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="BtnTabSfcDism" Grid.Column="1" Click="OnTabSfcDismClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                <Button x:Name="BtnTabSfcDism" Click="OnTabSfcDismClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="32" Height="32" MinWidth="140" CornerRadius="7" Padding="14,0">
                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                         <FontIcon Glyph="&#xE727;" FontSize="13" Foreground="{ThemeResource AppStatusGoodBrush}"/>
                         <TextBlock Text="SFC &amp; DISM Servicing" FontWeight="SemiBold" FontSize="12"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="BtnTabNetwork" Grid.Column="2" Click="OnTabNetworkClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                <Button x:Name="BtnTabNetwork" Click="OnTabNetworkClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="32" Height="32" MinWidth="140" CornerRadius="7" Padding="14,0">
                     <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                         <FontIcon Glyph="&#xE895;" FontSize="13" Foreground="{ThemeResource AppStatusCyanBrush}"/>
                         <TextBlock Text="Update &amp; Network" FontWeight="SemiBold" FontSize="12"/>
                     </StackPanel>
                 </Button>
-            </Grid>
+            </StackPanel>
         </Border>
 
         <!-- ==================== 4. ACTIVE TAB CONTENT VIEWPORT ==================== -->

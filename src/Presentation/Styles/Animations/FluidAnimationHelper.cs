@@ -14,6 +14,24 @@ namespace WinCarePro.Shared.Animations
     /// </summary>
     public static class FluidAnimationHelper
     {
+        public static readonly DependencyProperty CardElevationDepthProperty =
+            DependencyProperty.RegisterAttached(
+                "CardElevationDepth",
+                typeof(double),
+                typeof(FluidAnimationHelper),
+                new PropertyMetadata(0.0, OnCardElevationDepthChanged));
+
+        public static double GetCardElevationDepth(DependencyObject obj) => (double)obj.GetValue(CardElevationDepthProperty);
+        public static void SetCardElevationDepth(DependencyObject obj, double value) => obj.SetValue(CardElevationDepthProperty, value);
+
+        private static void OnCardElevationDepthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is UIElement element && e.NewValue is double depth && depth > 0)
+            {
+                element.Translation = new Vector3(0f, 0f, (float)depth);
+            }
+        }
+
         public static void SafeSetCenterPoint(UIElement element, Visual visual)
         {
             if (element == null || visual == null) return;
@@ -39,7 +57,24 @@ namespace WinCarePro.Shared.Animations
 
         public static void ApplyStaggeredEntrance(IList<UIElement> elements, float baseDelayMs = 35, float slideDistanceY = 14f)
         {
-            if (elements == null || elements.Count == 0 || !ReducedMotionHelper.AreAnimationsEnabled) return;
+            if (elements == null || elements.Count == 0) return;
+            if (!ReducedMotionHelper.AreAnimationsEnabled)
+            {
+                foreach (var el in elements)
+                {
+                    if (el == null) continue;
+                    try
+                    {
+                        var v = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(el);
+                        v.Opacity = 1f;
+                    }
+                    catch (Exception ex)
+                    {
+                        WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.ApplyStaggeredEntrance.ReducedMotion", ex);
+                    }
+                }
+                return;
+            }
             float effectiveSlide = slideDistanceY > 0 ? slideDistanceY : 14f;
             float stepDelay = baseDelayMs > 0 ? baseDelayMs : 30f;
 
@@ -295,10 +330,10 @@ namespace WinCarePro.Shared.Animations
                 {
                     try
                     {
-                        var liftAnim = compositor.CreateScalarKeyFrameAnimation();
-                        liftAnim.InsertKeyFrame(1.0f, elevationOffset, easing);
-                        liftAnim.Duration = TimeSpan.FromMilliseconds(150);
-                        visual.StartAnimation("Translation.Y", liftAnim);
+                        var dimAnim = compositor.CreateScalarKeyFrameAnimation();
+                        dimAnim.InsertKeyFrame(1.0f, 0.88f, easing);
+                        dimAnim.Duration = TimeSpan.FromMilliseconds(150);
+                        visual.StartAnimation("Opacity", dimAnim);
 
                         if (element is Border border && Application.Current?.Resources.TryGetValue("SpecularGlassBorderHoverBrush", out var hoverBrush) == true && hoverBrush is Microsoft.UI.Xaml.Media.Brush b)
                         {
@@ -316,10 +351,10 @@ namespace WinCarePro.Shared.Animations
                 {
                     try
                     {
-                        var dropAnim = compositor.CreateScalarKeyFrameAnimation();
-                        dropAnim.InsertKeyFrame(1.0f, 0.0f, easing);
-                        dropAnim.Duration = TimeSpan.FromMilliseconds(150);
-                        visual.StartAnimation("Translation.Y", dropAnim);
+                        var restoreAnim = compositor.CreateScalarKeyFrameAnimation();
+                        restoreAnim.InsertKeyFrame(1.0f, 1.0f, easing);
+                        restoreAnim.Duration = TimeSpan.FromMilliseconds(150);
+                        visual.StartAnimation("Opacity", restoreAnim);
 
                         if (element is Border border && originalBorderBrush != null)
                         {
@@ -375,8 +410,12 @@ namespace WinCarePro.Shared.Animations
                     }
                 }
 
+                bool isPressed = false;
+
                 void RestoreSpring()
                 {
+                    if (!isPressed) return;
+                    isPressed = false;
                     try
                     {
                         UpdateCenter();
@@ -396,11 +435,12 @@ namespace WinCarePro.Shared.Animations
                 SizeChangedEventHandler onSizeChanged = (s, e) => UpdateCenter();
                 Microsoft.UI.Xaml.Input.PointerEventHandler onPressed = (s, e) =>
                 {
+                    isPressed = true;
                     try
                     {
                         UpdateCenter();
                         var pressAnim = compositor.CreateVector3KeyFrameAnimation();
-                        pressAnim.InsertKeyFrame(1.0f, new Vector3(0.96f, 0.96f, 1.0f));
+                        pressAnim.InsertKeyFrame(1.0f, new Vector3(0.985f, 0.985f, 1.0f));
                         pressAnim.Duration = TimeSpan.FromMilliseconds(70);
                         visual.StartAnimation("Scale", pressAnim);
                     }

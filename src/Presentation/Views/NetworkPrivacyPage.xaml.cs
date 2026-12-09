@@ -32,7 +32,6 @@ public sealed partial class NetworkPrivacyPage : Page, IDisposable
 
     public void SelectTab(string tab)
     {
-        if (_activeTab == "network" && NetworkFrame?.Content is IDisposable d && tab != "network") d.Dispose();
         if (_activeTab == "privacy" && tab != "privacy") PrivacyVm.Cancel();
 
         _activeTab = tab == "privacy" ? "privacy" : "network";

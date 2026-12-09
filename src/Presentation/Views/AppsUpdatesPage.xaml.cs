@@ -27,9 +27,6 @@ public sealed partial class AppsUpdatesPage : Page, IDisposable
 
     public void SelectTab(string tab)
     {
-        if (_activeTab == "uninstall" && UninstallFrame?.Content is IDisposable d0 && tab != "uninstall") d0.Dispose();
-        if (_activeTab == "updater" && UpdaterFrame?.Content is IDisposable d1 && tab != "updater") d1.Dispose();
-
         _activeTab = tab == "updater" ? "updater" : "uninstall";
 
         var activeStyle = Application.Current.Resources["VibrantPrimaryButtonStyle"] as Style;

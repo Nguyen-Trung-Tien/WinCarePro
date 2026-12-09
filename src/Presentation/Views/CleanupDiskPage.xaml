@@ -10,7 +10,7 @@
     mc:Ignorable="d"
     Background="Transparent">
 
-    <Grid Padding="20,12,20,20" RowSpacing="12">
+    <Grid Padding="20,12,20,16" RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -23,25 +23,19 @@
             Subtitle="{Binding Source='Junk Cleaner, Disk Analyzer &amp; Drive S.M.A.R.T Health', Converter={StaticResource TranslationConverter}}"
             IconGlyph="&#xE74D;" />
 
-        <!-- Tab Selector Bar -->
-        <Border Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="10" Padding="4" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-            <Grid ColumnSpacing="4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <Button x:Name="BtnTabJunk" Grid.Column="0" Click="OnTabJunkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+        <!-- Tab Selector Bar (Compact Segmented Pill) -->
+        <Border Grid.Row="1" HorizontalAlignment="Left" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="9" Padding="4" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="BtnTabJunk" Click="OnTabJunkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" MinHeight="32" Height="32" MinWidth="120" CornerRadius="7" Padding="14,0">
                     <TextBlock Text="{Binding Source='Junk Cleaner', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="12"/>
                 </Button>
-                <Button x:Name="BtnTabDisk" Grid.Column="1" Click="OnTabDiskClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                <Button x:Name="BtnTabDisk" Click="OnTabDiskClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="32" Height="32" MinWidth="120" CornerRadius="7" Padding="14,0">
                     <TextBlock Text="{Binding Source='Disk Analyzer', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
                 </Button>
-                <Button x:Name="BtnTabSmart" Grid.Column="2" Click="OnTabSmartClick" Style="{StaticResource DefaultButtonStyle}" HorizontalAlignment="Stretch" CornerRadius="8" Padding="0,8">
+                <Button x:Name="BtnTabSmart" Click="OnTabSmartClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="32" Height="32" MinWidth="100" CornerRadius="7" Padding="14,0">
                     <TextBlock Text="{Binding Source='S.M.A.R.T', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
                 </Button>
-            </Grid>
+            </StackPanel>
         </Border>
 
         <!-- Lazy-Loaded Tab Viewport -->

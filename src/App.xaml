@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:WinCarePro"
     xmlns:helpers="using:WinCarePro.Core.Helpers"
+    xmlns:animations="using:WinCarePro.Shared.Animations"
     xmlns:services="using:WinCarePro.Services">
     <Application.Resources>
         <ResourceDictionary>
@@ -502,13 +503,17 @@
                 <GradientStop Color="#000F6CBD" Offset="1" />
             </LinearGradientBrush>
 
-            <!-- Unified Flat Fluent 2.0 Card Containers Styling (8px CornerRadius Across Entire System) -->
+            <!-- Unified Flat Fluent 2.0 Card Containers Styling (8px CornerRadius + Subtle ThemeShadow Depth) -->
+            <ThemeShadow x:Key="AuraCardShadow" />
+
             <Style x:Key="CockpitBentoCardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource GlassCardBackgroundBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow" Value="{StaticResource AuraCardShadow}" />
+                <Setter Property="animations:FluidAnimationHelper.CardElevationDepth" Value="12" />
             </Style>
 
             <Style x:Key="GlowCardStyle" TargetType="Border">
@@ -516,6 +521,8 @@
                 <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Shadow" Value="{StaticResource AuraCardShadow}" />
+                <Setter Property="animations:FluidAnimationHelper.CardElevationDepth" Value="12" />
             </Style>
 
             <Style x:Key="GlassmorphismCardStyle" TargetType="Border">
@@ -523,6 +530,8 @@
                 <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Shadow" Value="{StaticResource AuraCardShadow}" />
+                <Setter Property="animations:FluidAnimationHelper.CardElevationDepth" Value="12" />
             </Style>
 
             <!-- Unified Stat Chip / Capsule Styles (8px CornerRadius) -->
@@ -550,14 +559,19 @@
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow" Value="{StaticResource AuraCardShadow}" />
+                <Setter Property="animations:FluidAnimationHelper.CardElevationDepth" Value="12" />
             </Style>
 
             <Style x:Key="CyberTactileButtonStyle" TargetType="Button">
-                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="{ThemeResource SecondaryButtonBackgroundBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="MinHeight" Value="34" />
                 <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="Padding" Value="14,7" />
+                <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="FontSize" Value="12" />
             </Style>
@@ -725,18 +739,14 @@
                                         <VisualState x:Name="Normal" />
                                         <VisualState x:Name="PointerOver">
                                             <VisualState.Setters>
-                                                <Setter Target="ChipScaleTransform.ScaleX" Value="1.012" />
-                                                <Setter Target="ChipScaleTransform.ScaleY" Value="1.012" />
-                                                <Setter Target="ChipScaleTransform.TranslateY" Value="-0.5" />
-                                                <Setter Target="ChipRootGrid.Opacity" Value="0.95" />
+                                                <Setter Target="ChipRootGrid.Opacity" Value="0.82" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="Pressed">
                                             <VisualState.Setters>
                                                 <Setter Target="ChipScaleTransform.ScaleX" Value="0.985" />
                                                 <Setter Target="ChipScaleTransform.ScaleY" Value="0.985" />
-                                                <Setter Target="ChipScaleTransform.TranslateY" Value="0.5" />
-                                                <Setter Target="ChipRootGrid.Opacity" Value="0.75" />
+                                                <Setter Target="ChipRootGrid.Opacity" Value="0.68" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="Disabled">
@@ -832,13 +842,15 @@
             <!-- Navigation Active Indicator Gradient (Cyan #00D2FF) -->
             <SolidColorBrush x:Key="NavActiveIndicatorBrush" Color="#FF00D2FF" />
 
-            <!-- Aura Glass Card Style (100% Obsidian #161922, Specular Rim, 8px Corner Radius) -->
+            <!-- Aura Glass Card Style (100% Obsidian #161922, Specular Rim, 8px Corner Radius + Depth) -->
             <Style x:Key="AuraGlassCardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource GlassCardBackgroundBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow" Value="{StaticResource AuraCardShadow}" />
+                <Setter Property="animations:FluidAnimationHelper.CardElevationDepth" Value="12" />
             </Style>
 
             <!-- Elevated Glass Card Style -->
@@ -848,15 +860,20 @@
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Padding" Value="16" />
+                <Setter Property="Shadow" Value="{StaticResource AuraCardShadow}" />
+                <Setter Property="animations:FluidAnimationHelper.CardElevationDepth" Value="16" />
             </Style>
 
             <!-- Primary Action Gradient Button (#0072FF -> #00C6FF, Shimmer Specular Sweep) -->
             <Style x:Key="VibrantPrimaryButtonStyle" TargetType="Button">
                 <Setter Property="Background" Value="{StaticResource PrimaryCtaGradientBrush}" />
                 <Setter Property="Foreground" Value="White" />
+                <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="MinHeight" Value="34" />
                 <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="16,7" />
+                <Setter Property="Padding" Value="14,7" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="BorderBrush" Value="#4000C6FF" />
                 <Setter Property="HorizontalAlignment" Value="Center" />
@@ -917,9 +934,12 @@
             <Style x:Key="CleanerHeroGreenButtonStyle" TargetType="Button">
                 <Setter Property="Background" Value="#FF059669" />
                 <Setter Property="Foreground" Value="White" />
+                <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="MinHeight" Value="34" />
                 <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="16,7" />
+                <Setter Property="Padding" Value="14,7" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="BorderBrush" Value="#FF047857" />
                 <Setter Property="HorizontalAlignment" Value="Center" />
@@ -979,9 +999,11 @@
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="MinHeight" Value="34" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Padding" Value="14,7" />
                 <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="HorizontalAlignment" Value="Center" />
                 <Setter Property="VerticalAlignment" Value="Center" />
@@ -1042,8 +1064,9 @@
 
             <!-- Global Accent Button Style (Master Unified Primary Gradient Button) -->
             <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource VibrantPrimaryButtonStyle}">
+                <Setter Property="MinHeight" Value="34" />
                 <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="16,7" />
+                <Setter Property="Padding" Value="14,7" />
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
             </Style>

@@ -27,68 +27,47 @@
         </TransitionCollection>
     </Page.Transitions>
 
-    <Grid Background="{ThemeResource AppDeepObsidianBackground}">
-        <!-- Ambient Mesh Glow (Deep Obsidian Canvas with Cyan/Indigo Luminous Atmosphere in Dark Mode) -->
-        <Grid x:Name="AmbientMeshGlowGrid" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            <!-- Top-Left Radial Mesh Glow (Cyan #00D2FF &amp; Indigo #7B2CBF) -->
-            <Rectangle HorizontalAlignment="Left" VerticalAlignment="Top"
-                       Width="720" Height="540" Margin="-100,-100,0,0"
-                       Opacity="0.12"
-                       Fill="{StaticResource AppAmbientMeshGlowBrush}" />
-
-            <!-- Bottom-Right Subtle Accent Glow -->
-            <Rectangle HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                       Width="560" Height="440" Margin="0,0,-80,-80"
-                       Opacity="0.08"
-                       Fill="{StaticResource AppSecondaryMeshGlowBrush}" />
-        </Grid>
-
-        <Grid Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <Grid Background="Transparent">
+        <Grid Padding="0,2,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /> <!-- 0. Header & Action Bar -->
             <RowDefinition Height="Auto" /> <!-- 1. Contextual Status Banners -->
             <RowDefinition Height="*" />    <!-- 2. Pivot Workspace -->
         </Grid.RowDefinitions>
 
-        <!-- ==================== 0. UNIFIED AURA HEADER & ACTION BAR ==================== -->
-        <Grid Grid.Row="0" Margin="0,0,0,2">
-            <controls:AuraPageHeader
-                IconGlyph="&#xE968;"
-                IconBackground="{StaticResource PrimaryAccentGradient}"
-                IconForeground="{ThemeResource AuraHeroOnAccentBrush}"
-                Title="{Binding Source='Network Center &amp; Diagnostics', Converter={StaticResource TranslationConverter}}"
-                Subtitle="{Binding Source='Network telemetry, DNS speed &amp; TCP/IP repairs.', Converter={StaticResource TranslationConverter}}">
-                <controls:AuraPageHeader.RightContent>
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <!-- Export Audit Report -->
-                        <Button Click="OnExportReportClick"
-                                IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"
-                                Style="{StaticResource SecondaryGlassButtonStyle}"
-                                CornerRadius="8"
-                                Padding="12,7"
-                                FontSize="12">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xEDE1;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                <TextBlock Text="{Binding Source='Export Report', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" />
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Refresh Button -->
-                        <Button x:Name="NetworkRefreshBtn"
-                                Click="OnRefreshClick"
-                                Style="{StaticResource PrimaryGradientButtonStyle}"
-                                Foreground="{ThemeResource AuraHeroOnAccentBrush}"
-                                CornerRadius="8"
-                                Padding="14,7"
-                                FontSize="12">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xE72C;" FontSize="12" />
-                                <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" />
-                            </StackPanel>
-                        </Button>
+        <!-- ==================== 0. COMPACT SUB-PAGE ACTION BAR ==================== -->
+        <Grid Grid.Row="0" Margin="0,0,0,6">
+            <controls:AuraPageHeader Visibility="Collapsed" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <!-- Export Audit Report -->
+                <Button Click="OnExportReportClick"
+                        IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"
+                        Style="{StaticResource SecondaryGlassButtonStyle}"
+                        Height="34"
+                        CornerRadius="8"
+                        Padding="14,0"
+                        FontSize="12">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xEDE1;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{Binding Source='Export Report', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" />
                     </StackPanel>
-                </controls:AuraPageHeader.RightContent>
-            </controls:AuraPageHeader>
+                </Button>
+
+                <!-- Refresh Button -->
+                <Button x:Name="NetworkRefreshBtn"
+                        Click="OnRefreshClick"
+                        Style="{StaticResource PrimaryGradientButtonStyle}"
+                        Foreground="{ThemeResource AuraHeroOnAccentBrush}"
+                        Height="34"
+                        CornerRadius="8"
+                        Padding="14,0"
+                        FontSize="12">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                        <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
 
             <!-- Top Edge Thin Progress Bar (Visible during Ping measurement, DNS switch, Winsock reset) -->
             <ProgressBar VerticalAlignment="Bottom"
@@ -1212,12 +1191,10 @@
 
                                 <!-- Right: Live Terminal Console Output -->
                                 <Border Grid.Column="1"
-                                        Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
+                                        Style="{StaticResource AuraGlassCardStyle}"
+                                        CornerRadius="10"
                                         Padding="14"
-                                        MinHeight="320">
+                                        Height="360">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
@@ -1231,16 +1208,17 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
-                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <Ellipse Width="7" Height="7" Fill="{ThemeResource AppStatusGoodBrush}" VerticalAlignment="Center" />
                                                 <FontIcon Glyph="&#xE756;" FontSize="12" Foreground="{ThemeResource SystemAccentColor}" />
                                                 <TextBlock Text="{Binding Source='Live Terminal Console', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
 
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                                <Button Click="OnCopyConsoleClick" Style="{StaticResource DefaultButtonStyle}" Height="28" Padding="8,0" CornerRadius="4" AutomationProperties.Name="Copy console log" ToolTipService.ToolTip="{Binding Source='Copy console log', Converter={StaticResource TranslationConverter}}">
+                                                <Button Click="OnCopyConsoleClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="28" Height="28" Padding="10,0" CornerRadius="6" AutomationProperties.Name="Copy console log" ToolTipService.ToolTip="{Binding Source='Copy console log', Converter={StaticResource TranslationConverter}}">
                                                     <FontIcon Glyph="&#xE8C8;" FontSize="11" />
                                                 </Button>
-                                                <Button Click="OnClearConsoleClick" Style="{StaticResource DefaultButtonStyle}" Height="28" Padding="8,0" CornerRadius="4" AutomationProperties.Name="Clear console" ToolTipService.ToolTip="{Binding Source='Clear console', Converter={StaticResource TranslationConverter}}">
+                                                <Button Click="OnClearConsoleClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="28" Height="28" Padding="10,0" CornerRadius="6" AutomationProperties.Name="Clear console" ToolTipService.ToolTip="{Binding Source='Clear console', Converter={StaticResource TranslationConverter}}">
                                                     <FontIcon Glyph="&#xE74D;" FontSize="11" />
                                                 </Button>
                                             </StackPanel>
@@ -1248,11 +1226,11 @@
 
                                         <!-- Console Terminal Output -->
                                         <Border Grid.Row="1"
-                                                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                                                Background="{ThemeResource AuraSurface0Brush}"
                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="6"
-                                                Padding="10">
+                                                CornerRadius="8"
+                                                Padding="12">
                                             <ScrollViewer x:Name="TerminalScrollViewer"
                                                           VerticalScrollBarVisibility="Auto"
                                                           HorizontalScrollBarVisibility="Disabled">
@@ -1262,7 +1240,7 @@
                                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                            TextWrapping="Wrap"
                                                            IsTextSelectionEnabled="True"
-                                                           LineHeight="17" />
+                                                           LineHeight="18" />
                                             </ScrollViewer>
                                         </Border>
                                     </Grid>

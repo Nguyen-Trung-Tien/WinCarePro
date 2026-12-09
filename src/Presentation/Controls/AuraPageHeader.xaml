@@ -6,7 +6,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid x:Name="HeaderRootGrid" Margin="0,0,0,12" RowSpacing="8" ColumnSpacing="12">
+    <Grid x:Name="HeaderRootGrid" Margin="0,0,0,4" RowSpacing="6" ColumnSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

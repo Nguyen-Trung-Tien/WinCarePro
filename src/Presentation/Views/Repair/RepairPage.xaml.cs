@@ -60,6 +60,14 @@ public sealed partial class RepairPage : Page
             if (ViewModel != null) ViewModel.PropertyChanged -= _vmPropertyChangedHandler;
             TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
             this.ActualThemeChanged -= themeChangedHandler;
+            if (LoadingOverlayGrid != null)
+            {
+                FadeInLoading?.Stop();
+                FadeOutLoading?.Stop();
+                LoadingOverlayGrid.IsHitTestVisible = false;
+                LoadingOverlayGrid.Opacity = 0;
+                LoadingOverlayGrid.Visibility = Visibility.Collapsed;
+            }
         };
     }
 
@@ -147,12 +155,14 @@ public sealed partial class RepairPage : Page
         if (isLoading)
         {
             FadeOutLoading.Stop();
+            LoadingOverlayGrid.IsHitTestVisible = true;
             LoadingOverlayGrid.Visibility = Visibility.Visible;
             FadeInLoading.Begin();
         }
         else if (LoadingOverlayGrid.Visibility == Visibility.Visible)
         {
             FadeInLoading.Stop();
+            LoadingOverlayGrid.IsHitTestVisible = false;
             FadeOutLoading.Begin();
         }
     }
@@ -163,6 +173,7 @@ public sealed partial class RepairPage : Page
         if (!isLoading && LoadingOverlayGrid != null)
         {
             FadeOutLoading.Stop();
+            LoadingOverlayGrid.IsHitTestVisible = false;
             LoadingOverlayGrid.Opacity = 0;
             LoadingOverlayGrid.Visibility = Visibility.Collapsed;
         }

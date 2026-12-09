@@ -344,9 +344,12 @@
     <Style x:Key="PrimaryGradientButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource PrimaryCtaGradientBrush}" />
         <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="Padding" Value="14,7" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="#4000C6FF" />
         <Setter Property="HorizontalAlignment" Value="Center" />
@@ -413,11 +416,14 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="14,7" />
         <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="12" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
@@ -475,8 +481,11 @@
         <Setter Property="Foreground" Value="{ThemeResource AppStatusDangerBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource AppStatusDangerBorder}" />
         <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="14,7" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
         <Setter Property="FontWeight" Value="SemiBold" />

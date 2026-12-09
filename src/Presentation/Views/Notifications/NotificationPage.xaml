@@ -47,7 +47,7 @@
                        Fill="{StaticResource AppSecondaryMeshGlowBrush}" />
         </Grid>
 
-        <Grid Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid Padding="20,12,20,16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutVisualStates">
                 <!-- Wide Layout: Viewport Width >= 1050px -->

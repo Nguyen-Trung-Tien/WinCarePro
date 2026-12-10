@@ -359,12 +359,15 @@ public sealed partial class MainWindow : Window
             var telemetryHub = App.Services?.GetService<TelemetryHubService>();
             if (isActive) telemetryHub?.SetTrayHidden(false);
             telemetryHub?.SetWindowActive(isActive);
+            var currentTheme = ThemeManager.Instance.CurrentTheme;
             if (TitleBarGrid != null)
             {
                 TitleBarGrid.Opacity = isActive ? 1.0 : 0.72;
-                if (!isActive && Application.Current.Resources.TryGetValue("WindowInactiveSurface0Brush", out var inactSurf) && inactSurf is Microsoft.UI.Xaml.Media.Brush surfBrush)
+                if (!isActive)
                 {
-                    TitleBarGrid.Background = surfBrush;
+                    var surfBrush = ThemeManager.ResolveThemeResource<Microsoft.UI.Xaml.Media.Brush>("WindowInactiveSurface0Brush", currentTheme);
+                    if (surfBrush != null)
+                        TitleBarGrid.Background = surfBrush;
                 }
                 else
                 {
@@ -373,15 +376,23 @@ public sealed partial class MainWindow : Window
             }
             if (TitleBarBottomBorder != null)
             {
-                string borderKey = isActive ? "AuraBorderHairlineBrush" : "WindowInactiveBorderBrush";
-                if (Application.Current.Resources.TryGetValue(borderKey, out var bObj) && bObj is Microsoft.UI.Xaml.Media.Brush bBrush)
+                if (isActive)
                 {
-                    TitleBarBottomBorder.Background = bBrush;
+                    TitleBarBottomBorder.ClearValue(Border.BackgroundProperty);
+                }
+                else
+                {
+                    var bBrush = ThemeManager.ResolveThemeResource<Microsoft.UI.Xaml.Media.Brush>("WindowInactiveBorderBrush", currentTheme);
+                    if (bBrush != null)
+                    {
+                        TitleBarBottomBorder.Background = bBrush;
+                    }
                 }
             }
             if (!isActive && RootGrid != null && (!ThemeManager.Instance.IsTransparencyEnabled || string.Equals(CurrentBackdropType, "solid", StringComparison.OrdinalIgnoreCase)))
             {
-                if (Application.Current.Resources.TryGetValue("WindowInactiveCanvasBrush", out var inactCanvas) && inactCanvas is Microsoft.UI.Xaml.Media.Brush cBrush)
+                var cBrush = ThemeManager.ResolveThemeResource<Microsoft.UI.Xaml.Media.Brush>("WindowInactiveCanvasBrush", currentTheme);
+                if (cBrush != null)
                 {
                     RootGrid.Background = cBrush;
                 }

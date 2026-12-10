@@ -523,7 +523,8 @@ public class DialogService : IDialogService
                             FontSize = 11.5
                         }
                     };
-                    if (Application.Current.Resources.TryGetValue("AppCardBorder", out var b) && b is Brush borderBrush)
+                    var borderBrush = WinCarePro.Services.ThemeManager.ResolveThemeResource<Brush>("AppCardBorder", WinCarePro.Services.ThemeManager.Instance.CurrentTheme);
+                    if (borderBrush != null)
                         codeBadge.BorderBrush = borderBrush;
 
                     var copyBtn = new Button

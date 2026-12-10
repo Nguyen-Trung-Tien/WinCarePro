@@ -186,6 +186,11 @@ public sealed partial class NetworkPage : Page
                 _ => "quality"
             };
 
+            if (NetworkRefreshBtn != null)
+            {
+                NetworkRefreshBtn.Visibility = pivot.SelectedIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+
             if (pivot.SelectedIndex == 2)
             {
                 _ = ViewModel.LoadActiveConnectionsAsync(true);
@@ -197,7 +202,14 @@ public sealed partial class NetworkPage : Page
     private void OnNetworkRefreshInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
-        ViewModel.RetryNetworkCommand.Execute(null);
+        if (MainPivot.SelectedIndex == 0 && !ViewModel.IsBusy)
+        {
+            ViewModel.RetryNetworkCommand.Execute(null);
+        }
+        else if (MainPivot.SelectedIndex == 2 && !ViewModel.IsBusy)
+        {
+            _ = ViewModel.LoadActiveConnectionsAsync(true);
+        }
     }
 
     private void OnNetworkEscapeInvoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)

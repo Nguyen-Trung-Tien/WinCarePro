@@ -52,9 +52,10 @@
                     </StackPanel>
                 </Button>
 
-                <!-- Refresh Button -->
+                <!-- Refresh Button (Contextual to Bandwidth & Radar tab) -->
                 <Button x:Name="NetworkRefreshBtn"
                         Click="OnRefreshClick"
+                        IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"
                         Style="{StaticResource PrimaryGradientButtonStyle}"
                         Foreground="{ThemeResource AuraHeroOnAccentBrush}"
                         Height="34"

@@ -148,6 +148,53 @@ public partial class ThemeManager
         }
     }
 
+    /// <summary>
+    /// Resolves a resource by key for the specified <see cref="ElementTheme"/>, checking
+    /// ThemeDictionaries across the application resource tree before falling back to top-level resources.
+    /// </summary>
+    public static T? ResolveThemeResource<T>(string key, ElementTheme theme) where T : class
+    {
+        var resources = Application.Current?.Resources;
+        if (resources == null) return null;
+
+        var effectiveTheme = theme == ElementTheme.Default
+            ? (Application.Current?.RequestedTheme == ApplicationTheme.Dark ? ElementTheme.Dark : ElementTheme.Light)
+            : theme;
+        string themeKey = effectiveTheme == ElementTheme.Light ? "Light" : "Dark";
+
+        if (TryFindInThemeDictionaries<T>(resources, themeKey, key, out var themed))
+            return themed;
+
+        if (effectiveTheme == ElementTheme.Dark && TryFindInThemeDictionaries<T>(resources, "Default", key, out var def))
+            return def;
+
+        if (resources.TryGetValue(key, out var fallback) && fallback is T typedFallback)
+            return typedFallback;
+
+        return null;
+    }
+
+    private static bool TryFindInThemeDictionaries<T>(ResourceDictionary root, string themeKey, string key, out T? result) where T : class
+    {
+        if (root.ThemeDictionaries.TryGetValue(themeKey, out var tdObj) &&
+            tdObj is ResourceDictionary td &&
+            td.TryGetValue(key, out var val) &&
+            val is T typed)
+        {
+            result = typed;
+            return true;
+        }
+
+        for (int i = root.MergedDictionaries.Count - 1; i >= 0; i--)
+        {
+            if (TryFindInThemeDictionaries(root.MergedDictionaries[i], themeKey, key, out result))
+                return true;
+        }
+
+        result = null;
+        return false;
+    }
+
     public ElementTheme ResolveEffectiveTheme(string? preference)
     {
         if (string.Equals(preference, "Light", StringComparison.OrdinalIgnoreCase))

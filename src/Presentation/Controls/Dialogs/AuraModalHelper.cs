@@ -44,10 +44,16 @@ public static class AuraModalHelper
             BorderThickness = new Thickness(1)
         };
 
-        if (Application.Current.Resources.TryGetValue("AppCardBackground", out var bg) && bg is Brush bgBrush)
+        var bgBrush = WinCarePro.Services.ThemeManager.ResolveThemeResource<Brush>("AppCardBackground", theme);
+        if (bgBrush != null)
             dialog.Background = bgBrush;
-        if (Application.Current.Resources.TryGetValue("AppCardBorder", out var border) && border is Brush borderBrush)
+        var borderBrush = WinCarePro.Services.ThemeManager.ResolveThemeResource<Brush>("AppCardBorder", theme);
+        if (borderBrush != null)
             dialog.BorderBrush = borderBrush;
+        if (theme == ElementTheme.Light)
+        {
+            dialog.Resources["SmokeFillColorDefaultBrush"] = new SolidColorBrush(Windows.UI.Color.FromArgb(40, 15, 23, 42));
+        }
         if (Application.Current.Resources.TryGetValue("AccentButtonStyle", out var styleObj) && styleObj is Style accentStyle)
         {
             if (!string.IsNullOrEmpty(primaryButtonText))

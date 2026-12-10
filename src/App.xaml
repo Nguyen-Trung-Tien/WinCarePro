@@ -249,6 +249,7 @@
                     <!-- Light Theme Tokens (Ultra Premium Modern Slate-Glass, High Definition & Crisp Vibrancy) -->
                     <SolidColorBrush x:Key="AppCardBackground" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="AppCardBorder" Color="#CBD5E1" />
+                    <SolidColorBrush x:Key="SmokeFillColorDefaultBrush" Color="#280F172A" />
                     <SolidColorBrush x:Key="AppCardSubtleBorder" Color="#E2E8F0" />
                     <SolidColorBrush x:Key="AppSecondaryCardBackground" Color="#F8FAFC" />
                     <SolidColorBrush x:Key="AppStatChipBackground" Color="#EEF2F6" />

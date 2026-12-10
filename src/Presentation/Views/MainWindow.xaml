@@ -31,9 +31,9 @@
             <!-- Drag Area Canvas (Acts as window drag region) -->
             <Grid x:Name="AppTitleDragArea" Grid.ColumnSpan="3" Background="Transparent" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" />
 
-            <!-- Brand (Left): 20x20 Logo + App Name -->
-            <StackPanel Grid.Column="0" Visibility="Visible" Orientation="Horizontal" Padding="14,0,8,0" VerticalAlignment="Center" Spacing="8" Canvas.ZIndex="10">
-                <controls:WinCareLogoIcon Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            <!-- Brand (Left) — Hidden per minimalist titlebar layout -->
+            <StackPanel Grid.Column="0" Visibility="Collapsed" Orientation="Horizontal" Padding="14,0,8,0" VerticalAlignment="Center" Spacing="8" Canvas.ZIndex="10">
+                <Image Source="ms-appx:///Assets/Square44x44Logo.png" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Stretch="Uniform"/>
                 <TextBlock Text="WinCare Pro" FontFamily="{StaticResource FluentFontFamily}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <Border Visibility="Collapsed" Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{ThemeResource PrimaryAccentBrush}" BorderThickness="{StaticResource HairlineBorderThickness}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="6,1.5" VerticalAlignment="Center">
                     <TextBlock x:Name="AppTitleVersionBadge" Text="v7.0.0" FontSize="9" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>

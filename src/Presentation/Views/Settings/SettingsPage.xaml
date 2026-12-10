@@ -1228,7 +1228,7 @@
                                                     </RadialGradientBrush>
                                                 </Ellipse.Fill>
                                             </Ellipse>
-                                            <controls:WinCareLogoIcon Width="76" Height="76" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                            <Image Source="ms-appx:///Assets/Square150x150Logo.scale-200.png" Width="80" Height="80" VerticalAlignment="Center" Stretch="Uniform"/>
                                         </Grid>
                                         <StackPanel VerticalAlignment="Center" Spacing="3">
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

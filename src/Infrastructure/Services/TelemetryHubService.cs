@@ -14,7 +14,7 @@ public sealed record TelemetrySnapshot(
     DateTime Timestamp);
 
 /// <summary>
-/// Single unified telemetry polling source for Dashboard and Desktop HUD Widget.
+/// Single unified telemetry polling source for Dashboard.
 /// Automatically throttles polling cadence when the main window is inactive or hidden in System Tray.
 /// </summary>
 public sealed class TelemetryHubService : IDisposable
@@ -26,7 +26,6 @@ public sealed class TelemetryHubService : IDisposable
     private Timer? _timer;
     private bool _isWindowActive = true;
     private bool _isTrayHidden;
-    private bool _isHudVisible;
     private bool _isDashboardActive = true;
     private bool _disposed;
     private int _polling;
@@ -44,8 +43,8 @@ public sealed class TelemetryHubService : IDisposable
         {
             lock (_lock)
             {
-                if ((_isTrayHidden || !_isDashboardActive) && !_isHudVisible) return Timeout.Infinite;
-                return (_isWindowActive || _isHudVisible) ? ActiveIntervalMs : InactiveIntervalMs;
+                if (_isTrayHidden || !_isDashboardActive) return Timeout.Infinite;
+                return _isWindowActive ? ActiveIntervalMs : InactiveIntervalMs;
             }
         }
     }
@@ -82,16 +81,6 @@ public sealed class TelemetryHubService : IDisposable
         UpdateTimerCadence();
     }
 
-    public void SetHudVisible(bool isVisible)
-    {
-        lock (_lock)
-        {
-            if (_isHudVisible == isVisible) return;
-            _isHudVisible = isVisible;
-        }
-        UpdateTimerCadence();
-    }
-
     public void SetDashboardActive(bool isActive)
     {
         lock (_lock)
@@ -115,9 +104,9 @@ public sealed class TelemetryHubService : IDisposable
         lock (_lock)
         {
             if (_disposed || _timer == null) return;
-            int interval = ((_isTrayHidden || !_isDashboardActive) && !_isHudVisible)
+            int interval = (_isTrayHidden || !_isDashboardActive)
                 ? Timeout.Infinite
-                : ((_isWindowActive || _isHudVisible) ? ActiveIntervalMs : InactiveIntervalMs);
+                : (_isWindowActive ? ActiveIntervalMs : InactiveIntervalMs);
 
             if (interval == Timeout.Infinite)
             {

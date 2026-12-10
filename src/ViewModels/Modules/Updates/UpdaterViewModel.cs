@@ -365,7 +365,11 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
         TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
         TranslationManager.Instance.LanguageChanged += OnLanguageChanged;
 
-        // Smart Lifecycle: Preserve update list if already scanned; do not trigger heavy winget/driver audit on every tab navigation.
+        // Auto-scan when entering the Software Updater tab if no scan results are cached yet
+        if (_allUpdates.Count == 0 && !IsBusy)
+        {
+            _ = ScanUpdatesAsync();
+        }
     }
 
     public void Cleanup()

@@ -70,9 +70,6 @@ public class Phase6LeanConsolidationTests
         hub.SetTrayHidden(true);
         Assert.Equal(Timeout.Infinite, hub.CurrentIntervalMs);
 
-        hub.SetHudVisible(true);
-        Assert.Equal(1000, hub.CurrentIntervalMs);
-
         var snap = hub.PollNow();
         Assert.InRange(snap.RamPercent, 0, 100);
         Assert.InRange(snap.DiskPercent, 0, 100);
@@ -131,9 +128,9 @@ public class Phase6LeanConsolidationTests
         Assert.DoesNotContain("BtnTabRegistry", repairXaml);
         Assert.DoesNotContain("SectionRegistry", repairXaml);
 
-        // 4. System-wide EmptyWorkingSet removed from DesktopHudWindow
-        string hudCs = File.ReadAllText(Path.Combine(root, "src", "Presentation", "Views", "Hud", "DesktopHudWindow.xaml.cs"));
-        Assert.DoesNotContain("EmptyWorkingSet", hudCs);
+        // 4. Desktop HUD feature completely removed
+        Assert.False(File.Exists(Path.Combine(root, "src", "Presentation", "Views", "Hud", "DesktopHudWindow.xaml")));
+        Assert.False(File.Exists(Path.Combine(root, "src", "Presentation", "Views", "Hud", "DesktopHudWindow.xaml.cs")));
 
         // 5. 6+1 Workspaces present in MainPage.xaml
         string mainPageXaml = File.ReadAllText(Path.Combine(root, "src", "Presentation", "Views", "MainPage.xaml"));

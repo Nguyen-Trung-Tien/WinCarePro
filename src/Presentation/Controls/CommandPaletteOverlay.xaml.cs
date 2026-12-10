@@ -36,7 +36,6 @@ public sealed partial class CommandPaletteOverlay : UserControl
             new CommandPaletteEntry("act_quick_clean", "Quick Clean".T(), "Run rapid junk & temporary files scan".T(), "\uE74D", "Action", "action:quick_clean"),
             new CommandPaletteEntry("act_ram_trim", "RAM Trim".T(), "Optimize working-set memory & clear standby list".T(), "\uE950", "Action", "action:ram_trim"),
             new CommandPaletteEntry("act_network_flush", "Network Flush".T(), "Flush DNS cache & refresh network stack".T(), "\uE968", "Action", "action:network_flush"),
-            new CommandPaletteEntry("act_toggle_hud", "Toggle HUD".T(), "Show or hide live CPU/RAM HUD telemetry chips".T(), "\uE7F4", "Action", "action:toggle_hud"),
 
             // 6 + 1 WinCare Pro Workspaces & Sub-Tabs
             new CommandPaletteEntry("nav_dashboard", "Dashboard & Health Advisor".T(), "Overall system health score, live telemetry, and Health Advisor".T(), "\uE80F", "Ctrl+1", "dashboard"),

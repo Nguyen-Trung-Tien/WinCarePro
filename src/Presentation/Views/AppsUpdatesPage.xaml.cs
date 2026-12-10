@@ -43,10 +43,17 @@ public sealed partial class AppsUpdatesPage : Page, IDisposable
             _uninstallLoaded = true;
             UninstallFrame?.Navigate(typeof(UninstallPage));
         }
-        else if (_activeTab == "updater" && !_updaterLoaded)
+        else if (_activeTab == "updater")
         {
-            _updaterLoaded = true;
-            UpdaterFrame?.Navigate(typeof(UpdaterPage));
+            if (!_updaterLoaded)
+            {
+                _updaterLoaded = true;
+                UpdaterFrame?.Navigate(typeof(UpdaterPage));
+            }
+            else if (UpdaterFrame?.Content is UpdaterPage updaterPage)
+            {
+                updaterPage.ViewModel.Initialize();
+            }
         }
 
         TranslationManager.Instance.Translate(this);

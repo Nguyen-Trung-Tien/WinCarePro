@@ -328,13 +328,6 @@ public sealed partial class MainWindow : Window
 
         if (targetTag.StartsWith("action:", StringComparison.OrdinalIgnoreCase))
         {
-            if (string.Equals(targetTag, "action:toggle_hud", StringComparison.OrdinalIgnoreCase))
-            {
-                ToggleDesktopHud();
-                CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Send(new WinCarePro.Core.Models.QuickActionRequestMessage(targetTag));
-                return;
-            }
-
             string? hostPage = targetTag switch
             {
                 "action:quick_clean" => "cleaner",
@@ -610,40 +603,10 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private ulong _hudPrevIdleTime;
-    private ulong _hudPrevKernelTime;
-    private ulong _hudPrevUserTime;
-    private bool _hudHasPrevTimes = false;
-    private WinCarePro.Views.DesktopHudWindow? _desktopHudWindow;
-
-    private void HudToggleButton_Click(object sender, RoutedEventArgs e) => ToggleDesktopHud();
-
-    public void ToggleDesktopHud()
-    {
-        try
-        {
-            if (_desktopHudWindow == null)
-            {
-                _desktopHudWindow = new WinCarePro.Views.DesktopHudWindow();
-                _desktopHudWindow.Closed += (_, _) => _desktopHudWindow = null;
-                _desktopHudWindow.Activate();
-                return;
-            }
-
-            if (_desktopHudWindow.IsHudVisible)
-            {
-                _desktopHudWindow.HideHud();
-            }
-            else
-            {
-                _desktopHudWindow.ShowHud();
-            }
-        }
-        catch (Exception ex)
-        {
-            Infrastructure.Logging.CrashLogger.LogException("MainWindow.ToggleDesktopHud", ex);
-        }
-    }
+    private ulong _titlePrevIdleTime;
+    private ulong _titlePrevKernelTime;
+    private ulong _titlePrevUserTime;
+    private bool _titleHasPrevTimes = false;
 
     private void StartClockTicker()
     {
@@ -690,21 +653,21 @@ public sealed partial class MainWindow : Window
                 ulong user = userTime.ToUInt64();
 
                 double cpuPercent = 0;
-                if (_hudHasPrevTimes)
+                if (_titleHasPrevTimes)
                 {
-                    ulong usrDiff = user - _hudPrevUserTime;
-                    ulong kerDiff = kernel - _hudPrevKernelTime;
-                    ulong idlDiff = idle - _hudPrevIdleTime;
+                    ulong usrDiff = user - _titlePrevUserTime;
+                    ulong kerDiff = kernel - _titlePrevKernelTime;
+                    ulong idlDiff = idle - _titlePrevIdleTime;
                     ulong total = usrDiff + kerDiff;
                     if (total > 0 && total >= idlDiff)
                     {
                         cpuPercent = Math.Clamp((double)(total - idlDiff) * 100.0 / total, 0, 100);
                     }
                 }
-                _hudPrevIdleTime = idle;
-                _hudPrevKernelTime = kernel;
-                _hudPrevUserTime = user;
-                _hudHasPrevTimes = true;
+                _titlePrevIdleTime = idle;
+                _titlePrevKernelTime = kernel;
+                _titlePrevUserTime = user;
+                _titleHasPrevTimes = true;
 
                 if (CpuChipText != null)
                 {
@@ -827,16 +790,6 @@ public sealed partial class MainWindow : Window
         catch (Exception ex)
         {
             Infrastructure.Logging.CrashLogger.LogException("MainWindow_Closed.PageCleanup", ex);
-        }
-
-        try
-        {
-            _desktopHudWindow?.Close();
-            _desktopHudWindow = null;
-        }
-        catch (Exception ex)
-        {
-            Infrastructure.Logging.CrashLogger.LogException("MainWindow_Closed.WidgetClose", ex);
         }
 
         try

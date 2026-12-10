@@ -27,7 +27,7 @@
 **WinCare Pro v7.0.0 (Sirius)** theo đuổi triết lý **Lean Production**:
 - **Không rủi ro OS / PUP:** Chỉ thực hiện các tác vụ bảo trì minh bạch, có kiểm soát (`SafePathGuard`, `SafeRegistryGuard` + `RegistryBackupEngine` cho `App Uninstaller`, `ServiceSafetyService`).
 - **Nhẹ tài nguyên thực tế:** Dùng `Mica Alt + Surface Elevation` (tự động fallback sang `Solid` khi cửa sổ không active hoặc OS tắt hiệu ứng trong suốt), hủy `CancellationTokenSource` và tạm dừng animation khi chuyển Tab, đồng thời gọi `TrimProcessMemory()` cho riêng tiến trình WinCare khi thu nhỏ xuống System Tray (`<= 15 MB`).
-- **Khóa xung đột & Telemetry tập trung:** `SystemMaintenanceMutex` điều phối tuần tự các tác vụ nặng (`CONFLICT_MAINTENANCE_BUSY`), còn `TelemetryHubService` là nguồn polling duy nhất cho Dashboard và Desktop HUD Widget.
+- **Khóa xung đột & Telemetry tập trung:** `SystemMaintenanceMutex` điều phối tuần tự các tác vụ nặng (`CONFLICT_MAINTENANCE_BUSY`), còn `TelemetryHubService` là nguồn polling duy nhất cho Dashboard.
 
 ---
 
@@ -40,7 +40,7 @@ graph TD
     classDef engine fill:#14532d,stroke:#22c55e,stroke-width:2px,color:#fff;
     classDef infra fill:#451a03,stroke:#f59e0b,stroke-width:2px,color:#fff;
 
-    UI["Presentation (WinUI 3)<br/>6 + 1 Workspaces (Lazy Tabs) • Desktop HUD Widget • Command Palette (Ctrl+K)"]:::ui
+    UI["Presentation (WinUI 3)<br/>6 + 1 Workspaces (Lazy Tabs) • Command Palette (Ctrl+K)"]:::ui
     VM["ViewModels (CommunityToolkit.Mvvm)<br/>RunOnUI() • WeakReferenceMessenger • CancellationTokenSource per Tab"]:::vm
     ENG["Engines (Pure C# 13, Zero WinUI)<br/>SystemMaintenanceMutex • JunkCleaner • DiskAnalyzer • SmartHealth • Uninstall • Startup • Services • SystemEngine • Network • DefenderPrivacy"]:::engine
     INFRA["Infrastructure &amp; Native Shields<br/>TelemetryHubService • SafePathGuard • SafeRegistryGuard • RegistryBackupEngine • ServiceSafetyService • ProcessRunner (ArgumentList) • CryptoHelper (DPAPI) • SQLite WAL (audit_logs)"]:::infra
@@ -50,7 +50,7 @@ graph TD
 
 ---
 
-## 🧩 6 + 1 Workspaces & 2 Global Overlays
+## 🧩 6 + 1 Workspaces & Command Palette
 
 ### Sidebar Workspaces (6 Core + 1 Settings)
 
@@ -58,14 +58,13 @@ graph TD
 | :---: | :--- | :--- |
 | **1** | **Dashboard & Health Advisor** | Telemetry CPU/RAM/Disk qua `Circular Ring Gauge`, thẻ đề xuất **Health Advisor** nhúng trực tiếp, 1-Click Smart Care an toàn |
 | **2** | **Cleanup & Disk** | `Junk Cleaner` • `Disk Analyzer` • `S.M.A.R.T` |
-| **3** | **Apps & Updates** | `App Uninstaller` (kèm quét tàn dư & sao lưu Registry) • `Software Updater (winget)` |
+| **3** | **Apps & Updates** | `App Uninstaller` (kèm quét tàn dư & sao lưu Registry) • `Software Updater (winget)` (tự động quét khi chuyển tab) |
 | **4** | **Startup & Services** | `Startup Impact` (`StartupApproved` toggle) • `Services` (bảo vệ dịch vụ lõi qua `ServiceSafetyService`) |
 | **5** | **System Repair** | `SFC` • `DISM` • `WinSxS` • `Create Restore Point` |
 | **6** | **Network & Privacy** | `Network & DNS` (Live Monitor, Ping, DNS 1-Click, App Sockets, Quick Rescue) • `Defender & Privacy` |
 | **7** | **Settings & Audit Logs** | `General & Theme` (`vi-VN`/`en-US`) • `Auto-Care Scheduler` • `Audit Logs` (SQLite WAL) • `Updates` |
 
-### 2 Global Overlays
-- **Desktop HUD Widget:** Cửa sổ nổi gọn nhẹ hiển thị CPU/RAM từ `TelemetryHubService` (tự tạm dừng polling khi ẩn), bật/tắt từ TitleBar hoặc System Tray.
+### Global Overlay
 - **Command Palette (`Ctrl+K`):** Tìm nhanh và nhảy thẳng vào từng Workspace hoặc Tab con.
 
 ---

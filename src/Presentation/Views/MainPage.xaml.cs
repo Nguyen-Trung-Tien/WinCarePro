@@ -88,7 +88,11 @@ public sealed partial class MainPage : Page
             {
                 ThemeManager.Instance.RegisterPage(page);
                 TranslationManager.Instance.RegisterPage(page);
-                page.RequestedTheme = ThemeManager.Instance.CurrentTheme;
+                var currentTheme = ThemeManager.Instance.CurrentTheme;
+                if (page.RequestedTheme != currentTheme)
+                {
+                    page.RequestedTheme = currentTheme;
+                }
 
                 // Detach previous page's Loaded handler to prevent memory leak
                 if (_lastTranslatedPage != null && _lastLoadedHandler != null)
@@ -469,7 +473,6 @@ public sealed partial class MainPage : Page
             {
                 var transition = new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo();
                 ContentFrame.Navigate(pageType, parameter, transition);
-                WinCarePro.Shared.Animations.FluidAnimationHelper.AnimatePageEntrance(ContentFrame, offsetY: 16f, durationMs: 180);
             }
             else
             {

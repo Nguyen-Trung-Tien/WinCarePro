@@ -213,7 +213,6 @@ public sealed partial class MainWindow : Window
     private const uint ID_TRAY_RAM = 1005;
     private const uint ID_TRAY_JUNK = 1006;
     private const uint ID_TRAY_THEME = 1007;
-    private const uint ID_TRAY_HUD = 1008;
 
     private bool _trayIconRegistered = false;
     private IntPtr _hIcon = IntPtr.Zero;
@@ -353,10 +352,6 @@ public sealed partial class MainWindow : Window
             {
                 this.AppWindow.Show();
                 BringToForeground();
-            }
-            else if (cmd == ID_TRAY_HUD)
-            {
-                ToggleDesktopHud();
             }
             else if (cmd == ID_TRAY_SCAN)
             {

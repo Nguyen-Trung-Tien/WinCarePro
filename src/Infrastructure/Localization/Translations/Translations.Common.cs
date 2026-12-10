@@ -57,7 +57,6 @@ public partial class TranslationManager
         vi["Network"] = "Mạng";
         vi["Security"] = "Bảo mật";
         vi["Settings"] = "Cài đặt";
-        vi["Desktop HUD Widget"] = "Tiện ích HUD Nổi";
         vi["Ready"] = "Sẵn sàng";
         vi["Self-Healing & Tools"] = "Tự phục hồi & Công cụ";
         vi["Safety & Rollback"] = "An toàn & Khôi phục";
@@ -119,8 +118,6 @@ public partial class TranslationManager
         vi["Safety, Storage &amp; Backup"] = "An toàn, Lưu trữ & Sao lưu";
         vi["Updates, Guide & About"] = "Cập nhật, Hướng dẫn & Thông tin";
         vi["Updates, Guide &amp; About"] = "Cập nhật, Hướng dẫn & Thông tin";
-        vi["Desktop HUD"] = "HUD Màn hình";
-        vi["Launch Desktop HUD"] = "Mở HUD Màn hình";
         vi["Open Smart Diagnostics"] = "Mở Chẩn đoán Thông minh";
         vi["Clean & Storage"] = "Dọn dẹp & Lưu trữ";
         vi["Clean &amp; Storage"] = "Dọn dẹp & Lưu trữ";
@@ -720,10 +717,6 @@ public partial class TranslationManager
         if (en != null) en["Network Flush"] = "Network Flush";
         vi["Flush DNS cache & refresh network stack"] = "Xóa bộ nhớ đệm DNS và làm mới kết nối";
         if (en != null) en["Flush DNS cache & refresh network stack"] = "Flush DNS cache & refresh network stack";
-        vi["Toggle HUD"] = "Bật/Tắt HUD";
-        if (en != null) en["Toggle HUD"] = "Toggle HUD";
-        vi["Show or hide live CPU/RAM HUD telemetry chips"] = "Ẩn hoặc hiện chip thông số CPU/RAM trực tiếp";
-        if (en != null) en["Show or hide live CPU/RAM HUD telemetry chips"] = "Show or hide live CPU/RAM HUD telemetry chips";
         vi["Dashboard & Health Score"] = "Tổng quan & Điểm Sức khỏe";
         if (en != null) en["Dashboard & Health Score"] = "Dashboard & Health Score";
         vi["Overall system health score and live telemetry"] = "Điểm sức khỏe hệ thống và thông số thời gian thực";

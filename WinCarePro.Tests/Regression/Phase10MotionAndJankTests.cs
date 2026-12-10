@@ -21,10 +21,6 @@ public sealed class Phase10MotionAndJankTests
         hub.SetDashboardActive(false);
         Assert.Equal(Timeout.Infinite, hub.CurrentIntervalMs); // Paused on other Workspaces
 
-        hub.SetHudVisible(true);
-        Assert.Equal(1000, hub.CurrentIntervalMs); // Active when HUD visible
-
-        hub.SetHudVisible(false);
         hub.SetDashboardActive(true);
         hub.SetTrayHidden(true);
         Assert.Equal(Timeout.Infinite, hub.CurrentIntervalMs); // Paused in System Tray

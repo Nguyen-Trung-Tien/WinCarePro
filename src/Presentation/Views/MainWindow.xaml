@@ -125,11 +125,6 @@
                             </Border>
                         </Button>
 
-                        <!-- Desktop HUD Toggle -->
-                        <Button x:Name="HudToggleButton" Style="{StaticResource DateTimeFlyoutCalendarButtonStyle}" Width="28" Height="28" CornerRadius="{StaticResource ControlCornerRadius}" Padding="0" Click="HudToggleButton_Click" ToolTipService.ToolTip="Desktop HUD" AutomationProperties.Name="Toggle Desktop HUD">
-                            <FontIcon Glyph="&#xE7F4;" FontSize="12.5" />
-                        </Button>
-
                         <!-- Dark / Light Theme Toggle -->
                         <Button x:Name="TitleThemeToggleButton" Style="{StaticResource DateTimeFlyoutCalendarButtonStyle}" Width="28" Height="28" CornerRadius="{StaticResource ControlCornerRadius}" Padding="0" Click="ThemeButton_Click" ToolTipService.ToolTip="Toggle Dark / Light Theme" AutomationProperties.Name="Toggle Theme">
                             <FontIcon Glyph="&#xE708;" FontSize="12.5" />

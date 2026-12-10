@@ -415,7 +415,9 @@ public static class ResultDialogHelper
                 Background = GetDialogBackground(isDark),
                 BorderBrush = GetCardBorder(isDark),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(12)
+                CornerRadius = Application.Current.Resources.TryGetValue("ModalCornerRadius", out var cr) && cr is CornerRadius modalCr
+                    ? modalCr
+                    : new CornerRadius(14)
             };
 
             if (isDestructive)

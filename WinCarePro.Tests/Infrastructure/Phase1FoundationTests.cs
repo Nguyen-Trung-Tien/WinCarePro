@@ -143,7 +143,7 @@ public class Phase1FoundationTests
 
                 using var verCmd = new SqliteCommand("PRAGMA user_version;", conn);
                 long newVersion = Convert.ToInt64(verCmd.ExecuteScalar() ?? 0L);
-                Assert.Equal(4L, newVersion);
+                Assert.Equal(5L, newVersion);
 
                 using var migCountCmd = new SqliteCommand("SELECT COUNT(*) FROM schema_migrations WHERE Version BETWEEN 1 AND 4;", conn);
                 long migCount = Convert.ToInt64(migCountCmd.ExecuteScalar() ?? 0L);

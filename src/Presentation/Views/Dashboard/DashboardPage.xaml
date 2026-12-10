@@ -31,24 +31,12 @@
         </TransitionCollection>
     </Page.Transitions>
 
-    <Grid Background="{ThemeResource AppDeepObsidianBackground}">
-        <!-- Ambient Mesh Glow (Deep Obsidian Canvas with Cyan/Indigo Luminous Atmosphere in Dark Mode) -->
-        <Grid x:Name="AmbientMeshGlowGrid" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            <!-- Top-Left Radial Mesh Glow (Cyan #00D2FF &amp; Indigo #7B2CBF) -->
-            <Rectangle HorizontalAlignment="Left" VerticalAlignment="Top"
-                       Width="720" Height="540" Margin="-100,-100,0,0"
-                       Opacity="0.12"
-                       Fill="{StaticResource AppAmbientMeshGlowBrush}" />
-
-            <!-- Bottom-Right Subtle Accent Glow -->
-            <Rectangle HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                       Width="560" Height="440" Margin="0,0,-80,-80"
-                       Opacity="0.08"
-                       Fill="{StaticResource AppSecondaryMeshGlowBrush}" />
-        </Grid>
+    <Grid Background="Transparent">
+        <!-- Ambient Mesh Glow removed in Phase 8 for clean Fluent 2.0 Mica Alt -->
+        <Grid x:Name="AmbientMeshGlowGrid" Visibility="Collapsed" IsHitTestVisible="False" />
 
         <!-- Main Responsive Content Canvas -->
-        <Grid Padding="20,12,20,16" HorizontalAlignment="Stretch">
+        <Grid Padding="{StaticResource PageMarginThickness}" HorizontalAlignment="Stretch">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -148,7 +136,7 @@
                                 <StackPanel x:Name="GaugeDescPanel" Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                                     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                         <TextBlock Text="System Health &amp; Readiness" FontSize="18" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                                        <Border Background="{x:Bind GetHealthScoreBadgeBackground(ViewModel.HealthScore), Mode=OneWay}" Padding="8,2" CornerRadius="4">
+                                        <Border Background="{x:Bind GetHealthScoreBadgeBackground(ViewModel.HealthScore), Mode=OneWay}" Padding="8,2" CornerRadius="{StaticResource ControlCornerRadius}">
                                             <TextBlock Text="{x:Bind GetStatusText(ViewModel.HealthScore), Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{x:Bind GetHealthScoreBrush(ViewModel.HealthScore), Mode=OneWay}" FontFamily="Segoe UI Variable Display"/>
                                         </Border>
                                     </StackPanel>
@@ -365,8 +353,8 @@
                             <RowDefinition x:Name="Row1" Height="Auto" />
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition x:Name="LeftCol" Width="1*" />
-                            <ColumnDefinition x:Name="RightCol" Width="1*" />
+                            <ColumnDefinition x:Name="LeftCol" Width="7*" />
+                            <ColumnDefinition x:Name="RightCol" Width="5*" />
                         </Grid.ColumnDefinitions>
 
                         <!-- Left: 4 Hardware Sensors Bento Matrix (CPU, RAM, GPU, Disk) -->
@@ -408,7 +396,7 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left">
+                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,3" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE9CA;" FontSize="10" Foreground="{StaticResource CpuAccentBrush}" VerticalAlignment="Center"/>
                                             <TextBlock Text="{x:Bind ViewModel.CpuTempFormatted, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
@@ -465,7 +453,7 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left">
+                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,3" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE950;" FontSize="10" Foreground="{StaticResource RamAccentBrush}" VerticalAlignment="Center"/>
                                             <TextBlock Text="{x:Bind ViewModel.RamCapacityFormatted, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
@@ -533,7 +521,7 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left">
+                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,3" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE9F5;" FontSize="10" Foreground="{StaticResource GpuAccentBrush}" VerticalAlignment="Center"/>
                                             <TextBlock Text="Active Engine" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
@@ -590,7 +578,7 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left">
+                                    <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,3" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xEA99;" FontSize="10" Foreground="{StaticResource DiskAccentBrush}" VerticalAlignment="Center"/>
                                             <TextBlock Text="{x:Bind ViewModel.JunkFileSize, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='Cache: {0}'}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
@@ -641,7 +629,7 @@
                                 </StackPanel>
 
                                 <!-- Resource Insights Telemetry Banner -->
-                                <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,2,0,2">
+                                <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="10,5" Margin="0,2,0,2">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -706,7 +694,7 @@
                                                             <TextBlock Text="{x:Bind}" TextWrapping="Wrap" FontSize="12" LineHeight="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
                                                         </StackPanel>
                                                         <!-- Actionable Quick Fix button in the card -->
-                                                        <Button Grid.Column="1" Content="Fix" Style="{StaticResource DefaultButtonStyle}" VerticalAlignment="Center" Padding="12,6" Height="30" CornerRadius="6" FontSize="11.5" FontWeight="Bold" Click="OnRecommendationFixClick"/>
+                                                        <Button Grid.Column="1" Content="Fix" Style="{StaticResource DefaultButtonStyle}" VerticalAlignment="Center" Padding="12,6" Height="30" CornerRadius="{StaticResource ControlCornerRadius}" FontSize="11.5" FontWeight="Bold" Click="OnRecommendationFixClick"/>
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
@@ -782,12 +770,12 @@
 
                                 <!-- Export Report controls -->
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                                    <ComboBox x:Name="ExportFormatCombo" SelectedIndex="0" Width="100" CornerRadius="6">
+                                    <ComboBox x:Name="ExportFormatCombo" SelectedIndex="0" Width="100" CornerRadius="{StaticResource ControlCornerRadius}">
                                         <ComboBoxItem Content="TXT" />
                                         <ComboBoxItem Content="JSON" />
                                         <ComboBoxItem Content="CSV" />
                                     </ComboBox>
-                                    <Button Style="{StaticResource DefaultButtonStyle}" Click="OnExportReportClick" CornerRadius="6" Padding="12,5">
+                                    <Button Style="{StaticResource DefaultButtonStyle}" Click="OnExportReportClick" CornerRadius="{StaticResource ControlCornerRadius}" Padding="12,5">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <FontIcon Glyph="&#xEDE1;" FontSize="11" Foreground="{ThemeResource PrimaryAccentBrush}"/>
                                             <TextBlock Text="Export Report" FontSize="11.5" FontWeight="SemiBold"/>
@@ -855,13 +843,13 @@
                                                 <TextBlock Grid.Column="1" Text="{Binding DisplayCheckName}" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Grid.Column="2" Text="{Binding DisplayDescription}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" Margin="0,0,16,0" LineHeight="16"/>
                                                 <Grid Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                    <Border Background="{Binding StatusBadgeBg}" CornerRadius="6" Padding="10,5" Visibility="{Binding StatusBadgeVisibility}">
+                                                    <Border Background="{Binding StatusBadgeBg}" CornerRadius="{StaticResource CardCornerRadius}" Padding="10,5" Visibility="{Binding StatusBadgeVisibility}">
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                                             <FontIcon Glyph="{Binding StatusIcon}" Foreground="{Binding StatusColor}" FontSize="11" VerticalAlignment="Center" />
                                                             <TextBlock Text="{Binding DisplayStatusLabel}" Foreground="{Binding StatusColor}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </Border>
-                                                    <Button Content="{Binding Source='Fix Now', Converter={StaticResource TranslationConverter}}" Style="{StaticResource DefaultButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" Padding="12,5" Height="28" CornerRadius="6" FontSize="11" FontWeight="Bold" Visibility="{Binding FixButtonVisibility}" Click="OnFixItemClick" />
+                                                    <Button Content="{Binding Source='Fix Now', Converter={StaticResource TranslationConverter}}" Style="{StaticResource DefaultButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" Padding="12,5" Height="28" CornerRadius="{StaticResource ControlCornerRadius}" FontSize="11" FontWeight="Bold" Visibility="{Binding FixButtonVisibility}" Click="OnFixItemClick" />
                                                 </Grid>
                                             </Grid>
                                         </DataTemplate>
@@ -902,7 +890,7 @@
 
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                                 <TextBlock Text="{Binding DisplayAction}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                                <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                                <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="6,2" HorizontalAlignment="Left">
                                                     <TextBlock Text="{Binding DisplayModule}" FontSize="10.5" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                                 </Border>
                                             </StackPanel>
@@ -1075,7 +1063,7 @@
                                                     </StackPanel>
 
                                                     <!-- Severity Badge -->
-                                                    <Border Grid.Column="1" Background="{x:Bind BadgeBgHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" Padding="8,3" CornerRadius="6" VerticalAlignment="Center">
+                                                    <Border Grid.Column="1" Background="{x:Bind BadgeBgHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" Padding="8,3" CornerRadius="{StaticResource CardCornerRadius}" VerticalAlignment="Center">
                                                         <TextBlock Text="{x:Bind SeverityBadgeText, Mode=OneWay}" FontSize="10.5" FontWeight="Bold" Foreground="{x:Bind BadgeFgHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}"/>
                                                     </Border>
                                                 </Grid>

@@ -400,19 +400,22 @@ public class AccessibilityAndUiValidationTests
 
             var methodBody = fileText.Substring(openBrace, closeBrace - openBrace);
 
-            // 1. Must invoke ShowConfirmAsync (ResultDialogHelper or ConfirmDangerDialog)
+            // 1. Must invoke ShowConfirmAsync / ShowConfirmModalAsync
             bool hasResultDialog = methodBody.Contains("ResultDialogHelper.ShowConfirmAsync");
             bool hasDangerDialog = methodBody.Contains("ConfirmDangerDialog.ShowAsync");
-            if (!hasResultDialog && !hasDangerDialog)
+            bool hasModalService = methodBody.Contains("ShowConfirmModalAsync");
+            if (!hasResultDialog && !hasDangerDialog && !hasModalService)
             {
-                violations.Add($"{flow.RelativeFilePath}: Method '{flow.MethodName}' does NOT invoke ResultDialogHelper.ShowConfirmAsync or ConfirmDangerDialog.ShowAsync.");
+                violations.Add($"{flow.RelativeFilePath}: Method '{flow.MethodName}' does NOT invoke ResultDialogHelper.ShowConfirmAsync, ConfirmDangerDialog.ShowAsync, or ShowConfirmModalAsync.");
                 continue;
             }
 
             // 2. Dialog call must precede the destructive operation invocation
             int dialogIndex = hasDangerDialog
                 ? methodBody.IndexOf("ConfirmDangerDialog.ShowAsync", StringComparison.Ordinal)
-                : methodBody.IndexOf("ResultDialogHelper.ShowConfirmAsync", StringComparison.Ordinal);
+                : (hasModalService
+                    ? methodBody.IndexOf("ShowConfirmModalAsync", StringComparison.Ordinal)
+                    : methodBody.IndexOf("ResultDialogHelper.ShowConfirmAsync", StringComparison.Ordinal));
             int opIndex = methodBody.IndexOf(flow.OperationInvocation, StringComparison.Ordinal);
 
             if (opIndex >= 0 && dialogIndex > opIndex)

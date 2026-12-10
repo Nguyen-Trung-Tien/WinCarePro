@@ -440,7 +440,7 @@ namespace WinCarePro.Shared.Animations
                     {
                         UpdateCenter();
                         var pressAnim = compositor.CreateVector3KeyFrameAnimation();
-                        pressAnim.InsertKeyFrame(1.0f, new Vector3(0.985f, 0.985f, 1.0f));
+                        pressAnim.InsertKeyFrame(1.0f, new Vector3(0.98f, 0.98f, 1.0f));
                         pressAnim.Duration = TimeSpan.FromMilliseconds(70);
                         visual.StartAnimation("Scale", pressAnim);
                     }

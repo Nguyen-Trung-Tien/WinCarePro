@@ -155,7 +155,7 @@ public class DbManager
 
     private static volatile string? _cachedSettings;
 
-    private const int CurrentSchemaVersion = 4;
+    private const int CurrentSchemaVersion = 5;
     private const int MaxPreMigrationBackups = 5;
 
     public static string? BackupBeforeMigration(SqliteConnection connection, long currentVersion)
@@ -383,6 +383,31 @@ public class DbManager
             RecordMigration(connection, 4, "AuditLogsAppendOnly", tx);
             tx.Commit();
             currentVersion = 4;
+        }
+
+        if (currentVersion < 5)
+        {
+            using var tx = connection.BeginTransaction();
+            using (var cmd = new SqliteCommand(@"
+                CREATE TABLE IF NOT EXISTS speed_test_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp_utc TEXT NOT NULL,
+                    ping_ms REAL NOT NULL,
+                    jitter_ms REAL NOT NULL,
+                    download_mbps REAL NOT NULL,
+                    upload_mbps REAL NOT NULL,
+                    server_name TEXT NOT NULL,
+                    isp_name TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_speed_test_history_ts ON speed_test_history (timestamp_utc DESC);
+                PRAGMA user_version = 5;
+            ", connection, tx))
+            {
+                cmd.ExecuteNonQuery();
+            }
+            RecordMigration(connection, 5, "SpeedTestHistory", tx);
+            tx.Commit();
+            currentVersion = 5;
         }
     }
 
@@ -1171,6 +1196,60 @@ public class DbManager
             var result = cmd.ExecuteScalar();
             return result is long l ? l : Convert.ToInt64(result ?? 0L);
         }, 0L);
+    }
+
+    public static void SaveSpeedTestHistory(WinCarePro.Models.NetworkSpeedTestResult result)
+    {
+        if (result == null) return;
+        ExecuteWithConnection(connection =>
+        {
+            using var cmd = new SqliteCommand(@"
+                INSERT INTO speed_test_history (timestamp_utc, ping_ms, jitter_ms, download_mbps, upload_mbps, server_name, isp_name)
+                VALUES ($ts, $ping, $jitter, $dl, $ul, $server, $isp);", connection);
+            cmd.Parameters.AddWithValue("$ts", result.Timestamp.ToUniversalTime().ToString("O"));
+            cmd.Parameters.AddWithValue("$ping", result.PingMs);
+            cmd.Parameters.AddWithValue("$jitter", result.JitterMs);
+            cmd.Parameters.AddWithValue("$dl", result.DownloadMbps);
+            cmd.Parameters.AddWithValue("$ul", result.UploadMbps);
+            cmd.Parameters.AddWithValue("$server", result.ServerName ?? "Unknown");
+            cmd.Parameters.AddWithValue("$isp", result.IspName ?? "Unknown");
+            cmd.ExecuteNonQuery();
+        });
+    }
+
+    public static List<WinCarePro.Models.NetworkSpeedTestResult> GetSpeedTestHistory(int limit = 20)
+    {
+        var list = new List<WinCarePro.Models.NetworkSpeedTestResult>();
+        ExecuteWithConnection(connection =>
+        {
+            using var cmd = new SqliteCommand(@"
+                SELECT id, timestamp_utc, ping_ms, jitter_ms, download_mbps, upload_mbps, server_name, isp_name
+                FROM speed_test_history
+                ORDER BY id DESC
+                LIMIT $limit;", connection);
+            cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 100));
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                DateTime ts = DateTime.Now;
+                if (DateTime.TryParse(reader.GetString(1), null, System.Globalization.DateTimeStyles.RoundtripKind, out var parsed))
+                {
+                    ts = parsed.ToLocalTime();
+                }
+                list.Add(new WinCarePro.Models.NetworkSpeedTestResult
+                {
+                    Id = reader.GetInt64(0),
+                    Timestamp = ts,
+                    PingMs = reader.GetDouble(2),
+                    JitterMs = reader.GetDouble(3),
+                    DownloadMbps = reader.GetDouble(4),
+                    UploadMbps = reader.GetDouble(5),
+                    ServerName = reader.GetString(6),
+                    IspName = reader.GetString(7)
+                });
+            }
+        });
+        return list;
     }
 
     #region Database Lifecycle & Graceful Shutdown

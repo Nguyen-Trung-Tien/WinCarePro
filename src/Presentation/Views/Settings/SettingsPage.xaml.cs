@@ -869,13 +869,13 @@ public sealed partial class SettingsPage : Page
 
     private async void OnResetDefaultsClick(object sender, RoutedEventArgs e)
     {
-        bool confirmed = await ResultDialogHelper.ShowConfirmAsync(
-            this.Content.XamlRoot,
-            "Reset to Factory Defaults?".T(),
-            "Are you sure you want to reset all configuration settings to factory defaults? This cannot be undone.".T(),
-            confirmText: "Reset All".T(),
-            cancelText: "Cancel".T(),
-            isDestructive: true);
+        var dialogService = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<WinCarePro.Services.Contracts.IDialogService>(App.Services);
+        bool confirmed = await dialogService.ShowConfirmModalAsync(new WinCarePro.Core.Models.ConfirmModalOptions(
+            Title: "Reset to Factory Defaults?".T(),
+            Message: "Are you sure you want to reset all configuration settings to factory defaults? This cannot be undone.".T(),
+            ConfirmText: "Reset All".T(),
+            CancelText: "Cancel".T(),
+            IsDanger: true));
 
         if (confirmed)
         {

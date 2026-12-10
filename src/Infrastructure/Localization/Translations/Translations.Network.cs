@@ -621,5 +621,21 @@ public partial class TranslationManager
         if (en != null) en["SpeedTest_Failed"] = "Failed";
         vi["SpeedTest_Ready"] = "Sẵn sàng";
         if (en != null) en["SpeedTest_Ready"] = "Ready";
+        vi["SpeedTest_NotTested"] = "Chưa đo";
+        if (en != null) en["SpeedTest_NotTested"] = "Not tested yet";
+        vi["SpeedTest_MeasuringPing"] = "Đang đo Ping & Jitter...";
+        if (en != null) en["SpeedTest_MeasuringPing"] = "Measuring Ping & Jitter...";
+        vi["SpeedTest_TestingDownload"] = "Đang đo tốc độ tải xuống...";
+        if (en != null) en["SpeedTest_TestingDownload"] = "Testing Download Speed...";
+        vi["SpeedTest_TestingUpload"] = "Đang đo tốc độ tải lên...";
+        if (en != null) en["SpeedTest_TestingUpload"] = "Testing Upload Speed...";
+        vi["SpeedTest_ServerLabel"] = "Máy chủ";
+        if (en != null) en["SpeedTest_ServerLabel"] = "Server";
+        vi["SpeedTest_IspLabel"] = "Nhà mạng / Vùng";
+        if (en != null) en["SpeedTest_IspLabel"] = "ISP / Region";
+        vi["SpeedTest_LiveThroughput"] = "Biểu đồ tốc độ thời gian thực";
+        if (en != null) en["SpeedTest_LiveThroughput"] = "Real-time Throughput";
+        vi["SpeedTest_EmptyHistory"] = "Chưa có lịch sử đo tốc độ. Hãy bấm Bắt đầu đo để kiểm tra.";
+        if (en != null) en["SpeedTest_EmptyHistory"] = "No speed test history yet. Click Start Speed Test to begin.";
     }
 }

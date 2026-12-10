@@ -8,7 +8,7 @@
     mc:Ignorable="d"
     Background="Transparent">
 
-    <Grid Padding="20,12,20,16" RowSpacing="8">
+    <Grid Padding="{StaticResource PageMarginThickness}" RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -21,12 +21,12 @@
             Subtitle="{Binding Source='Network &amp; DNS, Windows Defender &amp; Privacy Controls', Converter={StaticResource TranslationConverter}}"
             IconGlyph="&#xE968;" />
 
-        <Border Grid.Row="1" HorizontalAlignment="Left" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="9" Padding="4" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+        <Border Grid.Row="1" HorizontalAlignment="Left" Background="{ThemeResource SurfaceCardBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="4" BorderThickness="{StaticResource HairlineBorderThickness}" BorderBrush="{ThemeResource SurfaceHairlineBorderBrush}">
             <StackPanel Orientation="Horizontal" Spacing="4">
-                <Button x:Name="BtnTabNetwork" Click="OnTabNetworkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" MinHeight="32" Height="32" MinWidth="130" CornerRadius="7" Padding="14,0">
+                <Button x:Name="BtnTabNetwork" Click="OnTabNetworkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" MinHeight="32" Height="32" MinWidth="130" CornerRadius="{StaticResource ControlCornerRadius}" Padding="14,0">
                     <TextBlock Text="{Binding Source='Network &amp; DNS', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="12"/>
                 </Button>
-                <Button x:Name="BtnTabPrivacy" Click="OnTabPrivacyClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="32" Height="32" MinWidth="140" CornerRadius="7" Padding="14,0">
+                <Button x:Name="BtnTabPrivacy" Click="OnTabPrivacyClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="32" Height="32" MinWidth="140" CornerRadius="{StaticResource ControlCornerRadius}" Padding="14,0">
                     <TextBlock Text="{Binding Source='Defender &amp; Privacy', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
                 </Button>
             </StackPanel>
@@ -36,7 +36,7 @@
             <Frame x:Name="NetworkFrame" Visibility="Visible"/>
 
             <ScrollViewer x:Name="PrivacyPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="14" Padding="4">
+                <StackPanel Spacing="12" Padding="4" MaxWidth="{StaticResource SettingsMaxWidth}" HorizontalAlignment="Left">
                     <Border Style="{StaticResource AuraGlassCardStyle}" Padding="18">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>

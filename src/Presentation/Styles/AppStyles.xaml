@@ -88,7 +88,7 @@
             <SolidColorBrush x:Key="ContentDialogBackground" Color="#FF161922" />
             <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#30FFFFFF" />
             <SolidColorBrush x:Key="ContentDialogSmokeFill" Color="#B00D0F14" />
-            <CornerRadius x:Key="ContentDialogCornerRadius">12</CornerRadius>
+            <CornerRadius x:Key="ContentDialogCornerRadius">14</CornerRadius>
 
             <!-- ScrollBar Minimalist Overlay Tokens -->
             <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent" />
@@ -181,7 +181,7 @@
             <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#20000000" />
             <SolidColorBrush x:Key="ContentDialogSmokeFill" Color="#80000000" />
-            <CornerRadius x:Key="ContentDialogCornerRadius">12</CornerRadius>
+            <CornerRadius x:Key="ContentDialogCornerRadius">14</CornerRadius>
 
             <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent" />
             <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#30000000" />
@@ -255,7 +255,7 @@
             <StaticResource x:Key="ContentDialogBackground" ResourceKey="SystemColorWindowBrush" />
             <StaticResource x:Key="ContentDialogBorderBrush" ResourceKey="SystemColorWindowTextBrush" />
             <StaticResource x:Key="ContentDialogSmokeFill" ResourceKey="SystemColorWindowBrush" />
-            <CornerRadius x:Key="ContentDialogCornerRadius">12</CornerRadius>
+            <CornerRadius x:Key="ContentDialogCornerRadius">14</CornerRadius>
 
             <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent" />
             <StaticResource x:Key="ScrollBarThumbFill" ResourceKey="SystemColorWindowTextBrush" />
@@ -312,33 +312,22 @@
         <GradientStop Color="#00000000" Offset="1.0" />
     </RadialGradientBrush>
 
-    <!-- Base Style for Precision Glass Card (Standard 8px Radius, Specular Rim) -->
+    <!-- Base Style for Precision Glass Card (Standard 12px Radius, Specular Rim) -->
     <Style x:Key="PrecisionGlassCardStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource GlassCardBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
     </Style>
 
     <!-- ========================================================================= -->
     <!-- 3. PRIMARY CTA GRADIENT BUTTON WITH SPECULAR SHIMMER SWEEP                -->
     <!-- ========================================================================= -->
 
-    <!-- Vibrant Electric Blue to Cyan Gradient (#0072FF -> #00C6FF) -->
-    <LinearGradientBrush x:Key="PrimaryCtaGradientBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF0072FF" Offset="0.0" />
-        <GradientStop Color="#FF00C6FF" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="PrimaryCtaGradientHoverBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF1A82FF" Offset="0.0" />
-        <GradientStop Color="#FF1AD4FF" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="PrimaryCtaGradientPressedBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF005ECC" Offset="0.0" />
-        <GradientStop Color="#FF00A3D9" Offset="1.0" />
-    </LinearGradientBrush>
+    <!-- Fluent 2.0 Native Accent (#0078D4 / Hover #1A86D8 / Pressed #0067B8) -->
+    <SolidColorBrush x:Key="PrimaryCtaGradientBrush" Color="#FF0078D4" />
+    <SolidColorBrush x:Key="PrimaryCtaGradientHoverBrush" Color="#FF1A86D8" />
+    <SolidColorBrush x:Key="PrimaryCtaGradientPressedBrush" Color="#FF0067B8" />
 
     <!-- Flagship Primary Gradient Button Style -->
     <Style x:Key="PrimaryGradientButtonStyle" TargetType="Button">
@@ -348,10 +337,10 @@
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="MinHeight" Value="34" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="14,7" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="#4000C6FF" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="BorderBrush" Value="#30FFFFFF" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -388,13 +377,13 @@
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Background" Value="{StaticResource PrimaryCtaGradientHoverBrush}" />
-                                        <Setter Target="BackgroundBorder.BorderBrush" Value="#8000D2FF" />
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="#50FFFFFF" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Background" Value="{StaticResource PrimaryCtaGradientPressedBrush}" />
-                                        <Setter Target="BackgroundBorder.BorderBrush" Value="#500072FF" />
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="#25FFFFFF" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
@@ -415,9 +404,9 @@
         <Setter Property="Background" Value="{ThemeResource SecondaryButtonBackgroundBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
         <Setter Property="MinHeight" Value="34" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="14,7" />
         <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -480,9 +469,9 @@
         <Setter Property="Background" Value="{ThemeResource AppStatusDangerBackground}" />
         <Setter Property="Foreground" Value="{ThemeResource AppStatusDangerBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource AppStatusDangerBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
         <Setter Property="MinHeight" Value="34" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="14,7" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -496,6 +485,48 @@
         <Setter Property="FocusVisualMargin" Value="-2" />
         <Setter Property="FocusVisualPrimaryBrush" Value="#FFEF4444" />
         <Setter Property="FocusVisualSecondaryBrush" Value="#FF0D0F14" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="RootGrid">
+                        <Border x:Name="BackgroundBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <ContentPresenter x:Name="ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="BackgroundBorder.Opacity" Value="0.9" />
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource AppStatusDangerBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="BackgroundBorder.Opacity" Value="0.8" />
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource AppStatusDangerBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="BackgroundBorder.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- ========================================================================= -->
@@ -508,7 +539,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource SpecularGlassBorderBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="12,8" />
-        <Setter Property="CornerRadius" Value="6,6,0,0" />
+        <Setter Property="CornerRadius" Value="12,12,0,0" />
     </Style>
 
     <!-- Standard Table Header Text (Subtle Uppercase, Tabular Figures) -->

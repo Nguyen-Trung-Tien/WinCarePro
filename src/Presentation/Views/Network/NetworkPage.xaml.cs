@@ -87,6 +87,7 @@ public sealed partial class NetworkPage : Page
         base.OnNavigatedFrom(e);
         try
         {
+            ViewModel.CancelSpeedTest();
             ViewModel.Cleanup();
             TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
         }
@@ -113,6 +114,9 @@ public sealed partial class NetworkPage : Page
             {
                 WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyStaggeredEntrance(new UIElement[] { MainPivot }, 25, 10f);
             }
+            ViewModel.SpeedTestLiveSamples.CollectionChanged -= OnSpeedSamplesChanged;
+            ViewModel.SpeedTestLiveSamples.CollectionChanged += OnSpeedSamplesChanged;
+            _ = ViewModel.LoadSpeedTestHistoryAsync();
         }
         catch (Exception ex)
         {
@@ -124,6 +128,8 @@ public sealed partial class NetworkPage : Page
     {
         try
         {
+            ViewModel.CancelSpeedTest();
+            ViewModel.SpeedTestLiveSamples.CollectionChanged -= OnSpeedSamplesChanged;
             TranslationManager.Instance.LanguageChanged -= OnLanguageChanged;
             ViewModel.PropertyChanged -= _vmPropertyChangedHandler;
         }
@@ -377,6 +383,78 @@ public sealed partial class NetworkPage : Page
     }
 
     // ==================== SPEED TEST HANDLERS ====================
+    public string FormatMbpsValue(double val) => val > 0 ? $"{val:F1}" : "0.0";
+
+    private void OnSpeedSamplesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        DispatcherQueue?.TryEnqueue(() =>
+        {
+            UpdateSpeedGaugeArc(ViewModel.SpeedTestInstantMbps);
+            RedrawSpeedChart();
+        });
+    }
+
+    private void OnSpeedChartCanvasSizeChanged(object sender, SizeChangedEventArgs e) => RedrawSpeedChart();
+
+    private void UpdateSpeedGaugeArc(double mbps)
+    {
+        if (SpeedGaugeArcPath == null) return;
+        // Map 0..500 Mbps onto a 270-degree arc (-225 deg to +45 deg) around center (84, 84) radius 64
+        double ratio = Math.Clamp(mbps / 500.0, 0.0, 1.0);
+        if (ratio <= 0.005)
+        {
+            SpeedGaugeArcPath.Data = (Microsoft.UI.Xaml.Media.Geometry)Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(
+                typeof(Microsoft.UI.Xaml.Media.Geometry), "M 32,136 A 64,64 0 0 1 32,136");
+            return;
+        }
+
+        double startAngleRad = 135.0 * Math.PI / 180.0;
+        double sweepDeg = ratio * 270.0;
+        double endAngleRad = (135.0 + sweepDeg) * Math.PI / 180.0;
+        const double cx = 84.0, cy = 84.0, r = 64.0;
+        double sx = cx + r * Math.Cos(startAngleRad);
+        double sy = cy + r * Math.Sin(startAngleRad);
+        double ex = cx + r * Math.Cos(endAngleRad);
+        double ey = cy + r * Math.Sin(endAngleRad);
+        int largeArc = sweepDeg > 180.0 ? 1 : 0;
+
+        string pathData = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "M {0:F2},{1:F2} A 64,64 0 {2} 1 {3:F2},{4:F2}", sx, sy, largeArc, ex, ey);
+        SpeedGaugeArcPath.Data = (Microsoft.UI.Xaml.Media.Geometry)Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(
+            typeof(Microsoft.UI.Xaml.Media.Geometry), pathData);
+    }
+
+    private void RedrawSpeedChart()
+    {
+        if (SpeedLiveChartCanvas == null || SpeedLiveChartLine == null) return;
+        double w = SpeedLiveChartCanvas.ActualWidth;
+        double h = SpeedLiveChartCanvas.ActualHeight;
+        if (w <= 4 || h <= 4) return;
+
+        var pts = new Microsoft.UI.Xaml.Media.PointCollection();
+        var samples = ViewModel.SpeedTestLiveSamples;
+        if (samples.Count < 2)
+        {
+            SpeedLiveChartLine.Points = pts;
+            return;
+        }
+
+        double maxVal = 10.0;
+        foreach (var s in samples)
+        {
+            if (s > maxVal) maxVal = s;
+        }
+
+        double stepX = w / Math.Max(1, samples.Count - 1);
+        for (int i = 0; i < samples.Count; i++)
+        {
+            double x = i * stepX;
+            double y = h - (samples[i] / maxVal) * (h - 6) - 3;
+            pts.Add(new Windows.Foundation.Point(x, y));
+        }
+        SpeedLiveChartLine.Points = pts;
+    }
+
     private async void OnStartSpeedTestClick(object sender, RoutedEventArgs e)
     {
         await ViewModel.StartSpeedTestAsync();

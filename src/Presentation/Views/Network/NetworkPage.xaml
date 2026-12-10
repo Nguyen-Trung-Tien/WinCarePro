@@ -149,7 +149,7 @@
                                                 Background="{ThemeResource AppStatusGoodBackground}"
                                                 BorderBrush="{ThemeResource AppStatusGoodBorder}"
                                                 BorderThickness="1"
-                                                CornerRadius="4"
+                                                CornerRadius="{StaticResource ControlCornerRadius}"
                                                 Padding="8,4"
                                                 VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -281,7 +281,7 @@
 
                                                 <!-- 3 Latency Badges -->
                                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                                    <Border Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="4" Padding="8,4">
+                                                    <Border Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,4">
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                                             <TextBlock Text="Gateway:" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                             <TextBlock Text="{x:Bind ViewModel.GatewayLatencyText, Mode=OneWay}"
@@ -291,7 +291,7 @@
                                                         </StackPanel>
                                                     </Border>
 
-                                                    <Border Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="4" Padding="8,4">
+                                                    <Border Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,4">
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                                             <TextBlock Text="Cloudflare (1.1.1.1):" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                             <TextBlock Text="{x:Bind ViewModel.CloudflareLatencyText, Mode=OneWay}"
@@ -302,7 +302,7 @@
                                                         </StackPanel>
                                                     </Border>
 
-                                                    <Border Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="4" Padding="8,4">
+                                                    <Border Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="8,4">
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                                             <TextBlock Text="Google (8.8.8.8):" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                             <TextBlock Text="{x:Bind ViewModel.GoogleLatencyText, Mode=OneWay}"
@@ -368,7 +368,7 @@
                                                        Typography.NumeralAlignment="Tabular" />
                                             <TextBlock Text="{Binding Source='Response Time', Converter={StaticResource TranslationConverter}}" FontSize="10.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <Border Grid.Column="1" Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="6" Padding="8" VerticalAlignment="Center">
+                                        <Border Grid.Column="1" Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="{StaticResource CardCornerRadius}" Padding="8" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE701;" FontSize="16" Foreground="{ThemeResource AppStatusGoodBrush}" />
                                         </Border>
                                     </Grid>
@@ -395,7 +395,7 @@
                                                        Typography.NumeralAlignment="Tabular" />
                                             <TextBlock Text="{Binding Source='Buffer Variance', Converter={StaticResource TranslationConverter}}" FontSize="10.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <Border Grid.Column="1" Background="{ThemeResource AppStatusPurpleBackground}" CornerRadius="6" Padding="8" VerticalAlignment="Center">
+                                        <Border Grid.Column="1" Background="{ThemeResource AppStatusPurpleBackground}" CornerRadius="{StaticResource CardCornerRadius}" Padding="8" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE945;" FontSize="16" Foreground="{ThemeResource AppStatusPurpleBrush}" />
                                         </Border>
                                     </Grid>
@@ -422,7 +422,7 @@
                                                        Typography.NumeralAlignment="Tabular" />
                                             <TextBlock Text="{Binding Source='Dropped Packet Rate', Converter={StaticResource TranslationConverter}}" FontSize="10.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <Border Grid.Column="1" Background="{ThemeResource AppStatusWarningBackground}" CornerRadius="6" Padding="8" VerticalAlignment="Center">
+                                        <Border Grid.Column="1" Background="{ThemeResource AppStatusWarningBackground}" CornerRadius="{StaticResource CardCornerRadius}" Padding="8" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE7BA;" FontSize="16" Foreground="{ThemeResource AppStatusWarningBrush}" />
                                         </Border>
                                     </Grid>
@@ -452,7 +452,7 @@
                                             </StackPanel>
                                             <TextBlock Text="{x:Bind ViewModel.ConnectionQuality, Mode=OneWay}" FontSize="10.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
-                                        <Border Grid.Column="1" Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="6" Padding="8" VerticalAlignment="Center">
+                                        <Border Grid.Column="1" Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="{StaticResource CardCornerRadius}" Padding="8" VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE9D9;" FontSize="16" Foreground="{ThemeResource AppStatusCyanBrush}" />
                                         </Border>
                                     </Grid>
@@ -484,7 +484,7 @@
                                                 Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                                                 BorderThickness="1"
-                                                CornerRadius="6"
+                                                CornerRadius="{StaticResource CardCornerRadius}"
                                                 Padding="10,4"
                                                 VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind ViewModel.SpeedTestPhaseText, Mode=OneWay}"
@@ -532,42 +532,194 @@
                                                  Foreground="{StaticResource PrimaryAccentGradient}"
                                                  Background="{ThemeResource ControlStrokeColorDefaultBrush}" />
 
-                                    <Grid ColumnSpacing="12">
+                                    <!-- Error State Banner -->
+                                    <Border Visibility="{x:Bind ViewModel.IsSpeedTestError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            Background="{ThemeResource AppStatusDangerBackground}"
+                                            BorderBrush="{ThemeResource AppStatusDangerBorder}"
+                                            BorderThickness="{StaticResource HairlineBorderThickness}"
+                                            CornerRadius="{StaticResource ControlCornerRadius}"
+                                            Padding="12,10">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon Grid.Column="0" Glyph="&#xE783;" FontSize="16" Foreground="{ThemeResource AppStatusDangerBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SpeedTestErrorMessage, Mode=OneWay}" Foreground="{ThemeResource AppStatusDangerBrush}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                            <Button Grid.Column="2" Click="OnStartSpeedTestClick" Style="{StaticResource SecondaryGlassButtonStyle}" Height="30" Padding="12,0">
+                                                <TextBlock Text="{Binding Source='Retry', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold" />
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- 55 : 45 Centerpiece Gauge + 2x2 Metrics & ISP/Server -->
+                                    <Grid ColumnSpacing="16">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="55*" />
+                                            <ColumnDefinition Width="45*" />
                                         </Grid.ColumnDefinitions>
 
-                                        <Border Grid.Column="0" Style="{StaticResource QuickStatCardStyle}">
-                                            <StackPanel Spacing="2">
-                                                <TextBlock Text="{Binding Source='Ping', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="{x:Bind FormatMs(ViewModel.SpeedTestPingMs), Mode=OneWay}" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusWarningBrush}" />
+                                        <!-- Left (55%): Centerpiece Circular Arc Gauge + Live Chart -->
+                                        <Border Grid.Column="0" Style="{StaticResource FluentSurfaceCardStyle}">
+                                            <StackPanel Spacing="12" HorizontalAlignment="Stretch">
+                                                <Grid Width="168" Height="168" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Path Stroke="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                                          StrokeThickness="10"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          Opacity="0.25"
+                                                          Data="M 32,136 A 64,64 0 1 1 136,136" />
+                                                    <Path x:Name="SpeedGaugeArcPath"
+                                                          Stroke="{ThemeResource FluentAccentBrush}"
+                                                          StrokeThickness="10"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          Data="M 32,136 A 64,64 0 0 1 32,136" />
+                                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                                                        <TextBlock x:Name="SpeedGaugeMbpsText"
+                                                                   Text="{x:Bind FormatMbpsValue(ViewModel.SpeedTestInstantMbps), Mode=OneWay}"
+                                                                   FontSize="28"
+                                                                   FontWeight="Bold"
+                                                                   FontFamily="{StaticResource FluentFontFamily}"
+                                                                   Typography.NumeralAlignment="Tabular"
+                                                                   HorizontalAlignment="Center" />
+                                                        <TextBlock Text="Mbps"
+                                                                   FontSize="12"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                   HorizontalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                                        BorderBrush="{ThemeResource SurfaceHairlineBorderBrush}"
+                                                        BorderThickness="{StaticResource HairlineBorderThickness}"
+                                                        CornerRadius="{StaticResource ControlCornerRadius}"
+                                                        Padding="10,8"
+                                                        Height="72">
+                                                    <Grid RowSpacing="4">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="*" />
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Grid.Row="0" Text="{Binding Source='SpeedTest_LiveThroughput', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <Canvas x:Name="SpeedLiveChartCanvas" Grid.Row="1" SizeChanged="OnSpeedChartCanvasSizeChanged">
+                                                            <Polyline x:Name="SpeedLiveChartLine"
+                                                                      Stroke="{ThemeResource FluentAccentBrush}"
+                                                                      StrokeThickness="2"
+                                                                      StrokeLineJoin="Round" />
+                                                        </Canvas>
+                                                    </Grid>
+                                                </Border>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border Grid.Column="1" Style="{StaticResource QuickStatCardStyle}">
-                                            <StackPanel Spacing="2">
-                                                <TextBlock Text="{Binding Source='Jitter', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="{x:Bind FormatMs(ViewModel.SpeedTestJitterMs), Mode=OneWay}" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                            </StackPanel>
-                                        </Border>
+                                        <!-- Right (45%): 2x2 Metric Grid + Server/ISP Card -->
+                                        <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Center">
+                                            <Grid ColumnSpacing="12" RowSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
 
-                                        <Border Grid.Column="2" Style="{StaticResource QuickStatCardStyle}">
-                                            <StackPanel Spacing="2">
-                                                <TextBlock Text="{Binding Source='Download', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="{x:Bind FormatMbps(ViewModel.SpeedTestDownloadMbps), Mode=OneWay}" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusGoodBrush}" />
-                                            </StackPanel>
-                                        </Border>
+                                                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource QuickStatCardStyle}">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding Source='Ping', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{x:Bind FormatMs(ViewModel.SpeedTestPingMs), Mode=OneWay}" FontSize="18" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusWarningBrush}" />
+                                                    </StackPanel>
+                                                </Border>
 
-                                        <Border Grid.Column="3" Style="{StaticResource QuickStatCardStyle}">
-                                            <StackPanel Spacing="2">
-                                                <TextBlock Text="{Binding Source='Upload', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="{x:Bind FormatMbps(ViewModel.SpeedTestUploadMbps), Mode=OneWay}" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusInfoBrush}" />
-                                            </StackPanel>
-                                        </Border>
+                                                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource QuickStatCardStyle}">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding Source='Jitter', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{x:Bind FormatMs(ViewModel.SpeedTestJitterMs), Mode=OneWay}" FontSize="18" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource QuickStatCardStyle}">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding Source='Download', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{x:Bind FormatMbps(ViewModel.SpeedTestDownloadMbps), Mode=OneWay}" FontSize="18" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusGoodBrush}" />
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource QuickStatCardStyle}">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding Source='Upload', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{x:Bind FormatMbps(ViewModel.SpeedTestUploadMbps), Mode=OneWay}" FontSize="18" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusInfoBrush}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Style="{StaticResource QuickStatCardStyle}" Padding="10,8">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding Source='SpeedTest_ServerLabel', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{x:Bind ViewModel.SpeedTestServerName, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind ViewModel.SpeedTestServerName, Mode=OneWay}" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="1" Style="{StaticResource QuickStatCardStyle}" Padding="10,8">
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding Source='SpeedTest_IspLabel', Converter={StaticResource TranslationConverter}}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{x:Bind ViewModel.SpeedTestIspName, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind ViewModel.SpeedTestIspName, Mode=OneWay}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
                                     </Grid>
+
+                                    <!-- Virtualized Recent Speed Test History -->
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{Binding Source='Recent Speed Tests', Converter={StaticResource TranslationConverter}}" FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{Binding Source='SpeedTest_EmptyHistory', Converter={StaticResource TranslationConverter}}"
+                                                   Visibility="{x:Bind ViewModel.IsSpeedTestHistoryEmpty, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                   FontSize="12"
+                                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                   TextWrapping="Wrap" />
+                                        <ListView ItemsSource="{x:Bind ViewModel.SpeedTestHistory, Mode=OneWay}"
+                                                  Visibility="{x:Bind ViewModel.HasSpeedTestHistory, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                  MaxHeight="180"
+                                                  SelectionMode="None"
+                                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="8"
+                                                            Padding="10,6"
+                                                            Margin="0,2">
+                                                        <Grid ColumnSpacing="10">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding ServerName}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="1" FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusWarningBrush}" VerticalAlignment="Center">
+                                                                <Run Text="{Binding PingMs}" /><Run Text=" ms" />
+                                                            </TextBlock>
+                                                            <TextBlock Grid.Column="2" FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusGoodBrush}" VerticalAlignment="Center">
+                                                                <Run Text="DL " /><Run Text="{Binding DownloadMbps}" /><Run Text=" Mbps" />
+                                                            </TextBlock>
+                                                            <TextBlock Grid.Column="3" FontSize="12" Typography.NumeralAlignment="Tabular" Foreground="{ThemeResource AppStatusInfoBrush}" VerticalAlignment="Center">
+                                                                <Run Text="UL " /><Run Text="{Binding UploadMbps}" /><Run Text=" Mbps" />
+                                                            </TextBlock>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 
@@ -746,7 +898,7 @@
                                     <Border Background="{ThemeResource AppStatusGoodBackground}"
                                             BorderBrush="{ThemeResource AppStatusGoodBorder}"
                                             BorderThickness="1"
-                                            CornerRadius="6"
+                                            CornerRadius="{StaticResource CardCornerRadius}"
                                             Padding="14,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -794,7 +946,7 @@
                                                         <!-- Ping Badge -->
                                                         <Border Grid.Column="2"
                                                                 Background="{ThemeResource ControlFillColorDefaultBrush}"
-                                                                CornerRadius="4"
+                                                                CornerRadius="{StaticResource ControlCornerRadius}"
                                                                 Padding="10,4"
                                                                 VerticalAlignment="Center">
                                                             <TextBlock Text="{x:Bind LatencyFormatted}"
@@ -809,7 +961,7 @@
                                                                 Click="OnApplyDnsServerClick"
                                                                 Style="{StaticResource DefaultButtonStyle}"
                                                                 Padding="12,5"
-                                                                CornerRadius="6"
+                                                                CornerRadius="{StaticResource ControlCornerRadius}"
                                                                 VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding Source='Apply', Converter={StaticResource TranslationConverter}}" FontSize="11.5" FontWeight="SemiBold" />
                                                         </Button>
@@ -856,7 +1008,7 @@
                                                     Click="OnApplyDohClick"
                                                     Style="{StaticResource DefaultButtonStyle}"
                                                     Padding="12,6"
-                                                    CornerRadius="6"
+                                                    CornerRadius="{StaticResource ControlCornerRadius}"
                                                     VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Source='Apply DoH', Converter={StaticResource TranslationConverter}}" FontSize="11.5" FontWeight="SemiBold" />
                                             </Button>
@@ -889,11 +1041,11 @@
 
                         <!-- Filter Chips -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <Button Content="{Binding Source='All', Converter={StaticResource TranslationConverter}}" Click="OnFilterSocketCategoryClick" Tag="All" Style="{StaticResource DefaultButtonStyle}" CornerRadius="6" Padding="12,5" FontSize="11.5" />
-                            <Button Content="{Binding Source='Established', Converter={StaticResource TranslationConverter}}" Click="OnFilterSocketCategoryClick" Tag="Established" Style="{StaticResource DefaultButtonStyle}" CornerRadius="6" Padding="12,5" FontSize="11.5" />
-                            <Button Content="{Binding Source='Listening', Converter={StaticResource TranslationConverter}}" Click="OnFilterSocketCategoryClick" Tag="Listening" Style="{StaticResource DefaultButtonStyle}" CornerRadius="6" Padding="12,5" FontSize="11.5" />
-                            <Button Content="TCP" Click="OnFilterSocketCategoryClick" Tag="TCP" Style="{StaticResource DefaultButtonStyle}" CornerRadius="6" Padding="12,5" FontSize="11.5" />
-                            <Button Content="UDP" Click="OnFilterSocketCategoryClick" Tag="UDP" Style="{StaticResource DefaultButtonStyle}" CornerRadius="6" Padding="12,5" FontSize="11.5" />
+                            <Button Content="{Binding Source='All', Converter={StaticResource TranslationConverter}}" Click="OnFilterSocketCategoryClick" Tag="All" Style="{StaticResource DefaultButtonStyle}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="12,5" FontSize="11.5" />
+                            <Button Content="{Binding Source='Established', Converter={StaticResource TranslationConverter}}" Click="OnFilterSocketCategoryClick" Tag="Established" Style="{StaticResource DefaultButtonStyle}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="12,5" FontSize="11.5" />
+                            <Button Content="{Binding Source='Listening', Converter={StaticResource TranslationConverter}}" Click="OnFilterSocketCategoryClick" Tag="Listening" Style="{StaticResource DefaultButtonStyle}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="12,5" FontSize="11.5" />
+                            <Button Content="TCP" Click="OnFilterSocketCategoryClick" Tag="TCP" Style="{StaticResource DefaultButtonStyle}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="12,5" FontSize="11.5" />
+                            <Button Content="UDP" Click="OnFilterSocketCategoryClick" Tag="UDP" Style="{StaticResource DefaultButtonStyle}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="12,5" FontSize="11.5" />
                         </StackPanel>
 
                         <!-- Search Box -->
@@ -903,18 +1055,18 @@
                                  Margin="16,0"
                                  Height="34"
                                  FontSize="12"
-                                 CornerRadius="6" />
+                                 CornerRadius="{StaticResource ControlCornerRadius}" />
 
                         <!-- Socket Count & Refresh -->
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Border Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="6" Padding="10,6">
+                            <Border Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="10,6">
                                 <TextBlock Text="{x:Bind FormatConnectionCount(ViewModel.ActiveConnectionsCount), Mode=OneWay}"
                                            FontSize="11.5"
                                            FontWeight="SemiBold"
                                            Typography.NumeralAlignment="Tabular" />
                             </Border>
 
-                            <Button Click="OnRefreshSocketsClick" Style="{StaticResource DefaultButtonStyle}" CornerRadius="6" Padding="10,6" AutomationProperties.Name="Refresh connections" ToolTipService.ToolTip="{Binding Source='Refresh connections', Converter={StaticResource TranslationConverter}}">
+                            <Button Click="OnRefreshSocketsClick" Style="{StaticResource DefaultButtonStyle}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="10,6" AutomationProperties.Name="Refresh connections" ToolTipService.ToolTip="{Binding Source='Refresh connections', Converter={StaticResource TranslationConverter}}">
                                 <FontIcon Glyph="&#xE72C;" FontSize="11.5" />
                             </Button>
                         </StackPanel>
@@ -962,7 +1114,7 @@
                                 </ListView.ContextFlyout>
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="models:ActiveConnectionInfo">
-                                        <Border Padding="10,7" Margin="0,2" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                                        <Border Padding="10,7" Margin="0,2" CornerRadius="{StaticResource CardCornerRadius}" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
                                             <Grid ColumnSpacing="8">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="2.2*" />
@@ -981,7 +1133,7 @@
                                                 </StackPanel>
 
                                                 <!-- Protocol -->
-                                                <Border Grid.Column="1" Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <Border Grid.Column="1" Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                     <TextBlock Text="{x:Bind Protocol}" FontSize="10.5" FontWeight="Bold" />
                                                 </Border>
 
@@ -1075,7 +1227,7 @@
                                                 Style="{StaticResource DefaultButtonStyle}"
                                                 HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="6" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE749;" FontSize="14" Foreground="{ThemeResource AppStatusCyanBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
@@ -1091,7 +1243,7 @@
                                                 Style="{StaticResource DefaultButtonStyle}"
                                                 HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="6" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE72C;" FontSize="14" Foreground="{ThemeResource AppStatusGoodBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
@@ -1107,7 +1259,7 @@
                                                 Style="{StaticResource DefaultButtonStyle}"
                                                 HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusWarningBackground}" CornerRadius="6" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource AppStatusWarningBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="{ThemeResource AppStatusWarningBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
@@ -1123,7 +1275,7 @@
                                                 Style="{StaticResource DefaultButtonStyle}"
                                                 HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusDangerBackground}" CornerRadius="6" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource AppStatusDangerBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE9D9;" FontSize="14" Foreground="{ThemeResource AppStatusDangerBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
@@ -1139,7 +1291,7 @@
                                                 Style="{StaticResource DefaultButtonStyle}"
                                                 HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusPurpleBackground}" CornerRadius="6" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource AppStatusPurpleBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE727;" FontSize="14" Foreground="{ThemeResource AppStatusPurpleBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
@@ -1155,7 +1307,7 @@
                                                 Style="{StaticResource DefaultButtonStyle}"
                                                 HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusInfoBackground}" CornerRadius="6" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource AppStatusInfoBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE8A5;" FontSize="14" Foreground="{ThemeResource AppStatusInfoBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
@@ -1171,7 +1323,7 @@
                                                 Style="{StaticResource DefaultButtonStyle}"
                                                 HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="6" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE839;" FontSize="14" Foreground="{ThemeResource AppStatusGoodBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
@@ -1187,7 +1339,7 @@
                                                 Style="{StaticResource DefaultButtonStyle}"
                                                 HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
                                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="6" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource AppStatusCyanBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
@@ -1234,7 +1386,7 @@
                                                      PlaceholderText="{Binding Source='Enter host (e.g. 8.8.8.8, google.com)...', Converter={StaticResource TranslationConverter}}"
                                                      Height="34"
                                                      FontSize="12"
-                                                     CornerRadius="6" />
+                                                     CornerRadius="{StaticResource ControlCornerRadius}" />
                                         </StackPanel>
 
                                         <!-- Port Scanner Ports Input -->
@@ -1244,7 +1396,7 @@
                                                      PlaceholderText="80,443,3389,8080"
                                                      Height="34"
                                                      FontSize="12"
-                                                     CornerRadius="6" />
+                                                     CornerRadius="{StaticResource ControlCornerRadius}" />
                                         </StackPanel>
 
                                         <!-- 4 Utility Buttons Grid -->
@@ -1258,28 +1410,28 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
 
-                                            <Button Grid.Row="0" Grid.Column="0" Click="OnPingClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="6">
+                                            <Button Grid.Row="0" Grid.Column="0" Click="OnPingClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xE8B7;" FontSize="11.5" Foreground="{ThemeResource AppStatusGoodBrush}" />
                                                     <TextBlock Text="{Binding Source='Ping Test', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </Button>
 
-                                            <Button Grid.Row="0" Grid.Column="1" Click="OnTraceClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="6">
+                                            <Button Grid.Row="0" Grid.Column="1" Click="OnTraceClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xE756;" FontSize="11.5" Foreground="{ThemeResource AppStatusPurpleBrush}" />
                                                     <TextBlock Text="Traceroute" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </Button>
 
-                                            <Button Grid.Row="1" Grid.Column="0" Click="OnDnsLookupClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="6">
+                                            <Button Grid.Row="1" Grid.Column="0" Click="OnDnsLookupClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xEC1B;" FontSize="11.5" Foreground="{ThemeResource AppStatusCyanBrush}" />
                                                     <TextBlock Text="DNS Lookup" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </Button>
 
-                                            <Button Grid.Row="1" Grid.Column="1" Click="OnPortScanClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="6">
+                                            <Button Grid.Row="1" Grid.Column="1" Click="OnPortScanClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xE71E;" FontSize="11.5" Foreground="{ThemeResource AppStatusWarningBrush}" />
                                                     <TextBlock Text="{Binding Source='Port Scan', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -1292,7 +1444,7 @@
                                                 Style="{StaticResource AccentButtonStyle}"
                                                 HorizontalAlignment="Stretch"
                                                 Height="38"
-                                                CornerRadius="6">
+                                                CornerRadius="{StaticResource ControlCornerRadius}">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <FontIcon Glyph="&#xE945;" FontSize="13" />
                                                 <TextBlock Text="{Binding Source='Smart Auto-Repair (5 Steps)', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
@@ -1327,10 +1479,10 @@
                                             </StackPanel>
 
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                                <Button Click="OnCopyConsoleClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="28" Height="28" Padding="10,0" CornerRadius="6" AutomationProperties.Name="Copy console log" ToolTipService.ToolTip="{Binding Source='Copy console log', Converter={StaticResource TranslationConverter}}">
+                                                <Button Click="OnCopyConsoleClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="28" Height="28" Padding="10,0" CornerRadius="{StaticResource ControlCornerRadius}" AutomationProperties.Name="Copy console log" ToolTipService.ToolTip="{Binding Source='Copy console log', Converter={StaticResource TranslationConverter}}">
                                                     <FontIcon Glyph="&#xE8C8;" FontSize="11" />
                                                 </Button>
-                                                <Button Click="OnClearConsoleClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="28" Height="28" Padding="10,0" CornerRadius="6" AutomationProperties.Name="Clear console" ToolTipService.ToolTip="{Binding Source='Clear console', Converter={StaticResource TranslationConverter}}">
+                                                <Button Click="OnClearConsoleClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="28" Height="28" Padding="10,0" CornerRadius="{StaticResource ControlCornerRadius}" AutomationProperties.Name="Clear console" ToolTipService.ToolTip="{Binding Source='Clear console', Converter={StaticResource TranslationConverter}}">
                                                     <FontIcon Glyph="&#xE74D;" FontSize="11" />
                                                 </Button>
                                             </StackPanel>

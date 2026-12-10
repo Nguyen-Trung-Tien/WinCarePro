@@ -280,12 +280,14 @@ public sealed partial class UninstallPage : Page
             var app = ViewModel.SelectedApp;
             var msgFormat = "Force Remove Confirm Message".T();
             var titleFormat = "Force Remove {0}".T();
-            var confirmed = await ResultDialogHelper.ShowConfirmAsync(
-                XamlRoot,
-                string.Format(msgFormat, app.DisplayName),
-                string.Format(titleFormat, app.DisplayName),
-                "Force Remove Now".T(),
-                "Cancel".T());
+            var dialogService = App.Services.GetRequiredService<WinCarePro.Services.Contracts.IDialogService>();
+            var confirmed = await dialogService.ShowConfirmModalAsync(new WinCarePro.Core.Models.ConfirmModalOptions(
+                Title: string.Format(titleFormat, app.DisplayName),
+                Message: string.Format(msgFormat, app.DisplayName),
+                ConfirmText: "Force Remove Now".T(),
+                CancelText: "Cancel".T(),
+                IsDanger: true,
+                BackupStatusText: "System restore point recommended".T()));
 
             if (!confirmed) return;
 
@@ -306,12 +308,13 @@ public sealed partial class UninstallPage : Page
 
         var msgFormat = "Batch Uninstall Confirm Message".T();
         var titleFormat = "Batch Uninstall ({0} Apps)".T();
-        var confirmed = await ResultDialogHelper.ShowConfirmAsync(
-            XamlRoot,
-            string.Format(msgFormat, count),
-            string.Format(titleFormat, count),
-            "Uninstall Selected".T(),
-            "Cancel".T());
+        var dialogService = App.Services.GetRequiredService<WinCarePro.Services.Contracts.IDialogService>();
+        var confirmed = await dialogService.ShowConfirmModalAsync(new WinCarePro.Core.Models.ConfirmModalOptions(
+            Title: string.Format(titleFormat, count),
+            Message: string.Format(msgFormat, count),
+            ConfirmText: "Uninstall Selected".T(),
+            CancelText: "Cancel".T(),
+            IsDanger: true));
 
         if (confirmed)
         {
@@ -327,12 +330,13 @@ public sealed partial class UninstallPage : Page
 
         var msgFormat = "Batch Force Remove Confirm Message".T();
         var titleFormat = "Force Remove ({0} Apps)".T();
-        var confirmed = await ResultDialogHelper.ShowConfirmAsync(
-            XamlRoot,
-            string.Format(msgFormat, count),
-            string.Format(titleFormat, count),
-            "Force Remove All Selected".T(),
-            "Cancel".T());
+        var dialogService = App.Services.GetRequiredService<WinCarePro.Services.Contracts.IDialogService>();
+        var confirmed = await dialogService.ShowConfirmModalAsync(new WinCarePro.Core.Models.ConfirmModalOptions(
+            Title: string.Format(titleFormat, count),
+            Message: string.Format(msgFormat, count),
+            ConfirmText: "Force Remove All Selected".T(),
+            CancelText: "Cancel".T(),
+            IsDanger: true));
 
         if (confirmed)
         {

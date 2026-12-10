@@ -179,7 +179,7 @@
                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
 
                         <!-- Channel info pill -->
-                        <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="6" Padding="8,2" HorizontalAlignment="Left" Margin="0,2,0,0">
+                        <Border Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,2" HorizontalAlignment="Left" Margin="0,2,0,0">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE753;" FontSize="11.5" Foreground="{StaticResource PrimaryAccentBrush}"/>
                                 <TextBlock Text="{x:Bind ViewModel.ActiveEngineName, Mode=OneWay}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -215,13 +215,13 @@
 
                         <!-- Hardware Driver Backup & Restore Shortcut Buttons -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                            <Button Style="{StaticResource StandardSecondaryButtonStyle}" Padding="8,3" CornerRadius="6" FontSize="10.5" FontWeight="SemiBold" Click="OnBackupDriversClick" ToolTipService.ToolTip="Backup Installed Hardware Drivers" AutomationProperties.Name="Backup Drivers">
+                            <Button Style="{StaticResource StandardSecondaryButtonStyle}" Padding="8,3" CornerRadius="{StaticResource ControlCornerRadius}" FontSize="10.5" FontWeight="SemiBold" Click="OnBackupDriversClick" ToolTipService.ToolTip="Backup Installed Hardware Drivers" AutomationProperties.Name="Backup Drivers">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon Glyph="&#xE74E;" FontSize="10" Foreground="{ThemeResource AppStatusInfoBrush}"/>
                                     <TextBlock Text="Backup Drivers"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource StandardSecondaryButtonStyle}" Padding="8,3" CornerRadius="6" FontSize="10.5" FontWeight="SemiBold" Click="OnRestoreDriversClick" ToolTipService.ToolTip="Restore Drivers from Backup" AutomationProperties.Name="Restore Drivers">
+                            <Button Style="{StaticResource StandardSecondaryButtonStyle}" Padding="8,3" CornerRadius="{StaticResource ControlCornerRadius}" FontSize="10.5" FontWeight="SemiBold" Click="OnRestoreDriversClick" ToolTipService.ToolTip="Restore Drivers from Backup" AutomationProperties.Name="Restore Drivers">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <FontIcon Glyph="&#xE777;" FontSize="10" Foreground="{ThemeResource AppStatusWarningBrush}"/>
                                     <TextBlock Text="Restore"/>
@@ -365,7 +365,7 @@
                                        AutomationProperties.LiveSetting="Polite"/>
 
                             <!-- Phase Badge (Downloading / Verifying / Installing) -->
-                            <Border Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{StaticResource PrimaryAccentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2" VerticalAlignment="Center">
+                            <Border Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{StaticResource PrimaryAccentBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="8,2" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <FontIcon Glyph="&#xE896;" FontSize="10" Foreground="{StaticResource PrimaryAccentBrush}"/>
                                     <TextBlock Text="{x:Bind ViewModel.CurrentPhase, Mode=OneWay}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}"
@@ -375,7 +375,7 @@
                         </StackPanel>
 
                         <!-- Cancel Button -->
-                        <Button Grid.Column="1" Click="OnCancelClick" Visibility="{x:Bind ViewModel.CanCancel, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource DefaultButtonStyle}" Background="{ThemeResource AppStatusDangerBackground}" BorderBrush="{ThemeResource AppStatusDangerBorder}" BorderThickness="1" Foreground="{ThemeResource AppStatusDangerBrush}" Padding="12,5" CornerRadius="6" FontSize="11.5" FontWeight="Bold"
+                        <Button Grid.Column="1" Click="OnCancelClick" Visibility="{x:Bind ViewModel.CanCancel, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" Style="{StaticResource DefaultButtonStyle}" Background="{ThemeResource AppStatusDangerBackground}" BorderBrush="{ThemeResource AppStatusDangerBorder}" BorderThickness="1" Foreground="{ThemeResource AppStatusDangerBrush}" Padding="12,5" CornerRadius="{StaticResource ControlCornerRadius}" FontSize="11.5" FontWeight="Bold"
                                 AutomationProperties.Name="Cancel Update" AutomationProperties.HelpText="Cancels the active package update.">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE711;" FontSize="11" Foreground="{ThemeResource AppStatusDangerBrush}"/>
@@ -508,7 +508,7 @@
                                                     </Border>
 
                                                     <!-- Up to Date Badge (Completed state) -->
-                                                    <Border Visibility="{x:Bind IsCompleted, Mode=OneWay}" Background="{ThemeResource AppStatusGoodBackground}" BorderBrush="{ThemeResource AppStatusGoodBorder}" BorderThickness="1" Padding="6,1" CornerRadius="4" VerticalAlignment="Center">
+                                                    <Border Visibility="{x:Bind IsCompleted, Mode=OneWay}" Background="{ThemeResource AppStatusGoodBackground}" BorderBrush="{ThemeResource AppStatusGoodBorder}" BorderThickness="1" Padding="6,1" CornerRadius="{StaticResource ControlCornerRadius}" VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                                             <FontIcon Glyph="&#xE73E;" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource AppStatusGoodBrush}"/>
                                                             <TextBlock Text="Up to Date" FontSize="9" FontWeight="Bold" Foreground="{ThemeResource AppStatusGoodBrush}"/>
@@ -522,7 +522,7 @@
 
                                             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,1,0,0">
                                                 <TextBlock Text="{x:Bind Id}" FontSize="10" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextTrimming="CharacterEllipsis" MaxWidth="200"/>
-                                                <Border Background="{ThemeResource SystemControlBackgroundBaseLowBrush}" Padding="4,1" CornerRadius="4" VerticalAlignment="Center">
+                                                <Border Background="{ThemeResource SystemControlBackgroundBaseLowBrush}" Padding="4,1" CornerRadius="{StaticResource ControlCornerRadius}" VerticalAlignment="Center">
                                                     <TextBlock Text="{x:Bind Source}" FontSize="8.5" FontWeight="SemiBold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                                 </Border>
                                             </StackPanel>
@@ -530,11 +530,11 @@
 
                                     <!-- Version Comparison Pill -->
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,10,0">
-                                        <Border Background="{ThemeResource SystemControlBackgroundBaseLowBrush}" Padding="7,3" CornerRadius="6">
+                                        <Border Background="{ThemeResource SystemControlBackgroundBaseLowBrush}" Padding="7,3" CornerRadius="{StaticResource CardCornerRadius}">
                                             <TextBlock Text="{x:Bind CurrentInstalledVersionDisplay, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
                                         </Border>
                                         <FontIcon Glyph="&#xE72A;" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
-                                        <Border Background="{x:Bind StatusBgColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderBrush="{x:Bind StatusBorderColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderThickness="1" Padding="7,3" CornerRadius="6">
+                                        <Border Background="{x:Bind StatusBgColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderBrush="{x:Bind StatusBorderColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" BorderThickness="1" Padding="7,3" CornerRadius="{StaticResource CardCornerRadius}">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
                                                 <TextBlock Text="{x:Bind AvailableVersion}" FontSize="11" FontWeight="Bold" Foreground="{x:Bind StatusForegroundColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}"/>
                                                 <FontIcon Glyph="{x:Bind StatusIconGlyph, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{x:Bind StatusForegroundColorHex, Converter={StaticResource HexToBrushConverter}, Mode=OneWay}" VerticalAlignment="Center"/>

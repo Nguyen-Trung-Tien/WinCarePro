@@ -144,6 +144,7 @@ public partial class App : Application
         services.AddSingleton<Engines.HardwareDriverEngine>();
         services.AddSingleton<Engines.ProcessService>();
         services.AddSingleton<Engines.NetworkEngine>();
+        services.AddSingleton<Core.Contracts.ISpeedTestEngine, Engines.SpeedTestEngine>();
         services.AddSingleton<Engines.SystemEngine>();
         services.AddSingleton<Engines.UninstallEngine>();
         services.AddSingleton<Engines.DiskAnalyzerEngine>();

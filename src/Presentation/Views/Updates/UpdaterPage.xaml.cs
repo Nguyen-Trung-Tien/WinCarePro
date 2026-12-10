@@ -305,19 +305,18 @@ public sealed partial class UpdaterPage : Page
 
     private async void OnBackupDriversClick(object sender, RoutedEventArgs e)
     {
+        var dialogService = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<WinCarePro.Services.Contracts.IDialogService>(App.Services);
         var result = await ViewModel.BackupDriversAsync();
         if (result.Success)
         {
-            await ResultDialogHelper.ShowSuccessAsync(
-                this.XamlRoot,
-                "Driver Backup Completed",
-                result.Message,
-                detailLog: $"Saved Location:\n{result.BackupPath}");
+            await dialogService.ShowSuccessModalAsync(new WinCarePro.Core.Models.SuccessModalOptions(
+                Title: "Driver Backup Completed",
+                Message: result.Message,
+                DetailLog: $"Saved Location:\n{result.BackupPath}"));
         }
         else
         {
-            await ResultDialogHelper.ShowWarningAsync(
-                this.XamlRoot,
+            await dialogService.ShowWarningAsync(
                 "Driver Backup Alert",
                 result.Message);
         }
@@ -329,10 +328,10 @@ public sealed partial class UpdaterPage : Page
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "WinCarePro_DriverBackups");
 
+        var dialogService = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<WinCarePro.Services.Contracts.IDialogService>(App.Services);
         if (!System.IO.Directory.Exists(defaultDir))
         {
-            await ResultDialogHelper.ShowWarningAsync(
-                this.XamlRoot,
+            await dialogService.ShowWarningAsync(
                 "Restore Drivers",
                 "No driver backup directory found at default location:\n" + defaultDir);
             return;
@@ -357,17 +356,16 @@ public sealed partial class UpdaterPage : Page
             var result = await ViewModel.RestoreDriversAsync(targetDir);
             if (result.Success)
             {
-                await ResultDialogHelper.ShowSuccessAsync(
-                    this.XamlRoot,
-                    "Restore Complete",
-                    result.Message);
+                await dialogService.ShowSuccessModalAsync(new WinCarePro.Core.Models.SuccessModalOptions(
+                    Title: "Restore Complete",
+                    Message: result.Message));
             }
             else
             {
-                await ResultDialogHelper.ShowErrorAsync(
-                    this.XamlRoot,
-                    "Restore Result",
-                    result.Message);
+                await dialogService.ShowAlertModalAsync(new WinCarePro.Core.Models.AlertModalOptions(
+                    Title: "Restore Result",
+                    Message: result.Message,
+                    ErrorCode: "DRV_RESTORE_FAILED"));
             }
         }
     }

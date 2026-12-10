@@ -20,8 +20,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Custom Title Bar Grid — v3.0 Nova -->
-        <Grid x:Name="TitleBarGrid" Grid.Row="0" Height="56" Background="Transparent" Canvas.ZIndex="10">
+        <!-- Custom Title Bar Grid — Fluent 2.0 Native 40px -->
+        <Grid x:Name="TitleBarGrid" Grid.Row="0" Height="40" Background="Transparent" Canvas.ZIndex="10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />  <!-- Logo & Brand -->
                 <ColumnDefinition Width="*" />     <!-- Drag Area & Search -->
@@ -31,25 +31,21 @@
             <!-- Drag Area Canvas (Acts as window drag region) -->
             <Grid x:Name="AppTitleDragArea" Grid.ColumnSpan="3" Background="Transparent" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" />
 
-            <!-- Brand (Left) — Hidden per minimalist titlebar layout -->
-            <StackPanel Grid.Column="0" Visibility="Collapsed" Orientation="Horizontal" Padding="16,0,8,0" VerticalAlignment="Center" Spacing="8" Canvas.ZIndex="10">
-                <Grid Width="26" Height="26" VerticalAlignment="Center">
-                    <Border CornerRadius="8" Background="{StaticResource PrimaryAccentGradient}" Padding="3">
-                        <Image Source="ms-appx:///Assets/Square150x150Logo.scale-200.png" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" Stretch="Uniform"/>
-                    </Border>
-                </Grid>
-                <TextBlock Text="WinCare Pro" FontFamily="Segoe UI Variable Display" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <Border Visibility="Collapsed" Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{ThemeResource PrimaryAccentBrush}" BorderThickness="1" CornerRadius="4" Padding="6,1.5" VerticalAlignment="Center">
+            <!-- Brand (Left): 20x20 Logo + App Name -->
+            <StackPanel Grid.Column="0" Visibility="Visible" Orientation="Horizontal" Padding="14,0,8,0" VerticalAlignment="Center" Spacing="8" Canvas.ZIndex="10">
+                <controls:WinCareLogoIcon Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                <TextBlock Text="WinCare Pro" FontFamily="{StaticResource FluentFontFamily}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Border Visibility="Collapsed" Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{ThemeResource PrimaryAccentBrush}" BorderThickness="{StaticResource HairlineBorderThickness}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="6,1.5" VerticalAlignment="Center">
                     <TextBlock x:Name="AppTitleVersionBadge" Text="v7.0.0" FontSize="9" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular"/>
                 </Border>
             </StackPanel>
 
-            <!-- Search (Center) — Floating Spotlight Command Capsule -->
-            <Grid Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" MaxWidth="460" Margin="16,0" Height="34" Canvas.ZIndex="10">
+            <!-- Search (Center) — Command Palette (Ctrl+K) -->
+            <Grid Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" MaxWidth="380" Margin="16,0" Height="30" Canvas.ZIndex="10">
                 <AutoSuggestBox x:Name="SearchBox"
                                 PlaceholderText="Search tools, diagnostics, settings... (Ctrl + K)"
                                 QueryIcon="Find"
-                                CornerRadius="6"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Center"
                                 QuerySubmitted="OnSearchQuerySubmitted"
@@ -78,12 +74,12 @@
                 <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                         BorderThickness="1"
-                        CornerRadius="6"
+                        CornerRadius="{StaticResource CardCornerRadius}"
                         Padding="3,2">
                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                         <!-- Telemetry Chips Subgroup -->
-                        <Button x:Name="CpuChipButton" Visibility="Visible" Style="{StaticResource TelemetryChipButtonStyle}" CornerRadius="4" Click="OnCpuChipClick" ToolTipService.ToolTip="CPU Usage Monitor — Click to view Dashboard performance" AutomationProperties.Name="CPU Usage Monitor" AutomationProperties.HelpText="Click to view real-time CPU diagnostics and telemetry on the Dashboard.">
-                            <Border Background="{ThemeResource AppCpuChipBg}" BorderBrush="{ThemeResource AppCpuChipBorder}" BorderThickness="1" CornerRadius="4" Padding="7,2.5">
+                        <Button x:Name="CpuChipButton" Visibility="Visible" Style="{StaticResource TelemetryChipButtonStyle}" CornerRadius="{StaticResource ControlCornerRadius}" Click="OnCpuChipClick" ToolTipService.ToolTip="CPU Usage Monitor — Click to view Dashboard performance" AutomationProperties.Name="CPU Usage Monitor" AutomationProperties.HelpText="Click to view real-time CPU diagnostics and telemetry on the Dashboard.">
+                            <Border Background="{ThemeResource AppCpuChipBg}" BorderBrush="{ThemeResource AppCpuChipBorder}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="7,2.5">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Ellipse Width="6" Height="6" Fill="{ThemeResource AppCpuChipFg}" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="CpuChipText" Text="CPU" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource AppCpuChipFg}" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular" AutomationProperties.LiveSetting="Polite"/>
@@ -91,8 +87,8 @@
                             </Border>
                         </Button>
 
-                        <Button x:Name="RamChipButton" Visibility="Visible" Style="{StaticResource TelemetryChipButtonStyle}" CornerRadius="4" Click="OnRamChipClick" ToolTipService.ToolTip="RAM Usage Monitor — Click to view Dashboard memory metrics" AutomationProperties.Name="RAM Usage Monitor" AutomationProperties.HelpText="Click to view real-time memory metrics on the Dashboard.">
-                            <Border Background="{ThemeResource AppRamChipBg}" BorderBrush="{ThemeResource AppRamChipBorder}" BorderThickness="1" CornerRadius="4" Padding="7,2.5">
+                        <Button x:Name="RamChipButton" Visibility="Visible" Style="{StaticResource TelemetryChipButtonStyle}" CornerRadius="{StaticResource ControlCornerRadius}" Click="OnRamChipClick" ToolTipService.ToolTip="RAM Usage Monitor — Click to view Dashboard memory metrics" AutomationProperties.Name="RAM Usage Monitor" AutomationProperties.HelpText="Click to view real-time memory metrics on the Dashboard.">
+                            <Border Background="{ThemeResource AppRamChipBg}" BorderBrush="{ThemeResource AppRamChipBorder}" BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="7,2.5">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Ellipse Width="6" Height="6" Fill="{ThemeResource AppRamChipFg}" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="RamChipText" Text="RAM" FontSize="11.5" FontWeight="Bold" Foreground="{ThemeResource AppRamChipFg}" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display" Typography.NumeralAlignment="Tabular" AutomationProperties.LiveSetting="Polite"/>
@@ -113,20 +109,30 @@
                         <Button x:Name="BackgroundJobPill"
                                 Visibility="Collapsed"
                                 Style="{StaticResource TelemetryChipButtonStyle}"
-                                CornerRadius="4"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
                                 Click="NotificationButton_Click"
                                 ToolTipService.ToolTip="Active background task"
                                 AutomationProperties.Name="Background job status">
                             <Border Background="{ThemeResource AuraBadgeInfoBg}"
                                     BorderBrush="{ThemeResource AuraBadgeInfoBorder}"
                                     BorderThickness="1"
-                                    CornerRadius="4"
+                                    CornerRadius="{StaticResource ControlCornerRadius}"
                                     Padding="7,2.5">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ProgressRing Width="10" Height="10" IsActive="True" Foreground="{ThemeResource AuraBadgeInfoFg}" />
                                     <TextBlock x:Name="BackgroundJobPillText" Text="Working..." FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource AuraBadgeInfoFg}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
+                        </Button>
+
+                        <!-- Desktop HUD Toggle -->
+                        <Button x:Name="HudToggleButton" Style="{StaticResource DateTimeFlyoutCalendarButtonStyle}" Width="28" Height="28" CornerRadius="{StaticResource ControlCornerRadius}" Padding="0" Click="HudToggleButton_Click" ToolTipService.ToolTip="Desktop HUD" AutomationProperties.Name="Toggle Desktop HUD">
+                            <FontIcon Glyph="&#xE7F4;" FontSize="12.5" />
+                        </Button>
+
+                        <!-- Dark / Light Theme Toggle -->
+                        <Button x:Name="TitleThemeToggleButton" Style="{StaticResource DateTimeFlyoutCalendarButtonStyle}" Width="28" Height="28" CornerRadius="{StaticResource ControlCornerRadius}" Padding="0" Click="ThemeButton_Click" ToolTipService.ToolTip="Toggle Dark / Light Theme" AutomationProperties.Name="Toggle Theme">
+                            <FontIcon Glyph="&#xE708;" FontSize="12.5" />
                         </Button>
 
                         <!-- Notifications with Badge -->
@@ -278,6 +284,18 @@
                                         Grid.RowSpan="2"
                                         Canvas.ZIndex="90"
                                         CommandExecuted="OnCommandPaletteExecuted" />
+
+        <!-- Phase 7: Global ToastBanner / InfoBar -->
+        <InfoBar x:Name="GlobalToastInfoBar"
+                 Grid.Row="1"
+                 Canvas.ZIndex="95"
+                 HorizontalAlignment="Right"
+                 VerticalAlignment="Bottom"
+                 Margin="24"
+                 MaxWidth="420"
+                 CornerRadius="{StaticResource ControlCornerRadius}"
+                 IsOpen="False"
+                 IsClosable="True" />
     </Grid>
 </Window>
 

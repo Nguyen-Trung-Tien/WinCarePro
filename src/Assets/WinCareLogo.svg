@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="wcShieldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0072FF"/>
+      <stop offset="100%" stop-color="#00C6FF"/>
+    </linearGradient>
+  </defs>
+  <!-- Crisp geometric shield -->
+  <path d="M32 4 L54 13 C55.2 13.5 56 14.7 56 16 V31 C56 44.8 45.8 55.4 32 60 C18.2 55.4 8 44.8 8 31 V16 C8 14.7 8.8 13.5 10 13 Z" fill="url(#wcShieldGrad)"/>
+  <!-- Inner subtle rim -->
+  <path d="M32 7.5 L51 15.3 V31 C51 42.6 42.7 51.6 32 55.8 C21.3 51.6 13 42.6 13 31 V15.3 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- System health pulse + core -->
+  <path d="M16 33 H23.5 L27.5 22 L33.5 42 L38 28.5 L41.5 33 H48" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

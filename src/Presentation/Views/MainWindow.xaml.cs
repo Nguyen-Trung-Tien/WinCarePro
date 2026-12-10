@@ -120,6 +120,42 @@ public sealed partial class MainWindow : Window
             });
         });
 
+        Microsoft.UI.Dispatching.DispatcherQueueTimer? toastTimer = null;
+        CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger.Default.Register<WinCarePro.Core.Models.ToastNotificationMessage>(this, (r, msg) =>
+        {
+            DispatcherQueue?.TryEnqueue(() =>
+            {
+                if (GlobalToastInfoBar == null) return;
+                GlobalToastInfoBar.Title = msg.Title;
+                GlobalToastInfoBar.Message = msg.Message;
+                GlobalToastInfoBar.Severity = msg.Severity switch
+                {
+                    WinCarePro.Core.Models.ToastSeverity.Success => InfoBarSeverity.Success,
+                    WinCarePro.Core.Models.ToastSeverity.Warning => InfoBarSeverity.Warning,
+                    WinCarePro.Core.Models.ToastSeverity.Error => InfoBarSeverity.Error,
+                    _ => InfoBarSeverity.Informational
+                };
+                GlobalToastInfoBar.IsOpen = true;
+
+                toastTimer ??= DispatcherQueue.CreateTimer();
+                toastTimer.Stop();
+                toastTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1500, msg.DurationMs));
+                toastTimer.IsRepeating = false;
+                toastTimer.Tick -= OnToastTimerTick;
+                toastTimer.Tick += OnToastTimerTick;
+                toastTimer.Start();
+            });
+        });
+
+        void OnToastTimerTick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+        {
+            sender.Stop();
+            if (GlobalToastInfoBar != null)
+            {
+                GlobalToastInfoBar.IsOpen = false;
+            }
+        }
+
         // Extends page content into the top caption bar
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleDragArea);
@@ -578,6 +614,8 @@ public sealed partial class MainWindow : Window
     private ulong _hudPrevUserTime;
     private bool _hudHasPrevTimes = false;
     private WinCarePro.Views.DesktopHudWindow? _desktopHudWindow;
+
+    private void HudToggleButton_Click(object sender, RoutedEventArgs e) => ToggleDesktopHud();
 
     public void ToggleDesktopHud()
     {

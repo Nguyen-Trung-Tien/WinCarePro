@@ -71,8 +71,9 @@ public static class UiLoadingHelper
                 progressRing.Visibility = Visibility.Visible;
                 progressRing.IsActive = true;
             }
-            if (fontIcon != null) fontIcon.Visibility = Visibility.Collapsed;
-            if (textBlock != null) textBlock.Text = loadingText.T();
+            // Hide content via Opacity = 0 instead of Visibility.Collapsed so button layout never jumps
+            if (fontIcon != null) fontIcon.Opacity = 0;
+            if (textBlock != null) textBlock.Opacity = 0;
         });
 
         var stopwatch = Stopwatch.StartNew();
@@ -96,23 +97,18 @@ public static class UiLoadingHelper
                     progressRing.IsActive = false;
                     progressRing.Visibility = Visibility.Collapsed;
                 }
-                if (fontIcon != null) fontIcon.Visibility = Visibility.Visible;
-                if (textBlock != null) textBlock.Text = originalText.T();
+                if (fontIcon != null) fontIcon.Opacity = 1;
+                if (textBlock != null)
+                {
+                    textBlock.Text = originalText.T();
+                    textBlock.Opacity = 1;
+                }
                 if (button != null)
                 {
                     button.MinWidth = originalMinWidth;
                     if (restoreIsEnabled)
                     {
                         button.IsEnabled = true;
-                    }
-                    // Tactile success pop micro-interaction
-                    try
-                    {
-                        FluidAnimationHelper.ApplyGlowSparkBurst(button, 1.035f, 280);
-                    }
-                    catch
-                    {
-                        // Fallback gracefully on headless or unsupported composition contexts
                     }
                 }
             });

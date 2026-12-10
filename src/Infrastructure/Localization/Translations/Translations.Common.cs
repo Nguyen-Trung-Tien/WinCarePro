@@ -842,5 +842,17 @@ public partial class TranslationManager
         if (en != null) en["Stops Microsoft from using diagnostic data for personalized tips and ads."] = "Stops Microsoft from using diagnostic data for personalized tips and ads.";
         vi["Settings & Audit Logs"] = "Cài đặt & Nhật ký";
         if (en != null) en["Settings & Audit Logs"] = "Settings & Audit Logs";
+        vi["Copy"] = "Sao chép";
+        if (en != null) en["Copy"] = "Copy";
+        vi["Copied"] = "Đã sao chép";
+        if (en != null) en["Copied"] = "Copied";
+        vi["Retry"] = "Thử lại";
+        if (en != null) en["Retry"] = "Retry";
+        vi["Close"] = "Đóng";
+        if (en != null) en["Close"] = "Close";
+        vi["Run as Administrator"] = "Chạy với quyền Administrator";
+        if (en != null) en["Run as Administrator"] = "Run as Administrator";
+        vi["System restore point recommended"] = "Khuyến nghị tạo điểm khôi phục hệ thống";
+        if (en != null) en["System restore point recommended"] = "System restore point recommended";
     }
 }

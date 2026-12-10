@@ -38,7 +38,9 @@ public static class AuraModalHelper
             DefaultButton = !string.IsNullOrEmpty(primaryButtonText) ? ContentDialogButton.Primary : ContentDialogButton.Close,
             XamlRoot = xamlRoot,
             RequestedTheme = theme,
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = Application.Current.Resources.TryGetValue("ModalCornerRadius", out var cr) && cr is CornerRadius modalCr
+                ? modalCr
+                : new CornerRadius(14),
             BorderThickness = new Thickness(1)
         };
 

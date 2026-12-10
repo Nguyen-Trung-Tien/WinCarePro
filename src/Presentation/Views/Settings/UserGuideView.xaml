@@ -23,7 +23,7 @@
                                 <FontIcon Glyph="&#xE82D;" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock Text="{Binding Source='Feature Guide &amp; System Manual', Converter={StaticResource TranslationConverter}}" Style="{StaticResource PageHeaderTitleStyle}" VerticalAlignment="Center" FontSize="20"/>
-                            <Border Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{StaticResource PrimaryAccentBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="7,2" VerticalAlignment="Center">
+                            <Border Background="{StaticResource PrimaryAccentLightBrush}" BorderBrush="{StaticResource PrimaryAccentBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="7,2" VerticalAlignment="Center">
                                 <TextBlock Text="Polaris v6" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}"/>
                             </Border>
                         </StackPanel>
@@ -65,31 +65,31 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Button x:Name="FilterBtnAll" Grid.Column="0" Click="OnCategoryFilterClick" Tag="All" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="6" ToolTipService.ToolTip="View all 8 module guides">
+                        <Button x:Name="FilterBtnAll" Grid.Column="0" Click="OnCategoryFilterClick" Tag="All" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="{StaticResource ControlCornerRadius}" ToolTipService.ToolTip="View all 8 module guides">
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
                                 <FontIcon Glyph="&#xE80F;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="All Modules" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="FilterBtnCare" Grid.Column="1" Click="OnCategoryFilterClick" Tag="Care" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="6" ToolTipService.ToolTip="System Care &amp; Clean">
+                        <Button x:Name="FilterBtnCare" Grid.Column="1" Click="OnCategoryFilterClick" Tag="Care" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="{StaticResource ControlCornerRadius}" ToolTipService.ToolTip="System Care &amp; Clean">
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
                                 <FontIcon Glyph="&#xEA99;" FontSize="11" Foreground="Orange"/>
                                 <TextBlock Text="Care" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="FilterBtnTuning" Grid.Column="2" Click="OnCategoryFilterClick" Tag="Tuning" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="6" ToolTipService.ToolTip="Network &amp; Software Updates">
+                        <Button x:Name="FilterBtnTuning" Grid.Column="2" Click="OnCategoryFilterClick" Tag="Tuning" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="{StaticResource ControlCornerRadius}" ToolTipService.ToolTip="Network &amp; Software Updates">
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
                                 <FontIcon Glyph="&#xE7FC;" FontSize="11" Foreground="{ThemeResource AuraAccentWarningBrush}"/>
                                 <TextBlock Text="Tuning" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="FilterBtnSecurity" Grid.Column="3" Click="OnCategoryFilterClick" Tag="Security" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="6" ToolTipService.ToolTip="Windows Repair &amp; Safety">
+                        <Button x:Name="FilterBtnSecurity" Grid.Column="3" Click="OnCategoryFilterClick" Tag="Security" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="{StaticResource ControlCornerRadius}" ToolTipService.ToolTip="Windows Repair &amp; Safety">
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
                                 <FontIcon Glyph="&#xE90F;" FontSize="11" Foreground="Teal"/>
                                 <TextBlock Text="Security" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Button>
-                        <Button x:Name="FilterBtnSystem" Grid.Column="4" Click="OnCategoryFilterClick" Tag="System" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="6" ToolTipService.ToolTip="App Management, Logs &amp; Settings">
+                        <Button x:Name="FilterBtnSystem" Grid.Column="4" Click="OnCategoryFilterClick" Tag="System" Style="{StaticResource StandardSecondaryButtonStyle}" Height="32" HorizontalAlignment="Stretch" Padding="2,0" CornerRadius="{StaticResource ControlCornerRadius}" ToolTipService.ToolTip="App Management, Logs &amp; Settings">
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
                                 <FontIcon Glyph="&#xE713;" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}"/>
                                 <TextBlock Text="System" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
@@ -134,7 +134,7 @@
                             <TextBlock Text="1. Dashboard &amp; System Health Monitor" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="Live Telemetry • Quick RAM Boost • Kernel Diagnostics" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Dashboard" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Dashboard" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="{StaticResource ControlCornerRadius}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8A7;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="Launch Module" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
@@ -166,7 +166,7 @@
                             <TextBlock Text="2. System Cleaner &amp; Junk Debris" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="Temp Cache • Browser Cache • Locking App Guard • CSV Export" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Cleaner" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Cleaner" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="{StaticResource ControlCornerRadius}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8A7;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="Launch Module" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
@@ -198,7 +198,7 @@
                             <TextBlock Text="3. App Manager &amp; Leftovers Purge" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="Batch Uninstall • Leftover File &amp; Registry Sweeper • Bloatware Removal" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Uninstall" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Uninstall" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="{StaticResource ControlCornerRadius}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8A7;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="Launch Module" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
@@ -230,7 +230,7 @@
                             <TextBlock Text="4. Software Updater &amp; Driver Backup" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="Silent App Updates • Winget Integration • Driver Backup &amp; Restore" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Updater" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Updater" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="{StaticResource ControlCornerRadius}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8A7;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="Launch Module" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
@@ -262,7 +262,7 @@
                             <TextBlock Text="5. Network Center &amp; Speed Diagnostics" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="Bandwidth Speed Test • Secure DNS &amp; DoH • Winsock Rescue" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Network" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Network" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="{StaticResource ControlCornerRadius}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8A7;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="Launch Module" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
@@ -294,7 +294,7 @@
                             <TextBlock Text="6. System Repair Center" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="SFC Integrity Check • DISM Health Restore • Windows Update Auto-Fix" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Repair" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Repair" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="{StaticResource ControlCornerRadius}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8A7;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="Launch Module" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
@@ -326,7 +326,7 @@
                             <TextBlock Text="7. Notifications &amp; Activity Logs" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="System Alerts • SQLite Audit History • Log Export" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="notification" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="notification" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="{StaticResource ControlCornerRadius}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8A7;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="Launch Module" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
@@ -358,7 +358,7 @@
                             <TextBlock Text="8. Settings, Backups &amp; Maintenance" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                             <TextBlock Text="Theme &amp; Language • App Updates • Database Maintenance" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Settings:0" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="6">
+                        <Button Grid.Column="2" Click="OnLaunchModuleClick" Tag="Settings:0" Style="{StaticResource VibrantPrimaryButtonStyle}" Height="32" Padding="12,0" CornerRadius="{StaticResource ControlCornerRadius}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8A7;" FontSize="11" Foreground="White"/>
                                 <TextBlock Text="Launch Module" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>

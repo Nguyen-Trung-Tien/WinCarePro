@@ -11,10 +11,10 @@
         <!-- ==================== DARK MODE (MICA ALT NATIVE) ==================== -->
         <ResourceDictionary x:Key="Default">
             <!-- Surface Layer 1 Tokens (#161922 Obsidian Card Background) -->
-            <SolidColorBrush x:Key="V6SurfaceCardBackground" Color="#E6161922" />
-            <SolidColorBrush x:Key="V6SurfaceCardHover" Color="#F21C202C" />
-            <SolidColorBrush x:Key="V6SurfaceCardBorder" Color="#25FFFFFF" />
-            <SolidColorBrush x:Key="V6SubtleBorder" Color="#15FFFFFF" />
+            <SolidColorBrush x:Key="V6SurfaceCardBackground" Color="#FF1C1F26" />
+            <SolidColorBrush x:Key="V6SurfaceCardHover" Color="#FF232730" />
+            <SolidColorBrush x:Key="V6SurfaceCardBorder" Color="#18FFFFFF" />
+            <SolidColorBrush x:Key="V6SubtleBorder" Color="#12FFFFFF" />
 
             <!-- Semantic Flat Badges (Flat, Zero-Glow) -->
             <SolidColorBrush x:Key="V6BadgeGoodBg" Color="#1810B981" />
@@ -112,10 +112,10 @@
         <!-- ==================== LIGHT MODE (MICA ALT NATIVE) ==================== -->
         <ResourceDictionary x:Key="Light">
             <!-- Surface Layer 1 Tokens -->
-            <SolidColorBrush x:Key="V6SurfaceCardBackground" Color="#F8FFFFFF" />
-            <SolidColorBrush x:Key="V6SurfaceCardHover" Color="#FFF1F5F9" />
-            <SolidColorBrush x:Key="V6SurfaceCardBorder" Color="#0F000000" />
-            <SolidColorBrush x:Key="V6SubtleBorder" Color="#08000000" />
+            <SolidColorBrush x:Key="V6SurfaceCardBackground" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="V6SurfaceCardHover" Color="#FFF7F9FC" />
+            <SolidColorBrush x:Key="V6SurfaceCardBorder" Color="#14000000" />
+            <SolidColorBrush x:Key="V6SubtleBorder" Color="#0D000000" />
 
             <!-- Semantic Flat Badges (Flat, Zero-Glow) -->
             <SolidColorBrush x:Key="V6BadgeGoodBg" Color="#18059669" />
@@ -301,6 +301,8 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
+    <!-- SSOT tokens (ControlCornerRadius, CardCornerRadius, ModalCornerRadius, HairlineBorderThickness) are defined in DesignTokens.xaml -->
+
     <!-- ========================================================================= -->
     <!-- BASE STYLES: FLAT SURFACE CARDS (LAYER 1)                                -->
     <!-- ========================================================================= -->
@@ -309,8 +311,8 @@
     <Style x:Key="V6FlatCardStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource V6SurfaceCardBackground}" />
         <Setter Property="BorderBrush" Value="{ThemeResource V6SurfaceCardBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="Padding" Value="16" />
     </Style>
 
@@ -401,11 +403,12 @@
     </Style>
 
     <!-- ========================================================================= -->
-    <!-- PRAGMATIC BUTTONS (4px CORNER RADIUS, FAST 100ms FEEDBACK)                -->
+    <!-- PRAGMATIC BUTTONS (8px SSOT CORNER RADIUS, FAST 100ms FEEDBACK)           -->
     <!-- ========================================================================= -->
 
     <Style x:Key="V6PrimaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
         <Setter Property="Height" Value="32" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
@@ -414,7 +417,8 @@
     </Style>
 
     <Style x:Key="V6SecondaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
         <Setter Property="Height" Value="32" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
@@ -429,8 +433,8 @@
     <Style x:Key="V6StatusBadgeGoodStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource V6BadgeGoodBg}" />
         <Setter Property="BorderBrush" Value="{ThemeResource V6BadgeGoodBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -438,8 +442,8 @@
     <Style x:Key="V6StatusBadgeWarningStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource V6BadgeWarningBg}" />
         <Setter Property="BorderBrush" Value="{ThemeResource V6BadgeWarningBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -447,8 +451,8 @@
     <Style x:Key="V6StatusBadgeCriticalStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource V6BadgeCriticalBg}" />
         <Setter Property="BorderBrush" Value="{ThemeResource V6BadgeCriticalBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -456,8 +460,8 @@
     <Style x:Key="V6StatusBadgeNeutralStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource V6BadgeNeutralBg}" />
         <Setter Property="BorderBrush" Value="{ThemeResource V6BadgeNeutralBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -470,8 +474,8 @@
     <Style x:Key="V6RowCardStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="Padding" Value="12,10" />
     </Style>
 
@@ -479,8 +483,8 @@
     <Style x:Key="V6IconActionButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="{StaticResource HairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
         <Setter Property="Width" Value="28" />
         <Setter Property="Height" Value="28" />
         <Setter Property="Padding" Value="0" />

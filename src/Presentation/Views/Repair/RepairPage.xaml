@@ -81,7 +81,7 @@
                 </Border>
             </controls:AuraPageHeader.TitleBadgeContent>
             <controls:AuraPageHeader.SubtitleBadgeContent>
-                <Border Background="{ThemeResource AuraBadgeGoodBg}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1" CornerRadius="6" Padding="6,1.5" VerticalAlignment="Center">
+                <Border Background="{ThemeResource AuraBadgeGoodBg}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="6,1.5" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <FontIcon Glyph="&#xE72E;" FontSize="10" Foreground="{ThemeResource AuraBadgeGoodFg}" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding Source='Restore Point Protected', Converter={StaticResource TranslationConverter}}" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}" VerticalAlignment="Center"/>
@@ -414,15 +414,15 @@
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                    <ComboBox SelectionChanged="OnFilterCategoryChanged" SelectedIndex="0" Width="130" CornerRadius="6">
+                                    <ComboBox SelectionChanged="OnFilterCategoryChanged" SelectedIndex="0" Width="130" CornerRadius="{StaticResource ControlCornerRadius}">
                                         <ComboBoxItem Tag="All" Content="All Issues"/>
                                         <ComboBoxItem Tag="Critical" Content="Critical"/>
                                         <ComboBoxItem Tag="Warning" Content="Warning"/>
                                         <ComboBoxItem Tag="Info" Content="Info"/>
                                     </ComboBox>
-                                    <Button Content="Select All" Click="OnSelectAllClick" Padding="10,5" FontSize="11" CornerRadius="6" />
-                                    <Button Content="Clear All" Click="OnDeselectAllClick" Padding="10,5" FontSize="11" CornerRadius="6" />
-                                    <Border Padding="10,5" CornerRadius="6" Background="{x:Bind GetScoreColor(ViewModel.HealthScore), Mode=OneWay}" VerticalAlignment="Center">
+                                    <Button Content="Select All" Click="OnSelectAllClick" Padding="10,5" FontSize="11" CornerRadius="{StaticResource ControlCornerRadius}" />
+                                    <Button Content="Clear All" Click="OnDeselectAllClick" Padding="10,5" FontSize="11" CornerRadius="{StaticResource ControlCornerRadius}" />
+                                    <Border Padding="10,5" CornerRadius="{StaticResource CardCornerRadius}" Background="{x:Bind GetScoreColor(ViewModel.HealthScore), Mode=OneWay}" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind GetScoreText(ViewModel.HealthScore), Mode=OneWay}" FontSize="12" FontWeight="Bold" Foreground="White" />
                                     </Border>
                                 </StackPanel>
@@ -486,7 +486,7 @@
                                                         <TextBlock Text="Slightly Stalled" FontSize="9.5" Foreground="{ThemeResource AuraBadgeWarningFg}"/>
                                                     </StackPanel>
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Click="OnTabNetworkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" Padding="10,2" Height="26" CornerRadius="6" VerticalAlignment="Center">
+                                                <Button Grid.Column="1" Click="OnTabNetworkClick" Style="{StaticResource VibrantPrimaryButtonStyle}" Padding="10,2" Height="26" CornerRadius="{StaticResource ControlCornerRadius}" VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                                         <FontIcon Glyph="&#xE90F;" FontSize="9.5" Foreground="White"/>
                                                         <TextBlock Text="Auto-Fix Now" FontSize="10.5" FontWeight="Bold" Foreground="White"/>
@@ -519,7 +519,7 @@
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                                         <TextBlock Text="{x:Bind Title}" FontWeight="Bold" FontSize="13" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                                        <Border Padding="6,2" CornerRadius="6" Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1">
+                                                        <Border Padding="6,2" CornerRadius="{StaticResource CardCornerRadius}" Background="{ThemeResource AppStatChipBackground}" BorderBrush="{ThemeResource AppStatChipBorder}" BorderThickness="1">
                                                             <TextBlock Text="{x:Bind Category}" FontSize="9.5" FontWeight="Bold" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
                                                         </Border>
                                                     </StackPanel>
@@ -581,7 +581,7 @@
                             </ItemsControl>
 
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                                <Button Content="Restore Selected Services" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" Click="OnRestoreServicesClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="6" Padding="14,6" FontWeight="Bold" />
+                                <Button Content="Restore Selected Services" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" Click="OnRestoreServicesClick" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="14,6" FontWeight="Bold" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -787,7 +787,7 @@
                             <TextBlock Text="Repair Progress" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Left" FontWeight="SemiBold"/>
                             <TextBlock Text="{x:Bind GetProgressText(ViewModel.RepairProgressPercent), Mode=OneWay}" FontSize="14" FontWeight="ExtraBold" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Right" FontFamily="Segoe UI Variable Display"/>
                         </Grid>
-                        <Border Background="{ThemeResource ControlStrokeColorDefaultBrush}" CornerRadius="4" Height="8" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="1">
+                        <Border Background="{ThemeResource ControlStrokeColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Height="8" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="1">
                             <ProgressBar Value="{x:Bind ViewModel.RepairProgressPercent, Mode=OneWay}" Maximum="100" Height="4" CornerRadius="2" Foreground="{StaticResource PrimaryAccentGradient}" Background="Transparent" HorizontalAlignment="Stretch"/>
                         </Border>
                     </StackPanel>

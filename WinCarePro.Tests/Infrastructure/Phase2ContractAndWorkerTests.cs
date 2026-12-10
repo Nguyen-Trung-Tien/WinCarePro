@@ -290,9 +290,14 @@ public class Phase2ContractAndWorkerTests
     }
 }
 
-[Collection("Database")]
+[Collection("Database Tests")]
 public class Phase2AuditTrailDatabaseTests
 {
+    public Phase2AuditTrailDatabaseTests()
+    {
+        DbManager.InitializeDatabase();
+    }
+
     [Fact]
     public void InsertAuditLog_AppendsImmutableRecordWithBackupMetadata()
     {

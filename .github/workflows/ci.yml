@@ -19,6 +19,14 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
       # NETSDK1134: a RuntimeIdentifier cannot be applied to a .sln, so target the
       # test project (which builds src/WinCarePro.csproj via ProjectReference).
       - name: Restore dependencies

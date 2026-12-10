@@ -32,6 +32,24 @@ namespace WinCarePro.Shared.Animations
             }
         }
 
+        public static readonly DependencyProperty EnableHoverLiftProperty =
+            DependencyProperty.RegisterAttached(
+                "EnableHoverLift",
+                typeof(bool),
+                typeof(FluidAnimationHelper),
+                new PropertyMetadata(false, OnEnableHoverLiftChanged));
+
+        public static bool GetEnableHoverLift(DependencyObject obj) => (bool)obj.GetValue(EnableHoverLiftProperty);
+        public static void SetEnableHoverLift(DependencyObject obj, bool value) => obj.SetValue(EnableHoverLiftProperty, value);
+
+        private static void OnEnableHoverLiftChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is FrameworkElement fe && e.NewValue is bool enabled && enabled)
+            {
+                ApplyCardHoverElevation(fe, -3f);
+            }
+        }
+
         public static void SafeSetCenterPoint(UIElement element, Visual visual)
         {
             if (element == null || visual == null) return;
@@ -270,10 +288,16 @@ namespace WinCarePro.Shared.Animations
                 {
                     try
                     {
-                        if (element is Border border && Application.Current?.Resources.TryGetValue("SpecularGlassBorderHoverBrush", out var hoverBrush) == true && hoverBrush is Microsoft.UI.Xaml.Media.Brush b)
+                        if (element is Border border)
                         {
-                            originalBorderBrush ??= border.BorderBrush;
-                            border.BorderBrush = b;
+                            var hoverBrush = WinCarePro.Services.ThemeManager.ResolveThemeResource<Microsoft.UI.Xaml.Media.Brush>(
+                                "SpecularGlassBorderHoverBrush",
+                                element.ActualTheme);
+                            if (hoverBrush != null)
+                            {
+                                originalBorderBrush ??= border.BorderBrush;
+                                border.BorderBrush = hoverBrush;
+                            }
                         }
 
                         if (!ReducedMotionHelper.AreAnimationsEnabled) return;

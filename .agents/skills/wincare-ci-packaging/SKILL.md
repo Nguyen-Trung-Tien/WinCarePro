@@ -37,3 +37,8 @@ dotnet build WinCarePro.csproj -c Debug -v q --nologo
    ```powershell
    .\publish_installer.bat
    ```
+
+## ⚙️ 3. GitHub Actions CI/CD Invariants
+- **Test Gate Before Release:** `release.yml` MUST run `WinCarePro.Tests` (`-r win-x64 -p:Platform=x64 -c Release`) before packaging or creating a GitHub Release.
+- **Inno Setup PATH:** After `choco install innosetup`, append `C:\Program Files (x86)\Inno Setup 6` to `$env:GITHUB_PATH` before running `iscc build/setup.iss`.
+- **Canonical Manifest Sync:** `build/scripts/update_sha256.ps1` updates `build/update.json`; `release.yml` MUST checkout with `fetch-depth: 0` when syncing `build/update.json` back to `main`.

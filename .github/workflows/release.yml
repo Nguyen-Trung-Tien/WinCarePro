@@ -5,6 +5,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag name (e.g. v7.0.0) when triggered manually'
+        required: false
+        type: string
 
 jobs:
   release:
@@ -15,16 +20,26 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
 
+      - name: Run unit tests
+        run: |
+          dotnet test WinCarePro.Tests/WinCarePro.Tests.csproj -c Release -r win-x64 -p:Platform=x64 --logger "console;verbosity=minimal"
+
       - name: Install Inno Setup
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
+          $innoDir = "C:\Program Files (x86)\Inno Setup 6"
+          if (Test-Path $innoDir) {
+            Add-Content -Path $env:GITHUB_PATH -Value $innoDir
+          }
 
       - name: Publish portable application (win-x64)
         run: |
@@ -54,9 +69,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          $manifestBackup = Get-Content -Path build/update.json -Raw -Encoding UTF8
+          git fetch origin main
+          git checkout -B main origin/main
+          Set-Content -Path build/update.json -Value $manifestBackup -Encoding UTF8 -NoNewline
           git add build/update.json
-          git commit -m "chore(release): synchronize SHA-256 in update.json [skip ci]" || exit 0
-          git push origin HEAD:main || Write-Host "Skipped pushing update.json to main branch."
+          git commit -m "chore(release): synchronize SHA-256 in build/update.json [skip ci]" || exit 0
+          git push origin main || Write-Host "Skipped pushing build/update.json to main branch (protected or unchanged)."
 
       - name: Compress Portable package
         shell: pwsh
@@ -66,6 +85,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag_name || github.ref_name }}
           files: |
             PublishOutput/WinCareProSetup.exe
             PublishOutput/WinCareProSetup.exe.sha256

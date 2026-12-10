@@ -23,21 +23,23 @@
             <SolidColorBrush x:Key="GlassCardHoverBackgroundBrush" Color="#F21C202C" />
             <SolidColorBrush x:Key="GlassCardPressedBackgroundBrush" Color="#F8141720" />
 
-            <!-- Specular Top-Edge Rim: #45FFFFFF at top fading to #0F1218 at bottom -->
+            <!-- Balanced 4-Side Specular Rim: crisp top-edge highlight without losing bottom border -->
             <LinearGradientBrush x:Key="SpecularGlassBorderBrush" StartPoint="0.5,0" EndPoint="0.5,1">
-                <GradientStop Color="#45FFFFFF" Offset="0.0" />
-                <GradientStop Color="#1AFFFFFF" Offset="0.25" />
-                <GradientStop Color="#08FFFFFF" Offset="0.65" />
-                <GradientStop Color="#0F1218" Offset="1.0" />
+                <GradientStop Color="#3CFFFFFF" Offset="0.0" />
+                <GradientStop Color="#22FFFFFF" Offset="0.35" />
+                <GradientStop Color="#1BFFFFFF" Offset="1.0" />
             </LinearGradientBrush>
 
             <!-- Specular Top-Edge Rim (Hover State): Neon Cyan specular highlights -->
             <LinearGradientBrush x:Key="SpecularGlassBorderHoverBrush" StartPoint="0.5,0" EndPoint="0.5,1">
-                <GradientStop Color="#9900D2FF" Offset="0.0" />
-                <GradientStop Color="#407B2CBF" Offset="0.45" />
-                <GradientStop Color="#15FFFFFF" Offset="0.80" />
-                <GradientStop Color="#121622" Offset="1.0" />
+                <GradientStop Color="#8800D2FF" Offset="0.0" />
+                <GradientStop Color="#457B2CBF" Offset="0.50" />
+                <GradientStop Color="#2EFFFFFF" Offset="1.0" />
             </LinearGradientBrush>
+
+            <!-- Translucent Hover/Pressed Overlay for Buttons & Interactive Cards -->
+            <SolidColorBrush x:Key="ButtonTranslucentHoverOverlayBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="ButtonTranslucentPressedOverlayBrush" Color="#1E000000" />
 
             <!-- Specular Top-Edge Rim (Active/Focus State) -->
             <LinearGradientBrush x:Key="SpecularGlassBorderActiveBrush" StartPoint="0.5,0" EndPoint="0.5,1">
@@ -135,10 +137,12 @@
             <SolidColorBrush x:Key="GlassCardHoverBackgroundBrush" Color="#FFF1F5F9" />
             <SolidColorBrush x:Key="GlassCardPressedBackgroundBrush" Color="#FFE2E8F0" />
 
-            <!-- Subtle Border for Light Mode -->
-            <SolidColorBrush x:Key="SpecularGlassBorderBrush" Color="#18000000" />
-            <SolidColorBrush x:Key="SpecularGlassBorderHoverBrush" Color="#350072FF" />
+            <!-- Balanced Border for Light Mode -->
+            <SolidColorBrush x:Key="SpecularGlassBorderBrush" Color="#24000000" />
+            <SolidColorBrush x:Key="SpecularGlassBorderHoverBrush" Color="#550072FF" />
             <SolidColorBrush x:Key="SpecularGlassBorderActiveBrush" Color="#700072FF" />
+            <SolidColorBrush x:Key="ButtonTranslucentHoverOverlayBrush" Color="#0C000000" />
+            <SolidColorBrush x:Key="ButtonTranslucentPressedOverlayBrush" Color="#16000000" />
 
             <!-- Background Arc Track: Subtle dark track -->
             <SolidColorBrush x:Key="GaugeTrackBrush" Color="#14000000" />
@@ -224,6 +228,8 @@
             <StaticResource x:Key="SpecularGlassBorderBrush" ResourceKey="SystemColorWindowTextBrush" />
             <StaticResource x:Key="SpecularGlassBorderHoverBrush" ResourceKey="SystemColorHighlightBrush" />
             <StaticResource x:Key="SpecularGlassBorderActiveBrush" ResourceKey="SystemColorHighlightBrush" />
+            <SolidColorBrush x:Key="ButtonTranslucentHoverOverlayBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ButtonTranslucentPressedOverlayBrush" Color="Transparent" />
             <StaticResource x:Key="GaugeTrackBrush" ResourceKey="SystemColorWindowTextBrush" />
 
             <StaticResource x:Key="SecondaryButtonBackgroundBrush" ResourceKey="SystemColorWindowBrush" />
@@ -361,6 +367,11 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{TemplateBinding CornerRadius}">
                             <Grid>
+                                <!-- Translucent Hover/Selection State Overlay -->
+                                <Border x:Name="StateOverlay"
+                                        Background="Transparent"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        IsHitTestVisible="False" />
                                 <!-- Button Content -->
                                 <ContentPresenter x:Name="ContentPresenter"
                                     Content="{TemplateBinding Content}"
@@ -377,13 +388,15 @@
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Background" Value="{StaticResource PrimaryCtaGradientHoverBrush}" />
-                                        <Setter Target="BackgroundBorder.BorderBrush" Value="#50FFFFFF" />
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="#55FFFFFF" />
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource ButtonTranslucentHoverOverlayBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Background" Value="{StaticResource PrimaryCtaGradientPressedBrush}" />
-                                        <Setter Target="BackgroundBorder.BorderBrush" Value="#25FFFFFF" />
+                                        <Setter Target="BackgroundBorder.BorderBrush" Value="#2AFFFFFF" />
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource ButtonTranslucentPressedOverlayBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
@@ -429,12 +442,18 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{TemplateBinding CornerRadius}">
-                            <ContentPresenter x:Name="ContentPresenter"
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                Padding="{TemplateBinding Padding}"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <Grid>
+                                <Border x:Name="StateOverlay"
+                                        Background="Transparent"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        IsHitTestVisible="False" />
+                                <ContentPresenter x:Name="ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Padding="{TemplateBinding Padding}"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Grid>
                         </Border>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
@@ -443,12 +462,14 @@
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Background" Value="{ThemeResource SecondaryButtonHoverBackgroundBrush}" />
                                         <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource SpecularGlassBorderHoverBrush}" />
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource ButtonTranslucentHoverOverlayBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
                                         <Setter Target="BackgroundBorder.Background" Value="{ThemeResource SecondaryButtonPressedBackgroundBrush}" />
                                         <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource SpecularGlassBorderActiveBrush}" />
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource ButtonTranslucentPressedOverlayBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
@@ -494,26 +515,32 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{TemplateBinding CornerRadius}">
-                            <ContentPresenter x:Name="ContentPresenter"
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                Padding="{TemplateBinding Padding}"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <Grid>
+                                <Border x:Name="StateOverlay"
+                                        Background="Transparent"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        IsHitTestVisible="False" />
+                                <ContentPresenter x:Name="ContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Padding="{TemplateBinding Padding}"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Grid>
                         </Border>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="BackgroundBorder.Opacity" Value="0.9" />
                                         <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource AppStatusDangerBrush}" />
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource ButtonTranslucentHoverOverlayBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
-                                        <Setter Target="BackgroundBorder.Opacity" Value="0.8" />
                                         <Setter Target="BackgroundBorder.BorderBrush" Value="{ThemeResource AppStatusDangerBrush}" />
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource ButtonTranslucentPressedOverlayBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
@@ -655,11 +682,44 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid Background="Transparent">
+                    <Grid x:Name="CardRootGrid" Background="Transparent">
+                        <Grid.RenderTransform>
+                            <TranslateTransform x:Name="CardTranslate" Y="0" />
+                        </Grid.RenderTransform>
                         <ContentPresenter Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        <Border x:Name="SelectionOverlay"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource CardCornerRadius}"
+                                IsHitTestVisible="False" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="CardTranslate.Y" Value="-2" />
+                                        <Setter Target="SelectionOverlay.Background" Value="{ThemeResource ButtonTranslucentHoverOverlayBrush}" />
+                                        <Setter Target="SelectionOverlay.BorderBrush" Value="{ThemeResource SpecularGlassBorderHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="CardTranslate.Y" Value="0" />
+                                        <Setter Target="SelectionOverlay.Background" Value="{ThemeResource ButtonTranslucentPressedOverlayBrush}" />
+                                        <Setter Target="SelectionOverlay.BorderBrush" Value="{ThemeResource SpecularGlassBorderActiveBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="CardRootGrid.Opacity" Value="0.5" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

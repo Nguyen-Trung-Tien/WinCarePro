@@ -24,10 +24,14 @@ public static partial class UpdateSecurityValidator
     {
         "github.com",
         "objects.githubusercontent.com",
-        "raw.githubusercontent.com"
+        "raw.githubusercontent.com",
+        "cdn.jsdelivr.net",
+        "api.github.com"
     };
 
     private const string ExpectedRepoPathPrefix = "/nguyen-trung-tien/wincarepro/";
+    private const string ExpectedJsDelivrPathPrefix = "/gh/nguyen-trung-tien/wincarepro";
+    private const string ExpectedGitHubApiPathPrefix = "/repos/nguyen-trung-tien/wincarepro/";
 
     /// <summary>
     /// Validates whether a download URL originates from an explicitly trusted HTTPS distribution domain.
@@ -60,13 +64,32 @@ public static partial class UpdateSecurityValidator
             return false;
         }
 
-        // For github.com, ensure the URL points to the authorized repository releases
-        if (string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+        // Enforce strict repository path-pinning per distribution host
+        string path = uri.AbsolutePath.ToLowerInvariant();
+        if (string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(uri.Host, "raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase))
         {
-            string path = uri.AbsolutePath.ToLowerInvariant();
             if (!path.StartsWith(ExpectedRepoPathPrefix, StringComparison.Ordinal))
             {
                 failureReason = $"Untrusted repository path '{uri.AbsolutePath}'. Updates must originate from '{ExpectedRepoPathPrefix}'.";
+                return false;
+            }
+        }
+        else if (string.Equals(uri.Host, "cdn.jsdelivr.net", StringComparison.OrdinalIgnoreCase))
+        {
+            bool validJsDelivr = path.StartsWith(ExpectedJsDelivrPathPrefix + "@", StringComparison.Ordinal) ||
+                                 path.StartsWith(ExpectedJsDelivrPathPrefix + "/", StringComparison.Ordinal);
+            if (!validJsDelivr)
+            {
+                failureReason = $"Untrusted jsDelivr path '{uri.AbsolutePath}'. Updates must originate from '{ExpectedJsDelivrPathPrefix}'.";
+                return false;
+            }
+        }
+        else if (string.Equals(uri.Host, "api.github.com", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!path.StartsWith(ExpectedGitHubApiPathPrefix, StringComparison.Ordinal))
+            {
+                failureReason = $"Untrusted GitHub API path '{uri.AbsolutePath}'. Updates must originate from '{ExpectedGitHubApiPathPrefix}'.";
                 return false;
             }
         }
@@ -99,8 +122,13 @@ public static partial class UpdateSecurityValidator
             var match = System.Text.RegularExpressions.Regex.Match(content, @"\b([a-fA-F0-9]{64})\b");
             return match.Success ? match.Groups[1].Value.ToLowerInvariant() : string.Empty;
         }
-        catch
+        catch (OperationCanceledException)
         {
+            return string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Logging.CrashLogger.LogException(nameof(TryFetchCompanionSha256Async), ex);
             return string.Empty;
         }
     }
@@ -146,7 +174,8 @@ public static partial class UpdateSecurityValidator
         string? expectedPublisher = DefaultExpectedPublisher,
         AuthenticodeVerifierFunc? customVerifier = null,
         bool requireAuthenticode = true,
-        IEnumerable<string>? alternateAcceptableHashes = null)
+        IEnumerable<string>? alternateAcceptableHashes = null,
+        bool allowValidAuthenticodeFallback = false)
     {
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
         {
@@ -184,8 +213,18 @@ public static partial class UpdateSecurityValidator
             }
         }
 
+        var verifier = customVerifier ?? VerifyAuthenticodeSignature;
+
         if (acceptableHashes.Count == 0)
         {
+            if (allowValidAuthenticodeFallback && verifier(filePath, expectedPublisher, out _))
+            {
+                DbManager.LogAction(
+                    $"Update package '{Path.GetFileName(filePath)}' validated via trusted Authenticode publisher signature (SHA-256 absent).",
+                    "Software Updater", "Warning");
+                return OperationResult.Ok("Update package verified via trusted Authenticode signature.");
+            }
+
             SecureDeleteFile(filePath);
             DbManager.LogAction($"Update rejected: Missing mandatory SHA-256 checksum for '{Path.GetFileName(filePath)}'.", "Software Updater", "Failed");
             return OperationResult.Fail("Security validation failed: Update manifest did not supply a required SHA-256 hash digest. Installation rejected.");
@@ -194,6 +233,14 @@ public static partial class UpdateSecurityValidator
         string actualHash = NormalizeHash(CryptoHelper.ComputeFileHash(filePath));
         if (!acceptableHashes.Contains(actualHash))
         {
+            if (allowValidAuthenticodeFallback && verifier(filePath, expectedPublisher, out _))
+            {
+                DbManager.LogAction(
+                    $"Update package '{Path.GetFileName(filePath)}' validated via trusted Authenticode publisher signature despite SHA-256 mismatch (Expected: {normalizedExpected}, Actual: {actualHash}).",
+                    "Software Updater", "Warning");
+                return OperationResult.Ok("Update package verified via trusted Authenticode signature.");
+            }
+
             SecureDeleteFile(filePath);
             DbManager.LogAction(
                 $"Update rejected: SHA-256 mismatch for '{Path.GetFileName(filePath)}'. Expected: {normalizedExpected}, Actual: {actualHash}. File securely deleted.",
@@ -207,7 +254,6 @@ public static partial class UpdateSecurityValidator
         }
 
         // 2. Authenticode WinVerifyTrust & Publisher Validation
-        var verifier = customVerifier ?? VerifyAuthenticodeSignature;
         bool isSignatureValid = verifier(filePath, expectedPublisher, out string? sigFailureReason);
 
         if (!isSignatureValid)

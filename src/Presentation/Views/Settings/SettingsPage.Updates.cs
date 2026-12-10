@@ -164,23 +164,13 @@ public sealed partial class SettingsPage
         catch (Exception loggedEx) { Infrastructure.Logging.CrashLogger.LogException(nameof(SettingsPage), loggedEx); }
     }
 
+    private static WinCarePro.Infrastructure.Services.IAppUpdateService GetUpdateService() =>
+        App.Services?.GetService(typeof(WinCarePro.Infrastructure.Services.IAppUpdateService)) as WinCarePro.Infrastructure.Services.IAppUpdateService
+        ?? new WinCarePro.Infrastructure.Services.AppUpdateService();
+
     private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
     {
         var btn = CheckUpdatesBtn ?? (sender as Button);
-        
-        bool hasInternet = await CheckInternetAccessAsync(1200);
-        if (!hasInternet)
-        {
-            UpdateStatusLabel.Text = "No internet connection detected. Please verify your network and try again.".T();
-            UpdateProgressStepLabel.Text = "No Connection".T();
-            UpdateDataRateText.Text = "Offline".T();
-            UpdateProgressBar.Value = 0;
-            UpdatePercentText.Text = "0%";
-            UpdateDetailsText.Text = "Unable to connect to network. Verify Wi-Fi or Ethernet adapter status.".T();
-            SetUpdateBadgeState("Offline".T(), "Offline");
-            App.MainWindowInstance?.ShowToastNotification("Update Failed".T(), "No internet connection available to reach update servers.".T(), "Critical");
-            return;
-        }
 
         _updateCts?.Cancel();
         _updateCts?.Dispose();
@@ -271,29 +261,40 @@ public sealed partial class SettingsPage
 
     private async Task CheckForUpdatesInternalAsync(CancellationToken token)
     {
-        string json = await WinCarePro.Infrastructure.Services.AppUpdateService.FetchManifestJsonAsync(_httpClient, token);
+        var updateService = GetUpdateService();
         bool betaEnabled = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings.BetaUpdates;
-        var manifest = WinCarePro.Infrastructure.Services.AppUpdateService.ParseUpdateManifest(
-            json,
+        var statusProgress = new Progress<string>(status =>
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (UpdateDetailsText != null) UpdateDetailsText.Text = status.T();
+            });
+        });
+
+        var manifestResult = await updateService.CheckForUpdatesAsync(
             betaEnabled,
-            WinCarePro.Core.AppConstants.CurrentVersion);
+            WinCarePro.Core.AppConstants.CurrentVersion,
+            statusProgress,
+            token);
 
+        if (!manifestResult.IsSuccess || manifestResult.Data == null)
+        {
+            throw new HttpRequestException(manifestResult.Message);
+        }
+
+        var manifest = manifestResult.Data;
         string latestVerStr = manifest.VersionString;
-        string downloadUrl = manifest.DownloadUrl;
-        string expectedSha256 = manifest.ExpectedSha256;
         string changelog = manifest.Changelog;
-        string releaseNotes = manifest.ReleaseNotes;
         string currentVerStr = WinCarePro.Core.AppConstants.VersionString;
-        bool hasUpdate = manifest.HasUpdate;
 
-        if (hasUpdate)
+        if (manifest.HasUpdate)
         {
             DispatcherQueue.TryEnqueue(() =>
             {
                 UpdateProgressBar.Value = 100;
                 UpdatePercentText.Text = "100%";
                 UpdateProgressStepLabel.Text = "New Update Available!".T();
-                UpdateDataRateText.Text = "Ready".T();
+                UpdateDataRateText.Text = string.IsNullOrWhiteSpace(manifest.SourceEndpoint) ? "Ready".T() : manifest.SourceEndpoint;
                 UpdateStatusLabel.Text = string.Format("WinCare Pro v{0} is available! (Current: v{1})".T(), latestVerStr, currentVerStr);
                 UpdateDetailsText.Text = string.IsNullOrEmpty(changelog) ? "Click below to install new version.".T() : changelog;
                 SetUpdateBadgeState($"v{latestVerStr} Available".T(), "Syncing");
@@ -302,7 +303,7 @@ public sealed partial class SettingsPage
             // Prompt user via unified Update Dialog
             DispatcherQueue.TryEnqueue(async () =>
             {
-                await ShowUpdateDialogAsync(latestVerStr, changelog, downloadUrl, expectedSha256, releaseNotes);
+                await ShowUpdateDialogAsync(manifest);
             });
         }
         else
@@ -322,7 +323,7 @@ public sealed partial class SettingsPage
         }
     }
 
-    private async Task ShowUpdateDialogAsync(string version, string changelog, string downloadUrl, string sha256, string releaseNotes)
+    private async Task ShowUpdateDialogAsync(WinCarePro.Infrastructure.Services.AppUpdateManifest manifest)
     {
         try
         {
@@ -332,21 +333,14 @@ public sealed partial class SettingsPage
             var result = await UpdateDialogHelper.ShowUpdateAvailableAsync(
                 targetXamlRoot,
                 ThemeManager.Instance.CurrentTheme,
-                version,
+                manifest.VersionString,
                 WinCarePro.Core.AppConstants.VersionString,
-                changelog,
+                manifest.Changelog,
                 "Stable");
 
             if (result == ContentDialogResult.Primary)
             {
-                // In-app update: ALWAYS automatically download and automatically install
-                string resolvedDownloadUrl = downloadUrl;
-                if (string.IsNullOrWhiteSpace(resolvedDownloadUrl))
-                {
-                    resolvedDownloadUrl = $"https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v{version}/WinCareProSetup.exe";
-                }
-
-                await DownloadAndInstallUpdateAsync(version, resolvedDownloadUrl, sha256);
+                await DownloadAndInstallUpdateAsync(manifest);
             }
         }
         catch (Exception ex)
@@ -355,7 +349,7 @@ public sealed partial class SettingsPage
         }
     }
 
-    private async Task DownloadAndInstallUpdateAsync(string version, string downloadUrl, string expectedSha256)
+    private async Task DownloadAndInstallUpdateAsync(WinCarePro.Infrastructure.Services.AppUpdateManifest manifest)
     {
         _updateCts?.Cancel();
         _updateCts?.Dispose();
@@ -366,17 +360,8 @@ public sealed partial class SettingsPage
         CancelUpdatesBtn.Visibility = Visibility.Visible;
         CheckUpdatesBtn.IsEnabled = false;
 
+        string version = manifest.VersionString;
         string tempFolder = Path.Combine(Path.GetTempPath(), "WinCareProUpdates");
-        Directory.CreateDirectory(tempFolder);
-
-        string ext = Path.GetExtension(new Uri(downloadUrl).AbsolutePath);
-        if (string.IsNullOrEmpty(ext)) ext = ".exe";
-        string targetFile = Path.Combine(tempFolder, $"WinCarePro_Setup_v{version}{ext}");
-
-        if (!WinCarePro.Infrastructure.Security.UpdateSecurityValidator.IsTrustedDownloadUrl(downloadUrl, out string? urlError))
-        {
-            throw new System.Security.SecurityException(string.Format("Insecure or untrusted download URL: {0}".T(), urlError));
-        }
 
         try
         {
@@ -384,108 +369,46 @@ public sealed partial class SettingsPage
             UpdateStatusLabel.Text = $"Downloading WinCare Pro v{version}...".T();
             SetUpdateBadgeState("Downloading...".T(), "Syncing");
 
-            using var response = await _httpClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, token);
-            response.EnsureSuccessStatusCode();
-
-            var totalBytes = response.Content.Headers.ContentLength ?? -1L;
-            await using var contentStream = await response.Content.ReadAsStreamAsync(token);
-            await using var fileStream = new FileStream(targetFile, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
-
-            var buffer = new byte[16384];
-            long totalRead = 0;
-            int read;
-            var sw = Stopwatch.StartNew();
-            long lastReportedTime = 0;
-            long lastReportedBytes = 0;
-
-            while ((read = await contentStream.ReadAsync(buffer, 0, buffer.Length, token)) > 0)
+            var progress = new Progress<WinCarePro.Infrastructure.Services.UpdateDownloadProgress>(p =>
             {
-                await fileStream.WriteAsync(buffer, 0, read, token);
-                totalRead += read;
-
-                long now = sw.ElapsedMilliseconds;
-                if (now - lastReportedTime > 200)
+                DispatcherQueue.TryEnqueue(() =>
                 {
-                    double speedBytesPerSec = 0;
-                    if (now > lastReportedTime)
-                    {
-                        speedBytesPerSec = (totalRead - lastReportedBytes) / ((now - lastReportedTime) / 1000.0);
-                    }
-                    lastReportedTime = now;
-                    lastReportedBytes = totalRead;
+                    string speedStr = $"{FormatHelper.FormatBytes((long)p.BytesPerSecond)}/s";
+                    UpdateProgressStepLabel.Text = p.StatusMessage.T();
+                    UpdateDataRateText.Text = p.BytesPerSecond > 0 ? speedStr : p.ActiveEndpoint;
 
-                    string speedStr = $"{FormatHelper.FormatBytes((long)speedBytesPerSec)}/s";
-
-                    if (totalBytes > 0)
+                    if (p.TotalBytes > 0)
                     {
-                        int percent = (int)((totalRead * 100) / totalBytes);
-                        DispatcherQueue.TryEnqueue(() =>
-                        {
-                            UpdateProgressBar.Value = percent;
-                            UpdatePercentText.Text = $"{percent}%";
-                            UpdateDataRateText.Text = speedStr;
-                            UpdateDetailsText.Text = string.Format("{0} of {1} downloaded ({2})".T(), 
-                                FormatHelper.FormatBytes(totalRead), 
-                                FormatHelper.FormatBytes(totalBytes), 
-                                speedStr);
-                        });
+                        int percent = (int)Math.Clamp((p.BytesReceived * 100) / p.TotalBytes, 0, 100);
+                        UpdateProgressBar.IsIndeterminate = false;
+                        UpdateProgressBar.Value = percent;
+                        UpdatePercentText.Text = $"{percent}%";
+                        UpdateDetailsText.Text = string.Format("{0} of {1} downloaded ({2})".T(),
+                            FormatHelper.FormatBytes(p.BytesReceived),
+                            FormatHelper.FormatBytes(p.TotalBytes),
+                            $"{speedStr} • {p.ActiveEndpoint}");
                     }
                     else
                     {
-                        DispatcherQueue.TryEnqueue(() =>
-                        {
-                            UpdateProgressBar.IsIndeterminate = true;
-                            UpdateDataRateText.Text = speedStr;
-                            UpdateDetailsText.Text = string.Format("{0} downloaded ({1})".T(), FormatHelper.FormatBytes(totalRead), speedStr);
-                        });
+                        UpdateProgressBar.IsIndeterminate = true;
+                        UpdateDetailsText.Text = string.Format("{0} downloaded ({1})".T(),
+                            FormatHelper.FormatBytes(p.BytesReceived),
+                            p.ActiveEndpoint);
                     }
-                }
-            }
+                });
+            });
 
-            fileStream.Close();
+            var updateService = GetUpdateService();
+            var downloadResult = await updateService.DownloadAndVerifyPackageAsync(manifest, tempFolder, progress, token);
+
             UpdateProgressBar.IsIndeterminate = false;
 
-            // Guard against truncated or incomplete downloads
-            if (totalBytes > 0 && totalRead < totalBytes)
+            if (!downloadResult.IsSuccess || string.IsNullOrWhiteSpace(downloadResult.Data))
             {
-                try
-                {
-                    if (File.Exists(targetFile) && WinCarePro.Core.Helpers.SafePathGuard.IsSafeToDelete(targetFile))
-                    {
-                        File.Delete(targetFile);
-                    }
-                }
-                catch (Exception delEx)
-                {
-                    WinCarePro.Infrastructure.Logging.CrashLogger.LogException("SettingsPage.Updates.CleanupTruncatedSetup", delEx);
-                }
-                throw new IOException(string.Format("Download interrupted: received {0} of {1}. Please check your network connection and retry.".T(), 
-                    FormatHelper.FormatBytes(totalRead), 
-                    FormatHelper.FormatBytes(totalBytes)));
+                throw new InvalidOperationException(downloadResult.Message);
             }
 
-            // Query authoritative companion sha256 as secondary valid hash candidate
-            string companionHash = await WinCarePro.Infrastructure.Security.UpdateSecurityValidator.TryFetchCompanionSha256Async(_httpClient, downloadUrl, token);
-            var acceptableHashes = new List<string>();
-            if (!string.IsNullOrWhiteSpace(companionHash)) acceptableHashes.Add(companionHash);
-
-            // Integrity & Authenticode Signature Verification via UpdateSecurityValidator
-            UpdateProgressStepLabel.Text = "Verifying Package Cryptography & Integrity...".T();
-            UpdateStatusLabel.Text = "Validating cryptographic signature & SHA-256 digest...".T();
-            SetUpdateBadgeState("Verifying...".T(), "Syncing");
-
-            var validation = await Task.Run(() =>
-                WinCarePro.Infrastructure.Security.UpdateSecurityValidator.ValidatePackageForInstallation(
-                    targetFile,
-                    expectedSha256,
-                    WinCarePro.Infrastructure.Security.UpdateSecurityValidator.DefaultExpectedPublisher,
-                    requireAuthenticode: false,
-                    alternateAcceptableHashes: acceptableHashes));
-
-            if (!validation.IsSuccess)
-            {
-                throw new InvalidOperationException(validation.Message);
-            }
+            string targetFile = downloadResult.Data;
 
             UpdateProgressBar.Value = 100;
             UpdatePercentText.Text = "100%";
@@ -536,7 +459,6 @@ public sealed partial class SettingsPage
                 UpdateDetailsText.Text = "Ready for new update check.".T();
                 SetUpdateBadgeState("CDN Connected".T(), "Online");
             });
-            WinCarePro.Infrastructure.Security.UpdateSecurityValidator.SecureDeleteFile(targetFile);
         }
         catch (Exception ex)
         {
@@ -555,19 +477,23 @@ public sealed partial class SettingsPage
                 var targetXamlRoot = (App.MainWindowInstance?.Content as FrameworkElement)?.XamlRoot ?? this.Content?.XamlRoot;
                 if (targetXamlRoot != null)
                 {
+                    string cleanTag = version.Trim().TrimStart('v', 'V');
+                    string releaseTagUrl = string.IsNullOrWhiteSpace(cleanTag)
+                        ? "https://github.com/Nguyen-Trung-Tien/WinCarePro/releases"
+                        : $"https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/tag/v{cleanTag}";
+
                     var dialogRes = await UpdateDialogHelper.ShowDownloadFailedAsync(
                         targetXamlRoot,
                         ThemeManager.Instance.CurrentTheme,
                         ex.Message,
-                        downloadUrl);
+                        releaseTagUrl);
 
                     if (dialogRes == ContentDialogResult.Secondary)
                     {
-                        _ = DownloadAndInstallUpdateAsync(version, downloadUrl, expectedSha256);
+                        _ = DownloadAndInstallUpdateAsync(manifest);
                     }
                 }
             });
-            WinCarePro.Infrastructure.Security.UpdateSecurityValidator.SecureDeleteFile(targetFile);
         }
         finally
         {

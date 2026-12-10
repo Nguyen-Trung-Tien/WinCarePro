@@ -16,6 +16,12 @@ public class UpdateSecurityValidatorTests
     [InlineData("https://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v4.9.0/WinCareProSetup.exe", true)]
     [InlineData("https://objects.githubusercontent.com/github-production-release-asset-2e65be/12345/setup.exe", true)]
     [InlineData("https://raw.githubusercontent.com/Nguyen-Trung-Tien/WinCarePro/main/update.json", true)]
+    [InlineData("https://cdn.jsdelivr.net/gh/Nguyen-Trung-Tien/WinCarePro@main/update.json", true)]
+    [InlineData("https://cdn.jsdelivr.net/gh/Nguyen-Trung-Tien/WinCarePro/update.json", true)]
+    [InlineData("https://api.github.com/repos/Nguyen-Trung-Tien/WinCarePro/releases/latest", true)]
+    [InlineData("https://cdn.jsdelivr.net/gh/evil-user/malware@main/update.json", false)] // Untrusted jsDelivr repo
+    [InlineData("https://raw.githubusercontent.com/evil-user/malware/main/update.json", false)] // Untrusted raw repo
+    [InlineData("https://api.github.com/repos/evil-user/malware/releases/latest", false)] // Untrusted API repo
     [InlineData("http://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v4.9.1/WinCareProSetup.exe", false)] // Insecure HTTP
     [InlineData("ftp://github.com/Nguyen-Trung-Tien/WinCarePro/releases/download/v4.9.1/setup.exe", false)] // Insecure FTP
     [InlineData("https://evil-attacker.com/WinCareProSetup.exe", false)] // Untrusted domain
@@ -417,5 +423,61 @@ public class UpdateSecurityValidatorTests
         Assert.False(utilApp.IsMajorVersionBump);
         Assert.Equal("Optimization", utilApp.UpdateCategory);
         Assert.Contains("optimization", utilApp.SmartSummary, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ValidatePackage_AllowsValidAuthenticodeFallback_WhenHashMismatches()
+    {
+        string tempFile = Path.Combine(Path.GetTempPath(), $"WinCare_Test_AuthFallback_{Guid.NewGuid():N}.exe");
+        File.WriteAllText(tempFile, "Signed installer payload with stale manifest hash.");
+
+        try
+        {
+            string staleHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+            var result = UpdateSecurityValidator.ValidatePackageForInstallation(
+                tempFile,
+                staleHash,
+                "Nguyen Trung Tien",
+                customVerifier: (string file, string? publisher, out string? reason) => { reason = null; return true; },
+                requireAuthenticode: false,
+                alternateAcceptableHashes: null,
+                allowValidAuthenticodeFallback: true);
+
+            Assert.True(result.IsSuccess, result.Message);
+            Assert.True(File.Exists(tempFile), "Valid Authenticode-signed package must be preserved.");
+        }
+        finally
+        {
+            try { if (File.Exists(tempFile)) File.Delete(tempFile); } catch { }
+        }
+    }
+
+    [Fact]
+    public void ValidatePackage_RejectsAndDeletes_WhenHashMismatchesAndAuthenticodeFails()
+    {
+        string tempFile = Path.Combine(Path.GetTempPath(), $"WinCare_Test_AuthFallbackFail_{Guid.NewGuid():N}.exe");
+        File.WriteAllText(tempFile, "Unsigned tampered installer.");
+
+        try
+        {
+            string staleHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+            var result = UpdateSecurityValidator.ValidatePackageForInstallation(
+                tempFile,
+                staleHash,
+                "Nguyen Trung Tien",
+                customVerifier: (string file, string? publisher, out string? reason) => { reason = "No digital signature"; return false; },
+                requireAuthenticode: false,
+                alternateAcceptableHashes: null,
+                allowValidAuthenticodeFallback: true);
+
+            Assert.False(result.IsSuccess);
+            Assert.False(File.Exists(tempFile), "Unsigned package with mismatched hash must be deleted.");
+        }
+        finally
+        {
+            try { if (File.Exists(tempFile)) File.Delete(tempFile); } catch { }
+        }
     }
 }

@@ -136,6 +136,7 @@ public partial class App : Application
         services.AddSingleton<TelemetryHubService>();
         services.AddSingleton<Core.Interfaces.ISecretStore, Infrastructure.Security.DpapiSecretStore>();
         services.AddSingleton<Core.Interfaces.IBackgroundTaskRunner, Infrastructure.Services.BackgroundTaskRunner>();
+        services.AddSingleton<Infrastructure.Services.IAppUpdateService, Infrastructure.Services.AppUpdateService>();
 
         // Register engines in DI
         services.AddSingleton<Engines.JunkCleanerEngine>();

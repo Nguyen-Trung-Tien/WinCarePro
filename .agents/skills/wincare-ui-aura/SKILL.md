@@ -25,17 +25,17 @@ WinCare Pro features a premium Fluent 2.0 design system codenamed **Aura Glass**
 1. **Canvas & Ambient Lighting:**
    - Base background: Deep Obsidian `#0D0F14` (`AppDeepObsidianBackground`).
    - Ambient Mesh Glow: Layer static radial gradient glow (`Opacity="0.12"`, Cyan `#00D2FF` to Indigo `#7B2CBF`) via `AppAmbientMeshGlowBrush`.
-2. **Card Geometry & Specular Borders:**
+2. **Card Geometry & Balanced 4-Side Specular Borders:**
    - Card Background: High-density obsidian glass `#161922` (`GlassCardBackgroundBrush`).
-   - Specular Top-Edge Rim: MUST declare `BorderBrush="{StaticResource SpecularGlassBorderBrush}"` (`LinearGradientBrush` with `#45FFFFFF` at top fading to `#0F1218` at bottom).
+   - Balanced Specular Rim: MUST declare `BorderBrush="{ThemeResource SpecularGlassBorderBrush}"` maintaining visible alpha on all 4 sides (`#3CFFFFFF` → `#1BFFFFFF` in Dark; `#24000000` in Light) — never fade to near-zero opacity at the bottom edge.
    - Radius: `CornerRadius="10"` or `"12"`.
 3. **Data Visualization (Zero Generic ProgressBars):**
    - Telemetry (CPU, RAM, Disk, Health Score) MUST render via **Custom Circular Ring Gauges** (`Microsoft.UI.Xaml.Shapes.Path` with round end-caps and dynamic load aura glow).
 4. **Themed Icon Badges:**
    - Feature blocks MUST declare rounded `IconBadge` (`CornerRadius="10"`), translucent themed gradient background, and sharp glyph.
-5. **GPU Composition Physics:**
-   - Cards: Attach `FluidAnimationHelper.ApplyCardHoverElevation(card, -3f)` (150ms cubic-bezier lift).
-   - Buttons: Attach `FluidAnimationHelper.ApplyButtonPressPhysics(button)` (SpringVector3, DampingRatio 0.6f, Period 100ms).
+5. **GPU Composition Physics & Translucent Button Hover Overlay:**
+   - Cards: Attach `FluidAnimationHelper.ApplyCardHoverElevation(card, -3f)` (or `FluidAnimationHelper.EnableHoverLift="True"` in XAML). Resolve `ThemeDictionaries` hover brushes via `ThemeManager.ResolveThemeResource<Brush>(key, element.ActualTheme)` rather than `Application.Current.Resources.TryGetValue`.
+   - Buttons: Attach `FluidAnimationHelper.ApplyButtonPressPhysics(button)` (SpringVector3, DampingRatio 0.6f, Period 100ms). Interactive buttons (`PrimaryGradientButtonStyle`, `SecondaryGlassButtonStyle`, `InteractiveCardButtonStyle`) MUST include a translucent state overlay (`ButtonTranslucentHoverOverlayBrush`) on `PointerOver` and `Pressed` so selection/hover is immediately legible.
    - Primary CTA: Use `PrimaryGradientButtonStyle` (`#0072FF` -> `#00C6FF`) with shimmer sweep overlay.
 6. **Typography for Metrics:** All numeric telemetry displays (CPU, RAM, Disk, Temperature, FPS) MUST apply:
    ```xml

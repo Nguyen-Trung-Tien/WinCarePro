@@ -12,12 +12,6 @@ namespace WinCarePro;
 
 public sealed partial class MainWindow : Window
 {
-    private static readonly System.Net.Http.HttpClient _updateHttpClient = new()
-    {
-        Timeout = TimeSpan.FromMinutes(10),
-        DefaultRequestHeaders = { { "User-Agent", "Mozilla/5.0 (compatible; WinCareProUpdater/1.0)" } }
-    };
-
     private string? _downloadedSetupPath = null;
     public double CurrentTransparencyLevel { get; private set; } = 10.0;
     public string CurrentBackdropType { get; private set; } = "MicaAlt";
@@ -117,53 +111,51 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            string response;
+            bool betaEnabled = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings.BetaUpdates;
+            Infrastructure.Services.AppUpdateManifest manifest;
+
 #if DEBUG
             // Local update.json ONLY allowed in DEBUG builds for development testing
             string localUpdatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "update.json");
             if (File.Exists(localUpdatePath))
             {
-                response = File.ReadAllText(localUpdatePath);
+                string localJson = File.ReadAllText(localUpdatePath);
+                manifest = Infrastructure.Services.AppUpdateService.ParseUpdateManifest(
+                    localJson,
+                    betaEnabled,
+                    WinCarePro.Core.AppConstants.CurrentVersion,
+                    "Local Debug");
             }
             else
 #endif
             {
-                using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(10));
-                response = await Infrastructure.Services.AppUpdateService.FetchManifestJsonAsync(_updateHttpClient, cts.Token);
-            }
-            
-            bool betaEnabled = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings.BetaUpdates;
-            var manifest = Infrastructure.Services.AppUpdateService.ParseUpdateManifest(
-                response,
-                betaEnabled,
-                WinCarePro.Core.AppConstants.CurrentVersion);
+                var updateService = App.Services.GetService<Infrastructure.Services.IAppUpdateService>()
+                    ?? new Infrastructure.Services.AppUpdateService();
+                using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(30));
+                var result = await updateService.CheckForUpdatesAsync(
+                    betaEnabled,
+                    WinCarePro.Core.AppConstants.CurrentVersion,
+                    ct: cts.Token);
 
-            string remoteVerStr = manifest.VersionString;
-            string downloadUrl = manifest.DownloadUrl;
-            string expectedHash = manifest.ExpectedSha256;
-            string cleanRemoteVer = System.Text.RegularExpressions.Regex.Replace(remoteVerStr, @"[^\d\.]", "").TrimEnd('.');
-            if (!Version.TryParse(cleanRemoteVer, out var remoteVersion))
-            {
-                remoteVersion = WinCarePro.Core.AppConstants.CurrentVersion;
-            }
-            var currentVersion = WinCarePro.Core.AppConstants.CurrentVersion;
-
-            if (remoteVersion > currentVersion)
-            {
-                Services.Implementations.AuditLogService.RecordAction($"Update available: v{remoteVerStr}", "Software Updater", "Success");
-                
-                if (string.IsNullOrWhiteSpace(expectedHash))
+                if (!result.IsSuccess || result.Data == null)
                 {
-                    Services.Implementations.AuditLogService.RecordAction($"Update v{remoteVerStr} rejected: Missing required SHA-256 checksum in update manifest.", "Software Updater", "Failed");
+                    Services.Implementations.AuditLogService.RecordAction($"Silent update check failed: {result.Message}", "Software Updater", "Failed");
                     return;
                 }
+                manifest = result.Data;
+            }
+
+            if (manifest.HasUpdate)
+            {
+                string remoteVerStr = manifest.VersionString;
+                Services.Implementations.AuditLogService.RecordAction($"Update available: v{remoteVerStr}", "Software Updater", "Success");
 
                 // Read configuration to determine if we should auto install
                 bool autoInstall = WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings.AutoInstallUpdates;
 
                 if (autoInstall)
                 {
-                    _ = DownloadBackgroundUpdateAsync(downloadUrl, remoteVerStr, expectedHash, autoInstall: true);
+                    _ = DownloadBackgroundUpdateAsync(manifest, autoInstall: true);
                 }
                 else
                 {
@@ -180,97 +172,36 @@ public sealed partial class MainWindow : Window
 
     private string _expectedUpdateHash = "";
 
-    private async Task DownloadBackgroundUpdateAsync(string downloadUrl, string remoteVerStr, string expectedHash = "", bool autoInstall = false)
+    private async Task DownloadBackgroundUpdateAsync(Infrastructure.Services.AppUpdateManifest manifest, bool autoInstall = false)
     {
-        if (string.IsNullOrEmpty(downloadUrl)) return;
+        if (manifest == null) return;
 
-        if (!Infrastructure.Security.UpdateSecurityValidator.IsTrustedDownloadUrl(downloadUrl, out string? urlError))
-        {
-            Services.Implementations.AuditLogService.RecordAction($"Update download rejected: Insecure or untrusted URL '{downloadUrl}'. Reason: {urlError}", "Software Updater", "Failed");
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(expectedHash))
-        {
-            Services.Implementations.AuditLogService.RecordAction($"Update download rejected: Missing required SHA-256 checksum for v{remoteVerStr}.", "Software Updater", "Failed");
-            return;
-        }
-        
-        _expectedUpdateHash = expectedHash;
+        string remoteVerStr = manifest.VersionString;
+        _expectedUpdateHash = manifest.ExpectedSha256;
 
         try
         {
-            using var req = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, downloadUrl);
-            req.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true, NoStore = true };
-            using var response = await _updateHttpClient.SendAsync(req, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
-            response.EnsureSuccessStatusCode();
-
-            long totalBytes = response.Content.Headers.ContentLength ?? -1L;
+            var updateService = App.Services.GetService<Infrastructure.Services.IAppUpdateService>()
+                ?? new Infrastructure.Services.AppUpdateService();
 
             string tempFolder = Path.Combine(Path.GetTempPath(), "WinCareProUpdates");
-            if (!Directory.Exists(tempFolder))
+            var result = await updateService.DownloadAndVerifyPackageAsync(manifest, tempFolder);
+
+            if (!result.IsSuccess || string.IsNullOrWhiteSpace(result.Data))
             {
-                Directory.CreateDirectory(tempFolder);
-            }
-            string setupFilePath = Path.Combine(tempFolder, $"WinCarePro_Setup_{remoteVerStr}.exe");
-
-            using var fileStream = new FileStream(setupFilePath, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
-            using var contentStream = await response.Content.ReadAsStreamAsync();
-            var buffer = new byte[8192];
-            int read;
-            long totalRead = 0;
-            while ((read = await contentStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
-            {
-                await fileStream.WriteAsync(buffer, 0, read);
-                totalRead += read;
-            }
-            fileStream.Close();
-
-            // Guard against truncated or incomplete downloads
-            if (totalBytes > 0 && totalRead < totalBytes)
-            {
-                try
-                {
-                    if (File.Exists(setupFilePath) && Core.Helpers.SafePathGuard.IsSafeToDelete(setupFilePath))
-                    {
-                        File.Delete(setupFilePath);
-                    }
-                }
-                catch (Exception delEx)
-                {
-                    Infrastructure.Logging.CrashLogger.LogException("MainWindow.ThemeUpdates.CleanupTruncatedSetup", delEx);
-                }
-                Services.Implementations.AuditLogService.RecordAction($"Update download truncated: received {totalRead} of {totalBytes} bytes. Connection interrupted.", "Software Updater", "Failed");
-                return;
-            }
-
-            // Resolve authoritative companion SHA-256 from release asset if available
-            string companionHash = await Infrastructure.Security.UpdateSecurityValidator.TryFetchCompanionSha256Async(_updateHttpClient, downloadUrl);
-            var acceptableHashes = new List<string>();
-            if (!string.IsNullOrWhiteSpace(companionHash)) acceptableHashes.Add(companionHash);
-
-            // Strict Security Validation via UpdateSecurityValidator (SHA-256 + Authenticode + Publisher)
-            var validation = Infrastructure.Security.UpdateSecurityValidator.ValidatePackageForInstallation(
-                setupFilePath,
-                expectedHash,
-                Infrastructure.Security.UpdateSecurityValidator.DefaultExpectedPublisher,
-                requireAuthenticode: false,
-                alternateAcceptableHashes: acceptableHashes);
-
-            if (!validation.IsSuccess)
-            {
+                Services.Implementations.AuditLogService.RecordAction($"Background update failed: {result.Message}", "Software Updater", "Failed");
                 this.DispatcherQueue.TryEnqueue(() =>
                 {
                     Services.Implementations.NotificationService.AddNotificationRecord(
                         "Update Security Alert".T(),
-                        validation.Message,
+                        result.Message,
                         "Error");
                 });
                 _downloadedSetupPath = null;
                 return;
             }
 
-            _downloadedSetupPath = setupFilePath;
+            _downloadedSetupPath = result.Data;
 
             if (autoInstall)
             {

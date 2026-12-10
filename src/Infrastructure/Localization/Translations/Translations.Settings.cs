@@ -378,5 +378,13 @@ public partial class TranslationManager
         if (en != null) en["Quick RAM Boost"] = "Quick RAM Boost";
         vi["Boosting..."] = "Đang tối ưu...";
         if (en != null) en["Boosting..."] = "Boosting...";
+
+        // Multi-CDN Update Resilience
+        vi["Resuming interrupted download..."] = "Đang tiếp tục tải phần còn lại...";
+        if (en != null) en["Resuming interrupted download..."] = "Resuming interrupted download...";
+        vi["Validating cryptographic signature & SHA-256 digest..."] = "Đang xác thực chữ ký số & mã băm SHA-256...";
+        if (en != null) en["Validating cryptographic signature & SHA-256 digest..."] = "Validating cryptographic signature & SHA-256 digest...";
+        vi["Downloading Setup Package..."] = "Đang tải gói cài đặt...";
+        if (en != null) en["Downloading Setup Package..."] = "Downloading Setup Package...";
     }
 }

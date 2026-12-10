@@ -41,16 +41,22 @@
             </StackPanel>
 
             <!-- Search (Center) — Command Palette (Ctrl+K) -->
-            <Grid Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" MaxWidth="380" Margin="16,0" Height="30" Canvas.ZIndex="10">
+            <Grid Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" MaxWidth="400" Margin="16,0" Height="32" Canvas.ZIndex="10">
                 <AutoSuggestBox x:Name="SearchBox"
+                                Style="{StaticResource TitleBarSearchBoxStyle}"
                                 PlaceholderText="Search tools, diagnostics, settings... (Ctrl + K)"
                                 QueryIcon="Find"
-                                CornerRadius="{StaticResource ControlCornerRadius}"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Center"
                                 QuerySubmitted="OnSearchQuerySubmitted"
                                 TextChanged="OnSearchTextChanged"
                                 SuggestionChosen="OnSearchSuggestionChosen">
+                    <AutoSuggestBox.Resources>
+                        <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+                        <StaticResource x:Key="TextControlBackground" ResourceKey="CardBackgroundFillColorSecondaryBrush" />
+                        <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="CardBackgroundFillColorDefaultBrush" />
+                        <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="CardBackgroundFillColorDefaultBrush" />
+                    </AutoSuggestBox.Resources>
                     <AutoSuggestBox.ItemTemplate>
                         <DataTemplate>
                             <Grid Padding="4" ColumnSpacing="12">

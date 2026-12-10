@@ -617,6 +617,28 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
+    <!-- Header TitleBar Search Box (32px native height, zero clipping, 1px uniform focus border) -->
+    <Style x:Key="TitleBarSearchTextBoxStyle" TargetType="TextBox">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12,5,6,5" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+    </Style>
+
+    <Style x:Key="TitleBarSearchBoxStyle" TargetType="AutoSuggestBox">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextBoxStyle" Value="{StaticResource TitleBarSearchTextBoxStyle}" />
+    </Style>
+
     <!-- Transparent Wrapper Button for Interactive Cards -->
     <Style x:Key="InteractiveCardButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />

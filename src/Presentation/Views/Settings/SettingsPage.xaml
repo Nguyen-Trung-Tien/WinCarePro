@@ -34,7 +34,6 @@
                     <EntranceNavigationTransitionInfo />
                 </NavigationThemeTransition.DefaultNavigationTransitionInfo>
             </NavigationThemeTransition>
-            <EntranceThemeTransition FromVerticalOffset="24" />
         </TransitionCollection>
     </Page.Transitions>
 

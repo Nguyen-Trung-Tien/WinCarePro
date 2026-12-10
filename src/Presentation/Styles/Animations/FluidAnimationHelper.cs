@@ -58,52 +58,13 @@ namespace WinCarePro.Shared.Animations
         public static void ApplyStaggeredEntrance(IList<UIElement> elements, float baseDelayMs = 35, float slideDistanceY = 14f)
         {
             if (elements == null || elements.Count == 0) return;
-            if (!ReducedMotionHelper.AreAnimationsEnabled)
+            foreach (var el in elements)
             {
-                foreach (var el in elements)
-                {
-                    if (el == null) continue;
-                    try
-                    {
-                        var v = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(el);
-                        v.Opacity = 1f;
-                    }
-                    catch (Exception ex)
-                    {
-                        WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.ApplyStaggeredEntrance.ReducedMotion", ex);
-                    }
-                }
-                return;
-            }
-            float effectiveSlide = slideDistanceY > 0 ? slideDistanceY : 14f;
-            float stepDelay = baseDelayMs > 0 ? baseDelayMs : 30f;
-
-            for (int i = 0; i < elements.Count; i++)
-            {
-                var element = elements[i];
-                if (element == null) continue;
+                if (el == null) continue;
                 try
                 {
-                    var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
-                    var compositor = visual.Compositor;
-                    Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetIsTranslationEnabled(element, true);
-
-                    visual.Opacity = 0f;
-                    var offsetAnim = compositor.CreateScalarKeyFrameAnimation();
-                    offsetAnim.InsertKeyFrame(0f, effectiveSlide);
-                    offsetAnim.InsertKeyFrame(1f, 0f, compositor.CreateCubicBezierEasingFunction(
-                        new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f)));
-                    offsetAnim.Duration = TimeSpan.FromMilliseconds(220);
-                    offsetAnim.DelayTime = TimeSpan.FromMilliseconds(Math.Min(i * stepDelay, 350f));
-
-                    var opacityAnim = compositor.CreateScalarKeyFrameAnimation();
-                    opacityAnim.InsertKeyFrame(0f, 0f);
-                    opacityAnim.InsertKeyFrame(1f, 1f);
-                    opacityAnim.Duration = TimeSpan.FromMilliseconds(200);
-                    opacityAnim.DelayTime = offsetAnim.DelayTime;
-
-                    visual.StartAnimation("Translation.Y", offsetAnim);
-                    visual.StartAnimation("Opacity", opacityAnim);
+                    var v = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(el);
+                    v.Opacity = 1f;
                 }
                 catch (Exception ex)
                 {
@@ -205,29 +166,7 @@ namespace WinCarePro.Shared.Animations
 
         public static void ApplyGlowSparkBurst(UIElement element, float peakScale = 1.05f, int durationMs = 260)
         {
-            if (element == null || !ReducedMotionHelper.AreAnimationsEnabled) return;
-            try
-            {
-                var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
-                var compositor = visual.Compositor;
-                SafeSetCenterPoint(element, visual);
-
-                float scale = peakScale > 1.0f ? peakScale : 1.05f;
-                int dur = durationMs > 0 ? durationMs : 260;
-
-                var scaleAnim = compositor.CreateVector3KeyFrameAnimation();
-                scaleAnim.InsertKeyFrame(0.0f, Vector3.One);
-                scaleAnim.InsertKeyFrame(0.4f, new Vector3(scale, scale, 1f), compositor.CreateCubicBezierEasingFunction(
-                    new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f)));
-                scaleAnim.InsertKeyFrame(1.0f, Vector3.One);
-                scaleAnim.Duration = TimeSpan.FromMilliseconds(dur);
-
-                visual.StartAnimation("Scale", scaleAnim);
-            }
-            catch (Exception ex)
-            {
-                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.ApplyGlowSparkBurst", ex);
-            }
+            // No-op: avoid scale pop jitter on buttons
         }
 
         public static void AnimateFloatingDeck(UIElement deckElement, bool isVisible, float slideDistanceY = 16f, int durationMs = 200)
@@ -330,11 +269,6 @@ namespace WinCarePro.Shared.Animations
                 {
                     try
                     {
-                        var dimAnim = compositor.CreateScalarKeyFrameAnimation();
-                        dimAnim.InsertKeyFrame(1.0f, 0.88f, easing);
-                        dimAnim.Duration = TimeSpan.FromMilliseconds(150);
-                        visual.StartAnimation("Opacity", dimAnim);
-
                         if (element is Border border && Application.Current?.Resources.TryGetValue("SpecularGlassBorderHoverBrush", out var hoverBrush) == true && hoverBrush is Microsoft.UI.Xaml.Media.Brush b)
                         {
                             originalBorderBrush ??= border.BorderBrush;
@@ -351,11 +285,6 @@ namespace WinCarePro.Shared.Animations
                 {
                     try
                     {
-                        var restoreAnim = compositor.CreateScalarKeyFrameAnimation();
-                        restoreAnim.InsertKeyFrame(1.0f, 1.0f, easing);
-                        restoreAnim.Duration = TimeSpan.FromMilliseconds(150);
-                        visual.StartAnimation("Opacity", restoreAnim);
-
                         if (element is Border border && originalBorderBrush != null)
                         {
                             border.BorderBrush = originalBorderBrush;
@@ -371,12 +300,14 @@ namespace WinCarePro.Shared.Animations
                 {
                     element.PointerEntered -= onEntered;
                     element.PointerExited -= onExited;
+                    element.PointerCanceled -= onExited;
                     element.Unloaded -= onUnloaded;
                     _hoverAttached.Remove(element);
                 };
 
                 element.PointerEntered += onEntered;
                 element.PointerExited += onExited;
+                element.PointerCanceled += onExited;
                 element.Unloaded += onUnloaded;
             }
             catch (Exception ex)
@@ -388,96 +319,7 @@ namespace WinCarePro.Shared.Animations
 
         public static void ApplyButtonPressPhysics(FrameworkElement element)
         {
-            if (element == null || !ReducedMotionHelper.AreAnimationsEnabled) return;
-            if (_pressAttached.TryGetValue(element, out _)) return;
-            _pressAttached.Add(element, new object());
-
-            try
-            {
-                var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
-                if (visual == null)
-                {
-                    _pressAttached.Remove(element);
-                    return;
-                }
-                var compositor = visual.Compositor;
-
-                void UpdateCenter()
-                {
-                    if (element.ActualWidth > 0 && element.ActualHeight > 0)
-                    {
-                        visual.CenterPoint = new Vector3((float)element.ActualWidth / 2f, (float)element.ActualHeight / 2f, 0f);
-                    }
-                }
-
-                bool isPressed = false;
-
-                void RestoreSpring()
-                {
-                    if (!isPressed) return;
-                    isPressed = false;
-                    try
-                    {
-                        UpdateCenter();
-                        var springAnim = compositor.CreateSpringVector3Animation();
-                        springAnim.DampingRatio = 0.6f;
-                        springAnim.Period = TimeSpan.FromMilliseconds(100);
-                        springAnim.FinalValue = Vector3.One;
-                        visual.StartAnimation("Scale", springAnim);
-                    }
-                    catch (Exception ex)
-                    {
-                        WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.RestoreSpring", ex);
-                    }
-                }
-
-                RoutedEventHandler onLoaded = (s, e) => UpdateCenter();
-                SizeChangedEventHandler onSizeChanged = (s, e) => UpdateCenter();
-                Microsoft.UI.Xaml.Input.PointerEventHandler onPressed = (s, e) =>
-                {
-                    isPressed = true;
-                    try
-                    {
-                        UpdateCenter();
-                        var pressAnim = compositor.CreateVector3KeyFrameAnimation();
-                        pressAnim.InsertKeyFrame(1.0f, new Vector3(0.98f, 0.98f, 1.0f));
-                        pressAnim.Duration = TimeSpan.FromMilliseconds(70);
-                        visual.StartAnimation("Scale", pressAnim);
-                    }
-                    catch (Exception ex)
-                    {
-                        WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.PressDown", ex);
-                    }
-                };
-                Microsoft.UI.Xaml.Input.PointerEventHandler onRelease = (s, e) => RestoreSpring();
-                RoutedEventHandler? onUnloaded = null;
-                onUnloaded = (s, e) =>
-                {
-                    element.Loaded -= onLoaded;
-                    element.SizeChanged -= onSizeChanged;
-                    element.PointerPressed -= onPressed;
-                    element.PointerReleased -= onRelease;
-                    element.PointerCaptureLost -= onRelease;
-                    element.PointerCanceled -= onRelease;
-                    element.PointerExited -= onRelease;
-                    element.Unloaded -= onUnloaded;
-                    _pressAttached.Remove(element);
-                };
-
-                element.Loaded += onLoaded;
-                element.SizeChanged += onSizeChanged;
-                element.PointerPressed += onPressed;
-                element.PointerReleased += onRelease;
-                element.PointerCaptureLost += onRelease;
-                element.PointerCanceled += onRelease;
-                element.PointerExited += onRelease;
-                element.Unloaded += onUnloaded;
-            }
-            catch (Exception ex)
-            {
-                _pressAttached.Remove(element);
-                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.ApplyButtonPressPhysics", ex);
-            }
+            // Handled cleanly by VisualStateManager in ControlTemplate (zero scale oscillation/jitter)
         }
     }
 }

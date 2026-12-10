@@ -262,7 +262,9 @@ public partial class NetworkViewModel
                 RunOnUI(() =>
                 {
                     IsSpeedTestError = true;
-                    SpeedTestErrorMessage = result.Message ?? "SpeedTest_Failed".T();
+                    SpeedTestErrorMessage = string.IsNullOrWhiteSpace(result.Message)
+                        ? "SpeedTest_Failed".T()
+                        : result.Message;
                     SpeedTestPhaseText = SpeedTestErrorMessage;
                     SpeedTestProgressPercent = 0;
                     SpeedTestInstantMbps = 0;
@@ -290,7 +292,9 @@ public partial class NetworkViewModel
             RunOnUI(() =>
             {
                 IsSpeedTestError = true;
-                SpeedTestErrorMessage = ex.Message;
+                SpeedTestErrorMessage = string.IsNullOrWhiteSpace(ex.Message)
+                    ? "SpeedTest_Failed".T()
+                    : ex.Message;
                 SpeedTestPhaseText = "SpeedTest_Failed".T();
                 SpeedTestProgressPercent = 0;
             });

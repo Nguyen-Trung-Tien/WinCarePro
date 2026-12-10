@@ -81,7 +81,7 @@ public class AppVersionManagementTests
         if (File.Exists(updateJsonPath))
         {
             string updateJsonText = File.ReadAllText(updateJsonPath);
-            Assert.Contains($"\"version\": \"{AppConstants.VersionString}\"", updateJsonText);
+            Assert.Matches($"\"version\"\\s*:\\s*\"{Regex.Escape(AppConstants.VersionString)}\"", updateJsonText);
             var match = Regex.Match(updateJsonText, "\"sha256\":\\s*\"([a-fA-F0-9]{64})\"");
             Assert.True(match.Success, "update.json must contain a valid 64-character SHA-256 hash");
 

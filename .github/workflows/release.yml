@@ -42,19 +42,19 @@ jobs:
 
       - name: Compile Inno Setup installer
         run: |
-          iscc setup.iss
+          iscc build/setup.iss
 
       - name: Calculate SHA-256 Checksum and Sync Manifest
         shell: pwsh
         run: |
-          ./scripts/update_sha256.ps1
+          ./build/scripts/update_sha256.ps1
 
       - name: Commit and Push Synchronized Manifest to main
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add update.json
+          git add build/update.json
           git commit -m "chore(release): synchronize SHA-256 in update.json [skip ci]" || exit 0
           git push origin HEAD:main || Write-Host "Skipped pushing update.json to main branch."
 
@@ -70,7 +70,7 @@ jobs:
             PublishOutput/WinCareProSetup.exe
             PublishOutput/WinCareProSetup.exe.sha256
             PublishOutput/WinCarePro-Portable-x64.zip
-            update.json
+            build/update.json
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

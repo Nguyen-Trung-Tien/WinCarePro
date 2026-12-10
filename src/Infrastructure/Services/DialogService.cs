@@ -23,6 +23,7 @@ namespace WinCarePro.Services.Implementations;
 public class DialogService : IDialogService
 {
     private XamlRoot? _xamlRoot;
+    private DispatcherQueue? _dispatcherQueue;
     private readonly System.Threading.SemaphoreSlim _dialogSemaphore = new(1, 1);
 
     private XamlRoot? ActiveXamlRoot
@@ -40,6 +41,7 @@ public class DialogService : IDialogService
     public void SetXamlRoot(XamlRoot xamlRoot)
     {
         _xamlRoot = xamlRoot;
+        _dispatcherQueue = xamlRoot?.Content?.DispatcherQueue ?? App.MainDispatcherQueue;
     }
 
     public async Task<CleaningAction> ShowLockingAppsDialogAsync(List<LockingAppInfo> apps)
@@ -269,7 +271,18 @@ public class DialogService : IDialogService
 
     private Task<T> RunOnUIAsync<T>(Func<Task<T>> action)
     {
-        var dq = ActiveXamlRoot?.Content?.DispatcherQueue ?? App.MainDispatcherQueue;
+        var dq = App.MainDispatcherQueue ?? _dispatcherQueue;
+        if (dq == null)
+        {
+            try
+            {
+                dq = ActiveXamlRoot?.Content?.DispatcherQueue;
+            }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+                // Called from non-UI thread without cached DispatcherQueue
+            }
+        }
         if (dq == null || dq.HasThreadAccess)
             return action();
 

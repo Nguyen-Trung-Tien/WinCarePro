@@ -4,6 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     DefaultButton="Close"
     CornerRadius="12"
+    PrimaryButtonStyle="{StaticResource DangerButtonStyle}"
+    SecondaryButtonStyle="{StaticResource DefaultButtonStyle}"
+    CloseButtonStyle="{StaticResource DefaultButtonStyle}"
     Background="{ThemeResource ContentDialogBackground}"
     BorderBrush="{ThemeResource ContentDialogBorderBrush}">
 

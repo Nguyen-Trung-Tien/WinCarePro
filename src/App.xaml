@@ -1105,6 +1105,14 @@
             <x:Double x:Key="ContentDialogButtonMaxWidth">260</x:Double>
             <x:Double x:Key="ContentDialogButtonMinWidth">80</x:Double>
 
+            <!-- Global ContentDialog Style: Unifies all dialog buttons to 8px CornerRadius -->
+            <Style TargetType="ContentDialog">
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="PrimaryButtonStyle" Value="{StaticResource DefaultButtonStyle}" />
+                <Setter Property="SecondaryButtonStyle" Value="{StaticResource DefaultButtonStyle}" />
+                <Setter Property="CloseButtonStyle" Value="{StaticResource DefaultButtonStyle}" />
+            </Style>
+
             <!-- Destructive / Danger Action Button Style -->
             <Style x:Key="DangerButtonStyle" TargetType="Button">
                 <Setter Property="Background" Value="{ThemeResource AppStatusDangerBackground}" />

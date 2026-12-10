@@ -287,7 +287,7 @@ public partial class NetworkViewModel
         bool shouldRetry = false;
         try
         {
-            var result = await SpeedTestEngineInstance.RunSpeedTestAsync(progress, ct).ConfigureAwait(false);
+            var result = await SpeedTestEngineInstance.RunSpeedTestAsync(progress, ct);
 
             if (result.Status == OperationStatus.Success && result.Data != null)
             {

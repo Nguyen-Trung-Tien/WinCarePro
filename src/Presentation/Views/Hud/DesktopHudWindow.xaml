@@ -26,8 +26,8 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <Border Width="20" Height="20" CornerRadius="{StaticResource CardCornerRadius}"
-                        Background="{ThemeResource AppAccentGradientBrush}">
+                <Border Width="20" Height="20" CornerRadius="6"
+                        Background="{StaticResource PrimaryAccentGradient}">
                     <FontIcon Glyph="&#xE9D9;" FontSize="11" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <TextBlock Text="{Binding Source='Desktop HUD Widget', Converter={StaticResource TranslationConverter}}"

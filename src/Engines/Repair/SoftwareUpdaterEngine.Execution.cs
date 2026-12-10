@@ -178,7 +178,7 @@ public partial class SoftwareUpdaterEngine
                     AppId = appId,
                     Percent = 0,
                     Phase = "Failed",
-                    StatusText = "Update Failed",
+                    StatusText = $"Update Failed (Exit {procResult.ExitCode})",
                     DownloadUrl = currentUrl,
                     BytesProgress = currentBytes
                 };
@@ -317,7 +317,9 @@ public partial class SoftwareUpdaterEngine
                                 int percent = (int)((double)totalRead / totalBytes.Value * 100);
                                 if (percent - lastReportedPercent >= 1 || percent == 100)
                                 {
-                                    string detail = $"{totalRead / 1024 / 1024} MB / {totalBytes.Value / 1024 / 1024} MB";
+                                    string detail = totalBytes.Value >= 1024 * 1024
+                                        ? $"{totalRead / 1024.0 / 1024.0:F1} MB / {totalBytes.Value / 1024.0 / 1024.0:F1} MB"
+                                        : $"{totalRead / 1024} KB / {totalBytes.Value / 1024} KB";
                                     string statusText = $"Downloading {percent}% ({detail})";
 
                                     var rep = new SoftwareUpdateProgressReport
@@ -436,7 +438,8 @@ public partial class SoftwareUpdaterEngine
                 throw new TimeoutException("Installer process timed out.");
             }
 
-            bool ok = installerResult.ExitCode == 0;
+            // 0 = success, 3010 = ERROR_SUCCESS_REBOOT_REQUIRED, 1641 = ERROR_SUCCESS_REBOOT_INITIATED
+            bool ok = installerResult.ExitCode is 0 or 3010 or 1641;
             Log($"Installation finished for {app.Name}. Exit code: {installerResult.ExitCode}");
             Database.DbManager.LogAction($"Update Software {appId}", "Software Updater", ok ? "Success" : "Failed");
             Database.DbManager.InsertAuditLog(

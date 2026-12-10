@@ -8,6 +8,7 @@
     xmlns:local="using:WinCarePro.Views"
     xmlns:helpers="using:WinCarePro.Core.Helpers"
     xmlns:controls="using:WinCarePro.Presentation.Controls"
+    NavigationCacheMode="Required"
     UseLayoutRounding="True"
     mc:Ignorable="d">
 
@@ -262,13 +263,6 @@
                                     <Setter Property="MinHeight" Value="0" />
                                 </Style>
                             </ListView.ItemContainerStyle>
-                            <ListView.ItemContainerTransitions>
-                                <TransitionCollection>
-                                    <AddDeleteThemeTransition />
-                                    <ReorderThemeTransition />
-                                    <EntranceThemeTransition FromVerticalOffset="16" />
-                                </TransitionCollection>
-                            </ListView.ItemContainerTransitions>
                             <ListView.GroupStyle>
                                 <GroupStyle>
                                     <GroupStyle.HeaderTemplate>
@@ -355,42 +349,42 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
+
+                        <!-- Empty State (Cyber Zen Shield) -->
+                        <StackPanel x:Name="NotificationsEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Visibility="Collapsed" Margin="0,48,0,48">
+                            <Grid Width="84" Height="84" HorizontalAlignment="Center">
+                                <Border Width="84" Height="84" CornerRadius="42" Background="{ThemeResource AuraTintGoodBrush}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1"/>
+                                <Border Width="56" Height="56" CornerRadius="28" Background="{ThemeResource AuraBadgeGoodBg}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE73E;" FontSize="24" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                            <StackPanel Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock x:Name="NotificationsEmptyText" Text="All clear! No active system alerts." FontFamily="Segoe UI Variable Display" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="WinCare Pro Sentinel is continuously monitoring your system health." FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Phase 4 5-State UI: Loading Skeleton -->
+                        <controls:SkeletonCardControl Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <!-- Phase 4 5-State UI: Filtered Empty State -->
+                        <controls:EmptyStateCard
+                            Visibility="{x:Bind ViewModel.IsFilteredEmpty, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            IconGlyph="&#xE71C;"
+                            Title="{Binding Source='FilteredEmptyTitle', Converter={StaticResource TranslationConverter}}"
+                            Description="{Binding Source='FilteredEmptyDesc', Converter={StaticResource TranslationConverter}}"
+                            ActionText="{Binding Source='Reset Filters', Converter={StaticResource TranslationConverter}}"
+                            ActionCommand="{x:Bind ViewModel.ResetFiltersCommand}" />
+
+                        <!-- Phase 4 5-State UI: Error State -->
+                        <controls:ErrorStateCard
+                            Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                            ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                            CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
+                            RetryCommand="{x:Bind ViewModel.RefreshCommand}" />
                     </Grid>
                 </Border>
-                
-                <!-- Empty State (Cyber Zen Shield) -->
-                <StackPanel x:Name="NotificationsEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Visibility="Collapsed" Margin="0,48,0,48">
-                    <Grid Width="84" Height="84" HorizontalAlignment="Center">
-                        <Border Width="84" Height="84" CornerRadius="42" Background="{ThemeResource AuraTintGoodBrush}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1"/>
-                        <Border Width="56" Height="56" CornerRadius="28" Background="{ThemeResource AuraBadgeGoodBg}" BorderBrush="{ThemeResource AuraBadgeGoodBorder}" BorderThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <FontIcon Glyph="&#xE73E;" FontSize="24" Foreground="{ThemeResource AuraBadgeGoodFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </Grid>
-                    <StackPanel Spacing="4" HorizontalAlignment="Center">
-                        <TextBlock x:Name="NotificationsEmptyText" Text="All clear! No active system alerts." FontFamily="Segoe UI Variable Display" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="WinCare Pro Sentinel is continuously monitoring your system health." FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Phase 4 5-State UI: Loading Skeleton -->
-                <controls:SkeletonCardControl Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-
-                <!-- Phase 4 5-State UI: Filtered Empty State -->
-                <controls:EmptyStateCard
-                    Visibility="{x:Bind ViewModel.IsFilteredEmpty, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                    IconGlyph="&#xE71C;"
-                    Title="{Binding Source='FilteredEmptyTitle', Converter={StaticResource TranslationConverter}}"
-                    Description="{Binding Source='FilteredEmptyDesc', Converter={StaticResource TranslationConverter}}"
-                    ActionText="{Binding Source='Reset Filters', Converter={StaticResource TranslationConverter}}"
-                    ActionCommand="{x:Bind ViewModel.ResetFiltersCommand}" />
-
-                <!-- Phase 4 5-State UI: Error State -->
-                <controls:ErrorStateCard
-                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                    ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
-                    ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                    CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}"
-                    RetryCommand="{x:Bind ViewModel.RefreshCommand}" />
             </Grid>
 
             <!-- SECTION 2: ACTIVITY LOGS & OPERATIONS TIMELINE -->
@@ -505,13 +499,6 @@
                                     <Setter Property="MinHeight" Value="0" />
                                 </Style>
                             </ListView.ItemContainerStyle>
-                            <ListView.ItemContainerTransitions>
-                                <TransitionCollection>
-                                    <AddDeleteThemeTransition />
-                                    <ReorderThemeTransition />
-                                    <EntranceThemeTransition FromVerticalOffset="16" />
-                                </TransitionCollection>
-                            </ListView.ItemContainerTransitions>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Border Margin="0,1,0,3" Padding="12,10" CornerRadius="10"

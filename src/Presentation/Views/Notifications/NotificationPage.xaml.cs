@@ -20,6 +20,7 @@ public sealed partial class NotificationPage : Page
     public WinCarePro.ViewModels.NotificationViewModel ViewModel { get; }
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _searchDebounceTimer;
     private bool _isAlertsTabActive = true;
+    private bool _isLoaded;
     private EventHandler? _languageChangedHandler;
 
     public NotificationPage()
@@ -38,20 +39,21 @@ public sealed partial class NotificationPage : Page
                 ApplyLocalization();
             });
         };
-        TranslationManager.Instance.LanguageChanged += _languageChangedHandler;
     }
 
     private async void NotificationPage_Loaded(object sender, RoutedEventArgs e)
     {
         TranslationManager.Instance.Translate(this);
         ApplyLocalization();
-        SetActiveTab(true);
+        SetActiveTab(_isAlertsTabActive);
 
-        if (HeaderRefreshBtn != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(HeaderRefreshBtn);
-        if (BtnTabAlerts != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(BtnTabAlerts);
-        if (BtnTabLogs != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyButtonPressPhysics(BtnTabLogs);
-        if (PageHeader != null) WinCarePro.Shared.Animations.FluidAnimationHelper.ApplyStaggeredEntrance(new UIElement[] { PageHeader }, 20, 10f);
+        if (_languageChangedHandler != null)
+        {
+            TranslationManager.Instance.LanguageChanged -= _languageChangedHandler;
+            TranslationManager.Instance.LanguageChanged += _languageChangedHandler;
+        }
 
+        _isLoaded = true;
         await LoadNotificationsAsync();
         await LoadLogsAsync();
     }
@@ -248,7 +250,8 @@ public sealed partial class NotificationPage : Page
 
             if (count == 0)
             {
-                NotificationsEmptyState.Visibility = Visibility.Visible;
+                bool showDefaultEmpty = !ViewModel.IsFilteredEmpty && !ViewModel.HasError && !ViewModel.IsLoading;
+                NotificationsEmptyState.Visibility = showDefaultEmpty ? Visibility.Visible : Visibility.Collapsed;
                 NotificationsListView.Visibility = Visibility.Collapsed;
                 GroupedNotificationsCVS.Source = null;
             }
@@ -328,12 +331,29 @@ public sealed partial class NotificationPage : Page
         _searchDebounceTimer?.Start();
     }
 
-    private void OnNotificationSearchChanged(object sender, TextChangedEventArgs e) => TriggerDebouncedSearch();
-    private async void OnNotificationFilterChanged(object sender, SelectionChangedEventArgs e) =>
+    private void OnNotificationSearchChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isLoaded) return;
+        TriggerDebouncedSearch();
+    }
+
+    private async void OnNotificationFilterChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isLoaded) return;
         await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(LoadNotificationsAsync, "NotificationPage.OnNotificationFilterChanged");
-    private void OnSearchChanged(object sender, TextChangedEventArgs e) => TriggerDebouncedSearch();
-    private async void OnFilterChanged(object sender, SelectionChangedEventArgs e) =>
+    }
+
+    private void OnSearchChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isLoaded) return;
+        TriggerDebouncedSearch();
+    }
+
+    private async void OnFilterChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isLoaded) return;
         await WinCarePro.Core.Helpers.SafeAsyncExtensions.RunSafeAsync(LoadLogsAsync, "NotificationPage.OnFilterChanged");
+    }
 
     private async void OnRefreshClick(object sender, RoutedEventArgs e)
     {

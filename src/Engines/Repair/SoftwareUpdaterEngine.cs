@@ -164,7 +164,7 @@ public partial class SoftwareUpdaterEngine
     };
 
     private static readonly Regex AnsiRegex = new(@"\x1B\[[^@-~]*[@-~]", RegexOptions.Compiled);
-    private static readonly Regex DigitsOnlyRegex = new(@"[^\d\.]", RegexOptions.Compiled);
+    private static readonly Regex VersionExtractRegex = new(@"(\d+(?:\.\d+){1,3})", RegexOptions.Compiled);
     private static readonly Regex VersionNumRegex = new(@"^\d", RegexOptions.Compiled);
     private static readonly Regex DotNumberRegex = new(@"^\d+(\.\d+)+$", RegexOptions.Compiled);
     private static readonly Regex DownloadUrlRegex = new(@"Downloading\s+(https?://[^\s\r\n]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -228,13 +228,14 @@ public partial class SoftwareUpdaterEngine
         else
         {
             Log("Scanning for software updates via Windows Package Manager (winget)...");
+            bool wingetSucceeded = false;
 
             try
             {
                 var procResult = await ProcessRunner.RunAsync(
                     "winget.exe",
                     new[] { "upgrade", "--accept-source-agreements", "--disable-interactivity" },
-                    TimeSpan.FromSeconds(12),
+                    TimeSpan.FromSeconds(45),
                     workingDirectory: null,
                     onOutput: null,
                     onError: null,
@@ -242,17 +243,23 @@ public partial class SoftwareUpdaterEngine
 
                 if (procResult.TimedOut)
                 {
-                    Log("Winget scan response delayed (>12s), transitioning to fast registry audit...");
+                    Log("Winget scan response delayed (>45s), transitioning to fast registry audit...");
                 }
                 else
                 {
                     string output = procResult.Output;
                     if (procResult.ExitCode == 0 || !string.IsNullOrEmpty(output))
                     {
+                        wingetSucceeded = true;
                         var parsedList = ParseWingetUpgradeOutput(output);
                         foreach (var item in parsedList)
                         {
-                            if (updatedApps.TryGetValue(item.Id, out string? storedVer))
+                            // Only trust stored DB version if winget didn't report a concrete older installed version
+                            bool hasKnownOlderInstalled = !string.IsNullOrWhiteSpace(item.InstalledVersion) &&
+                                                          !item.InstalledVersion.Equals("Unknown", StringComparison.OrdinalIgnoreCase) &&
+                                                          IsVersionOlder(item.InstalledVersion, item.AvailableVersion);
+
+                            if (!hasKnownOlderInstalled && updatedApps.TryGetValue(item.Id, out string? storedVer))
                             {
                                 if (!IsVersionOlder(storedVer, item.AvailableVersion))
                                 {
@@ -274,7 +281,7 @@ public partial class SoftwareUpdaterEngine
                 Log($"Winget query failed: {ex.Message}. Using secondary application updater...");
             }
 
-            if (list.Count == 0 && !cancellationToken.IsCancellationRequested)
+            if (!wingetSucceeded && !cancellationToken.IsCancellationRequested)
             {
                 Log("Performing system registries software scan...");
                 await Task.Delay(300, cancellationToken);
@@ -282,7 +289,7 @@ public partial class SoftwareUpdaterEngine
                 foreach (var app in SupportedApps)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    AddRegistryFallbackItem(list, updatedApps, app, "winget");
+                    AddRegistryFallbackItem(list, updatedApps, app, "direct");
                 }
             }
         }
@@ -379,12 +386,16 @@ public partial class SoftwareUpdaterEngine
     {
         try
         {
-            var instClean = DigitsOnlyRegex.Replace(installed, "");
-            var availClean = DigitsOnlyRegex.Replace(available, "");
-            
-            if (Version.TryParse(instClean, out Version? vInst) && Version.TryParse(availClean, out Version? vAvail))
+            var mInst = VersionExtractRegex.Match(installed ?? "");
+            var mAvail = VersionExtractRegex.Match(available ?? "");
+
+            if (mInst.Success && mAvail.Success &&
+                Version.TryParse(mInst.Groups[1].Value, out Version? vInst) &&
+                Version.TryParse(mAvail.Groups[1].Value, out Version? vAvail))
             {
-                return vInst < vAvail;
+                var normInst = new Version(vInst.Major, Math.Max(0, vInst.Minor), Math.Max(0, vInst.Build), Math.Max(0, vInst.Revision));
+                var normAvail = new Version(vAvail.Major, Math.Max(0, vAvail.Minor), Math.Max(0, vAvail.Build), Math.Max(0, vAvail.Revision));
+                return normInst < normAvail;
             }
         }
         catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException)

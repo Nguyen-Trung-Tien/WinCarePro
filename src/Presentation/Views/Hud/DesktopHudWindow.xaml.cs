@@ -279,7 +279,7 @@ public sealed partial class DesktopHudWindow : Window
             var netEngine = App.Services?.GetService<Engines.NetworkEngine>();
             if (netEngine != null)
             {
-                await netEngine.FlushDnsAsync().ConfigureAwait(false);
+                await netEngine.FlushDnsAsync();
             }
             MainWindow.TrimProcessMemory();
 

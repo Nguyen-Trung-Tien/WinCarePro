@@ -118,8 +118,9 @@
                                         <TextBlock Text="{x:Bind Model}" FontWeight="Bold" FontSize="13.5"/>
                                         <TextBlock Text="{x:Bind InterfaceType}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="2">
                                         <TextBlock Text="{x:Bind Status}" FontWeight="Bold" Foreground="{ThemeResource AppStatusGoodBrush}" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{x:Bind TemperatureDisplay}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>

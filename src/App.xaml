@@ -116,6 +116,8 @@
                     <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FF00D2FF" />
                     <SolidColorBrush x:Key="NavigationViewItemSelectionIndicatorForeground" Color="#FF00D2FF" />
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                    <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
 
                     <!-- Aura Genesis Splash & Shutdown Overlay Tokens (Dark Mode) -->
                     <SolidColorBrush x:Key="AppOverlayBackdropBrush" Color="#EE0A0C14" />
@@ -228,6 +230,8 @@
                     <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FF00D2FF" />
                     <SolidColorBrush x:Key="NavigationViewItemSelectionIndicatorForeground" Color="#FF00D2FF" />
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                    <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
 
                     <!-- Aura Genesis Splash & Shutdown Overlay Tokens (Dark Mode) -->
                     <SolidColorBrush x:Key="AppOverlayBackdropBrush" Color="#EE0A0C14" />
@@ -341,6 +345,8 @@
                     <SolidColorBrush x:Key="NavigationViewPaneBackground" Color="#F1F5F9" />
                     <SolidColorBrush x:Key="SplitViewPaneBackground" Color="#F1F5F9" />
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                    <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
 
                     <!-- Aura Genesis Splash & Shutdown Overlay Tokens (Light Mode - Crisp, High-Contrast & Beautiful) -->
                     <SolidColorBrush x:Key="AppOverlayBackdropBrush" Color="#F5F8FAFC" />

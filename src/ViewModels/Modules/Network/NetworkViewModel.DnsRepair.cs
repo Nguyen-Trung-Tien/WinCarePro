@@ -2,6 +2,8 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using WinCarePro.Infrastructure.Logging;
 using WinCarePro.Models;
 using WinCarePro.Services;
 
@@ -181,8 +183,23 @@ public partial class NetworkViewModel
     public async Task RunRepairOperationAsync(string operation)
     {
         if (IsBusy) return;
+
+        var dialogService = App.Services?.GetService<Services.Contracts.IDialogService>();
+        bool needsConfirm = operation.ToLowerInvariant() is "smartrepair" or "autorepairall" or "winsock" or "resetwinsock" or "tcpip" or "resettcp" or "resettcpip" or "firewall" or "repairfirewall" or "resetfirewall" or "adapter" or "resetadapters" or "restartadapter";
+        if (needsConfirm && dialogService != null)
+        {
+            bool confirmed = await dialogService.ShowConfirmModalAsync(new Core.Models.ConfirmModalOptions(
+                Title: "Modal_NetReset_Title".T(),
+                Message: "Modal_NetReset_Confirm".T(),
+                ConfirmText: "Confirm".T(),
+                CancelText: "Cancel".T(),
+                IsDanger: true));
+            if (!confirmed) return;
+        }
+
         IsBusy = true;
         LogText(string.Format("Initiating repair action: {0}...".T(), operation));
+        var sw = System.Diagnostics.Stopwatch.StartNew();
 
         try
         {
@@ -235,11 +252,27 @@ public partial class NetworkViewModel
                 _notificationService?.ShowSuccess("Network Repair".T(), string.Format("Operation '{0}' completed successfully.".T(), operation));
                 SummaryNetworkText = string.Format("Operation '{0}' completed successfully. Network adapter refreshed.".T(), operation);
                 IsSummaryCardVisible = true;
+                if (needsConfirm && dialogService != null)
+                {
+                    await dialogService.ShowSuccessModalAsync(new Core.Models.SuccessModalOptions(
+                        Title: "Network Repair".T(),
+                        Message: SummaryNetworkText,
+                        Duration: sw.Elapsed));
+                }
             }
             else
             {
                 LogText("Repair operation encountered errors.".T());
                 _notificationService?.ShowWarning("Network Repair".T(), string.Format("Operation '{0}' failed or requires Administrator elevation.".T(), operation));
+                if (dialogService != null)
+                {
+                    await dialogService.ShowAlertModalAsync(new Core.Models.AlertModalOptions(
+                        Title: "Modal_OperationFailed_Title".T(),
+                        Message: string.Format("Operation '{0}' failed or requires Administrator elevation.".T(), operation),
+                        ErrorCode: Core.Models.ErrorCodes.OsPermElevationRequired,
+                        CorrelationId: CrashLogger.CurrentCorrelationId,
+                        ShowRunAsAdminButton: true));
+                }
             }
             await RunDiagnosticsAsync(); // refresh connectivity status
         }

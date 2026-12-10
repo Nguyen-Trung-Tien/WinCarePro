@@ -123,3 +123,7 @@ WinCare Pro features a premium Fluent 2.0 design system codenamed **Aura Glass**
    - Terminal/console log viewports MUST declare a fixed `Height` (e.g., `Height="360"`) with internal `ScrollViewer` so logs never stretch parent pages.
    - Apply subtle card depth using `ThemeShadow` (`AuraCardShadow`) + `animations:FluidAnimationHelper.CardElevationDepth="12"` (`"16"` for elevated cards) — never set `UIElement.Translation` directly inside a XAML `<Style>` `<Setter>` (`WMC0095`).
 
+7. **GPU Page/Tab Transitions, Virtualization & Progress Throttling:**
+   - Do NOT set `FromVerticalOffset` on `<EntranceNavigationTransitionInfo />` in XAML (`WMC0011`); use `FluidAnimationHelper.AnimatePageEntrance` / `AnimateTabSwitch` instead.
+   - Always bound `ListView`s nested inside outer `ScrollViewer`s with an explicit `MaxHeight` and `ScrollViewer.VerticalScrollMode="Enabled"` so UI virtualization stays active.
+   - Wrap high-frequency `ProgressChanged` callbacks in `ProgressThrottle` (`120ms`) before calling `DispatcherQueue.TryEnqueue`.

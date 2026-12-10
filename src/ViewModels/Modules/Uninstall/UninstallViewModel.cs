@@ -325,7 +325,14 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         _dialogService = App.Services?.GetService<IDialogService>() ?? new WinCarePro.Services.Implementations.DialogService();
 
         _outputHandler = msg => _dispatcherQueue?.TryEnqueue(() => ProgressMessage = msg.T());
-        _progressHandler = pct => _dispatcherQueue?.TryEnqueue(() => ProgressPercent = pct);
+        var progressThrottle = new WinCarePro.Core.Helpers.ProgressThrottle(120);
+        _progressHandler = pct =>
+        {
+            if (progressThrottle.ShouldDispatch(pct))
+            {
+                _dispatcherQueue?.TryEnqueue(() => ProgressPercent = pct);
+            }
+        };
 
         _uninstallEngine.OutputReceived += _outputHandler;
         _uninstallEngine.ProgressChanged += _progressHandler;
@@ -695,38 +702,60 @@ public class UninstallViewModel : ViewModelBase, IDisposable
         
         var allLeftovers = new List<LeftoverItem>();
         int count = 0;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
 
         try
         {
-            foreach (var app in selected)
-            {
-                if (token.IsCancellationRequested || _isDisposed) return;
-                count++;
-                ProgressPercent = (int)((double)(count - 1) / selected.Count * 100);
-
-                if (forceUninstall)
+            await _dialogService.ShowProgressModalAsync(
+                new ProgressModalOptions(
+                    forceUninstall ? "Modal_ForceUninstall_Title".T() : "Modal_Uninstall_Title".T(),
+                    "Preparing...".T(),
+                    IsIndeterminate: false,
+                    AllowCancel: true,
+                    BlockLightDismiss: true),
+                async (progress, modalCt) =>
                 {
-                    ProgressMessage = string.Format("Force uninstalling {0} ({1}/{2})...".T(), app.DisplayName, count, selected.Count);
-                    if (app.IsStoreApp)
-                    {
-                        await _uninstallEngine.UninstallStoreAppAsync(app.UninstallString);
-                    }
-                    else
-                    {
-                        await Task.Delay(500, token); // UI delay
-                    }
-                }
-                else
-                {
-                    ProgressMessage = string.Format("Uninstalling {0} ({1}/{2})...".T(), app.DisplayName, count, selected.Count);
-                    await _uninstallEngine.RunStandardUninstallerAsync(app);
-                }
+                    using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, modalCt);
+                    var runToken = linked.Token;
 
-                if (token.IsCancellationRequested || _isDisposed) return;
-                ProgressMessage = string.Format("Scanning leftovers for {0}...".T(), app.DisplayName);
-                var leftoverList = await Task.Run(() => _uninstallEngine.ScanLeftovers(app, token), token);
-                allLeftovers.AddRange(leftoverList);
-            }
+                    foreach (var app in selected)
+                    {
+                        runToken.ThrowIfCancellationRequested();
+                        if (_isDisposed) return;
+                        count++;
+                        double pct = (double)(count - 1) / selected.Count * 100.0;
+
+                        if (forceUninstall)
+                        {
+                            string msg = string.Format("Force uninstalling {0} ({1}/{2})...".T(), app.DisplayName, count, selected.Count);
+                            ProgressMessage = msg;
+                            progress.Report(new DialogProgressUpdate(pct, msg, app.DisplayName));
+                            if (app.IsStoreApp)
+                            {
+                                await _uninstallEngine.UninstallStoreAppAsync(app.UninstallString, runToken);
+                            }
+                            else
+                            {
+                                await Task.Delay(500, runToken);
+                            }
+                        }
+                        else
+                        {
+                            string msg = string.Format("Uninstalling {0} ({1}/{2})...".T(), app.DisplayName, count, selected.Count);
+                            ProgressMessage = msg;
+                            progress.Report(new DialogProgressUpdate(pct, msg, app.DisplayName));
+                            await _uninstallEngine.RunStandardUninstallerAsync(app, runToken);
+                        }
+
+                        runToken.ThrowIfCancellationRequested();
+                        if (_isDisposed) return;
+                        string scanMsg = string.Format("Scanning leftovers for {0}...".T(), app.DisplayName);
+                        ProgressMessage = scanMsg;
+                        progress.Report(new DialogProgressUpdate(pct + (50.0 / selected.Count), scanMsg, app.DisplayName));
+                        var leftoverList = await Task.Run(() => _uninstallEngine.ScanLeftovers(app, runToken), runToken);
+                        allLeftovers.AddRange(leftoverList);
+                    }
+                });
 
             if (token.IsCancellationRequested || _isDisposed) return;
             IsBusy = false;
@@ -770,6 +799,11 @@ public class UninstallViewModel : ViewModelBase, IDisposable
                     UninstallStep = 0;
                     ProgressMessage = "Batch uninstall completed successfully. No leftovers found.".T();
                     _ = ScanAppsAsync();
+                    _ = _dialogService.ShowSuccessModalAsync(new SuccessModalOptions(
+                        Title: "Modal_UninstallSuccess_Title".T(),
+                        Message: "Batch uninstall completed successfully. No leftovers found.".T(),
+                        ItemsCount: selected.Count,
+                        Duration: sw.Elapsed));
                 }
             });
         }
@@ -793,6 +827,11 @@ public class UninstallViewModel : ViewModelBase, IDisposable
                 UninstallStep = 0;
                 SetOperationState(OperationState.Failed);
             });
+            await _dialogService.ShowAlertModalAsync(new AlertModalOptions(
+                Title: "Modal_OperationFailed_Title".T(),
+                Message: ex.Message,
+                ErrorCode: Core.Models.ErrorCodes.InternalUnexpected,
+                CorrelationId: WinCarePro.Infrastructure.Logging.CrashLogger.CurrentCorrelationId));
         }
         finally
         {

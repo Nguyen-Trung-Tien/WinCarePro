@@ -45,6 +45,9 @@ public sealed partial class NetworkPrivacyPage : Page, IDisposable
         if (NetworkFrame != null) NetworkFrame.Visibility = _activeTab == "network" ? Visibility.Visible : Visibility.Collapsed;
         if (PrivacyPanel != null) PrivacyPanel.Visibility = _activeTab == "privacy" ? Visibility.Visible : Visibility.Collapsed;
 
+        UIElement? activePanel = _activeTab == "privacy" ? PrivacyPanel : NetworkFrame;
+        if (activePanel != null) WinCarePro.Shared.Animations.FluidAnimationHelper.AnimateTabSwitch(activePanel);
+
         if (_activeTab == "network" && !_networkLoaded)
         {
             _networkLoaded = true;

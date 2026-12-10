@@ -27,6 +27,7 @@ public static class ErrorCodes
     public const string SecSignatureInvalid = "SEC_SIGNATURE_INVALID";
     public const string OpCancelled = "OP_CANCELLED";
     public const string ConflictMaintenanceBusy = "CONFLICT_MAINTENANCE_BUSY";
+    public const string SmartUnsupported = "SMART_UNSUPPORTED";
     public const string InternalUnexpected = "INTERNAL_UNEXPECTED";
 
     private static readonly IReadOnlyDictionary<string, string> I18nKeyMap = new Dictionary<string, string>(System.StringComparer.Ordinal)
@@ -50,6 +51,7 @@ public static class ErrorCodes
         [SecSignatureInvalid] = "Err_SecSignatureInvalid",
         [OpCancelled] = "Err_OpCancelled",
         [ConflictMaintenanceBusy] = "Err_ConflictMaintenanceBusy",
+        [SmartUnsupported] = "Err_SmartUnsupported",
         [InternalUnexpected] = "Err_InternalUnexpected",
     };
 

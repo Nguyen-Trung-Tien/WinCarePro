@@ -27,6 +27,7 @@ public sealed class TelemetryHubService : IDisposable
     private bool _isWindowActive = true;
     private bool _isTrayHidden;
     private bool _isHudVisible;
+    private bool _isDashboardActive = true;
     private bool _disposed;
     private int _polling;
 
@@ -43,7 +44,7 @@ public sealed class TelemetryHubService : IDisposable
         {
             lock (_lock)
             {
-                if (_isTrayHidden && !_isHudVisible) return Timeout.Infinite;
+                if ((_isTrayHidden || !_isDashboardActive) && !_isHudVisible) return Timeout.Infinite;
                 return (_isWindowActive || _isHudVisible) ? ActiveIntervalMs : InactiveIntervalMs;
             }
         }
@@ -91,6 +92,16 @@ public sealed class TelemetryHubService : IDisposable
         UpdateTimerCadence();
     }
 
+    public void SetDashboardActive(bool isActive)
+    {
+        lock (_lock)
+        {
+            if (_isDashboardActive == isActive) return;
+            _isDashboardActive = isActive;
+        }
+        UpdateTimerCadence();
+    }
+
     public TelemetrySnapshot PollNow()
     {
         var snapshot = SampleTelemetry();
@@ -104,7 +115,7 @@ public sealed class TelemetryHubService : IDisposable
         lock (_lock)
         {
             if (_disposed || _timer == null) return;
-            int interval = (_isTrayHidden && !_isHudVisible)
+            int interval = ((_isTrayHidden || !_isDashboardActive) && !_isHudVisible)
                 ? Timeout.Infinite
                 : ((_isWindowActive || _isHudVisible) ? ActiveIntervalMs : InactiveIntervalMs);
 

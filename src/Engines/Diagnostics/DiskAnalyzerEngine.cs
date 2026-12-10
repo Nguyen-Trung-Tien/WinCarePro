@@ -42,15 +42,25 @@ public sealed class DiskAnalyzerEngine
 
                 var folders = new List<DiskFolderEntry>();
                 var dirInfo = new DirectoryInfo(normalizedRoot);
+                var enumOptions = new EnumerationOptions
+                {
+                    IgnoreInaccessible = true,
+                    AttributesToSkip = FileAttributes.ReparsePoint
+                };
 
-                foreach (var sub in dirInfo.EnumerateDirectories())
+                foreach (var sub in dirInfo.EnumerateDirectories("*", enumOptions))
                 {
                     ct.ThrowIfCancellationRequested();
                     if ((sub.Attributes & FileAttributes.ReparsePoint) != 0) continue;
 
-                    long size = CalculateDirectorySizeSafe(sub, depth: 0, maxDepth: 3, ct);
-                    double pct = used > 0 ? Math.Round((double)size / used * 100.0, 1) : 0;
-                    folders.Add(new DiskFolderEntry(sub.Name, sub.FullName, size, pct));
+                    try
+                    {
+                        long size = CalculateDirectorySizeSafe(sub, depth: 0, maxDepth: 3, ct);
+                        double pct = used > 0 ? Math.Round((double)size / used * 100.0, 1) : 0;
+                        folders.Add(new DiskFolderEntry(sub.Name, sub.FullName, size, pct));
+                    }
+                    catch (UnauthorizedAccessException) { /* Skip inaccessible root folder */ }
+                    catch (IOException) { /* Skip transient I/O locked folder */ }
                 }
 
                 var top = folders.OrderByDescending(f => f.SizeBytes).Take(25).ToList();
@@ -68,35 +78,54 @@ public sealed class DiskAnalyzerEngine
         }
     }
 
-    private static long CalculateDirectorySizeSafe(DirectoryInfo dir, int depth, int maxDepth, CancellationToken ct)
+    public static long CalculateDirectorySizeSafe(DirectoryInfo dir, int depth, int maxDepth, CancellationToken ct)
     {
+        if ((dir.Attributes & FileAttributes.ReparsePoint) != 0)
+        {
+            return 0;
+        }
+
         long total = 0;
+        var enumOptions = new EnumerationOptions
+        {
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint
+        };
+
         try
         {
-            foreach (var file in dir.EnumerateFiles())
+            foreach (var file in dir.EnumerateFiles("*", enumOptions))
             {
                 ct.ThrowIfCancellationRequested();
-                total += file.Length;
+                if ((file.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                try
+                {
+                    total += file.Length;
+                }
+                catch (UnauthorizedAccessException) { /* Skip locked/unreadable file */ }
+                catch (IOException) { /* Skip transient I/O file */ }
             }
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (UnauthorizedAccessException) { /* Skip inaccessible file list */ }
+        catch (IOException) { /* Skip transient I/O error */ }
 
-            if (depth < maxDepth)
+        if (depth < maxDepth)
+        {
+            try
             {
-                foreach (var sub in dir.EnumerateDirectories())
+                foreach (var sub in dir.EnumerateDirectories("*", enumOptions))
                 {
                     ct.ThrowIfCancellationRequested();
                     if ((sub.Attributes & FileAttributes.ReparsePoint) != 0) continue;
                     total += CalculateDirectorySizeSafe(sub, depth + 1, maxDepth, ct);
                 }
             }
+            catch (OperationCanceledException) { throw; }
+            catch (UnauthorizedAccessException) { /* Skip inaccessible subdirectory */ }
+            catch (IOException) { /* Skip transient I/O error */ }
         }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch
-        {
-            // Expected for protected OS directories (System Volume Information, etc.)
-        }
+
         return total;
     }
 }

@@ -49,6 +49,9 @@ public sealed partial class StartupServicesPage : Page, IDisposable
         if (StartupPanel != null) StartupPanel.Visibility = _activeTab == "startup" ? Visibility.Visible : Visibility.Collapsed;
         if (ServicesPanel != null) ServicesPanel.Visibility = _activeTab == "services" ? Visibility.Visible : Visibility.Collapsed;
 
+        UIElement? activePanel = _activeTab == "services" ? ServicesPanel : StartupPanel;
+        if (activePanel != null) WinCarePro.Shared.Animations.FluidAnimationHelper.AnimateTabSwitch(activePanel);
+
         if (_activeTab == "startup" && !_startupLoaded)
         {
             _startupLoaded = true;

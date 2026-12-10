@@ -54,6 +54,14 @@ public sealed partial class CleanupDiskPage : Page, IDisposable
         if (DiskAnalyzerPanel != null) DiskAnalyzerPanel.Visibility = _activeTab == "disk" ? Visibility.Visible : Visibility.Collapsed;
         if (SmartHealthPanel != null) SmartHealthPanel.Visibility = _activeTab == "smart" ? Visibility.Visible : Visibility.Collapsed;
 
+        UIElement? activePanel = _activeTab switch
+        {
+            "disk" => DiskAnalyzerPanel,
+            "smart" => SmartHealthPanel,
+            _ => JunkFrame
+        };
+        if (activePanel != null) WinCarePro.Shared.Animations.FluidAnimationHelper.AnimateTabSwitch(activePanel);
+
         // Lazy-load tab content only when selected
         if (_activeTab == "junk" && !_junkLoaded)
         {

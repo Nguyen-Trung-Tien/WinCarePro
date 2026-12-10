@@ -361,6 +361,7 @@ public sealed partial class MainWindow : Window
         bool isActive = args.WindowActivationState != WindowActivationState.Deactivated;
         try
         {
+            WinCarePro.Shared.Animations.ReducedMotionHelper.IsWindowActive = isActive;
             ThemeManager.Instance.SetWindowActive(isActive);
             var telemetryHub = App.Services?.GetService<TelemetryHubService>();
             if (isActive) telemetryHub?.SetTrayHidden(false);

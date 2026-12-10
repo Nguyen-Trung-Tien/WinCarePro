@@ -94,6 +94,7 @@ Prior to deleting any file or directory:
   }
   ```
 - Sanitize all external inputs prior to execution via [InputSanitizer.cs](../../Core/Helpers/InputSanitizer.cs).
+- **Split Quoted CLI Arguments Before Sanitizing:** When parsing registry `UninstallString` or external command strings, ALWAYS tokenize/split quoted arguments first (preserving spaces inside `"..."`), and then apply `InputSanitizer.Sanitize()` to each individual argument token.
 
 ---
 

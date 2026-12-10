@@ -56,6 +56,23 @@ public static class AuraModalHelper
                 dialog.CloseButtonStyle = accentStyle;
         }
 
+        Windows.Foundation.TypedEventHandler<ContentDialog, ContentDialogOpenedEventArgs>? onOpened = null;
+        Windows.Foundation.TypedEventHandler<ContentDialog, ContentDialogClosedEventArgs>? onClosed = null;
+        onOpened = (s, e) =>
+        {
+            if (dialog.Content is UIElement contentEl)
+            {
+                WinCarePro.Shared.Animations.FluidAnimationHelper.AnimateModalOrToastEntrance(contentEl);
+            }
+        };
+        onClosed = (s, e) =>
+        {
+            dialog.Opened -= onOpened;
+            dialog.Closed -= onClosed;
+        };
+        dialog.Opened += onOpened;
+        dialog.Closed += onClosed;
+
         return dialog;
     }
 

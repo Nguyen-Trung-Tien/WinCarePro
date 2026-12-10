@@ -100,6 +100,67 @@ public class SpeedTestEngineTests
         Assert.Contains(history, h => h.ServerName == "Test Edge" && Math.Abs(h.DownloadMbps - 250.4) < 0.01);
     }
 
+    [Fact]
+    public async Task RunSpeedTestAsync_CloudflareRequestsIncludeOriginAndRefererHeaders()
+    {
+        DbManager.InitializeDatabase();
+        bool sawCloudflareHeaders = false;
+
+        var handler = new StubHandler(async (req, ct) =>
+        {
+            var url = req.RequestUri?.ToString() ?? string.Empty;
+            if (req.Content != null)
+            {
+                await req.Content.ReadAsByteArrayAsync(ct);
+            }
+
+            if (url.Contains("speed.cloudflare.com", StringComparison.OrdinalIgnoreCase) &&
+                req.Headers.TryGetValues("Origin", out var origins) &&
+                req.Headers.TryGetValues("Referer", out var referers))
+            {
+                if (string.Join("", origins).Contains("speed.cloudflare.com") &&
+                    string.Join("", referers).Contains("speed.cloudflare.com"))
+                {
+                    sawCloudflareHeaders = true;
+                }
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(new byte[32768])
+            };
+        });
+
+        var engine = new SpeedTestEngine(handler);
+        var result = await engine.RunSpeedTestAsync();
+
+        Assert.Equal(OperationStatus.Success, result.Status);
+        Assert.True(sawCloudflareHeaders);
+    }
+
+    [Fact]
+    public async Task RunSpeedTestAsync_AllThroughputEndpointsFail_ReturnsNoThroughputError()
+    {
+        var handler = new StubHandler((req, _) =>
+        {
+            var url = req.RequestUri?.ToString() ?? string.Empty;
+            if (url.Contains("cdn-cgi/trace") || url.Contains("generate_204"))
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("colo=SIN\nloc=VN\n")
+                });
+            }
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden));
+        });
+
+        var engine = new SpeedTestEngine(handler);
+        var result = await engine.RunSpeedTestAsync();
+
+        Assert.Equal(OperationStatus.Failed, result.Status);
+        Assert.Equal("NET_SPEEDTEST_NO_THROUGHPUT", result.ErrorCode);
+    }
+
     private sealed class StubHandler : HttpMessageHandler
     {
         private readonly Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> _fn;

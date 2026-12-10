@@ -126,6 +126,69 @@ public partial class NetworkViewModel
         set => SetProperty(ref _speedTestLastRunText, value);
     }
 
+    private NetworkSpeedTestPhase _speedTestCurrentPhase = NetworkSpeedTestPhase.Idle;
+    public NetworkSpeedTestPhase SpeedTestCurrentPhase
+    {
+        get => _speedTestCurrentPhase;
+        set
+        {
+            if (SetProperty(ref _speedTestCurrentPhase, value))
+            {
+                OnPropertyChanged(nameof(SpeedTestPhaseBadge));
+            }
+        }
+    }
+
+    public string SpeedTestPhaseBadge => SpeedTestCurrentPhase switch
+    {
+        NetworkSpeedTestPhase.Ping => "PING",
+        NetworkSpeedTestPhase.Download => "DOWNLOAD",
+        NetworkSpeedTestPhase.Upload => "UPLOAD",
+        NetworkSpeedTestPhase.Completed => "DONE",
+        NetworkSpeedTestPhase.Cancelled => "STOPPED",
+        NetworkSpeedTestPhase.Error => "ERROR",
+        _ => "READY"
+    };
+
+    private double _speedTestPeakMbps;
+    public double SpeedTestPeakMbps
+    {
+        get => _speedTestPeakMbps;
+        set => SetProperty(ref _speedTestPeakMbps, value);
+    }
+
+    private double _speedTestGaugeMaxMbps = 500;
+    public double SpeedTestGaugeMaxMbps
+    {
+        get => _speedTestGaugeMaxMbps;
+        set => SetProperty(ref _speedTestGaugeMaxMbps, value);
+    }
+
+    private string _speedTestQualitySummary = "SpeedTest_QualityIdle".T();
+    public string SpeedTestQualitySummary
+    {
+        get => _speedTestQualitySummary;
+        set => SetProperty(ref _speedTestQualitySummary, value);
+    }
+
+    private static double ResolveAdaptiveGaugeMax(double mbps) => mbps switch
+    {
+        > 1000 => 2500,
+        > 500 => 1000,
+        > 250 => 500,
+        > 100 => 250,
+        _ => 100
+    };
+
+    private static string EvaluateQualitySummary(double downloadMbps, double pingMs)
+    {
+        if (downloadMbps >= 100 && pingMs is > 0 and <= 35)
+            return "SpeedTest_QualityExcellent".T();
+        if (downloadMbps >= 25 && pingMs is > 0 and <= 80)
+            return "SpeedTest_QualityGood".T();
+        return "SpeedTest_QualityFair".T();
+    }
+
     public async Task LoadSpeedTestHistoryAsync(CancellationToken ct = default)
     {
         try
@@ -166,6 +229,10 @@ public partial class NetworkViewModel
             SpeedTestErrorMessage = string.Empty;
             SpeedTestProgressPercent = 2;
             SpeedTestInstantMbps = 0;
+            SpeedTestPeakMbps = 0;
+            SpeedTestGaugeMaxMbps = 100;
+            SpeedTestCurrentPhase = NetworkSpeedTestPhase.Ping;
+            SpeedTestQualitySummary = "SpeedTest_MeasuringPing".T();
             SpeedTestLiveSamples.Clear();
             SpeedTestPhaseText = "SpeedTest_MeasuringPing".T();
         });
@@ -174,6 +241,7 @@ public partial class NetworkViewModel
         {
             RunOnUI(() =>
             {
+                SpeedTestCurrentPhase = p.Phase;
                 SpeedTestProgressPercent = p.ProgressPercent;
                 if (p.CurrentPingMs > 0) SpeedTestPingMs = p.CurrentPingMs;
                 if (p.CurrentJitterMs > 0) SpeedTestJitterMs = p.CurrentJitterMs;
@@ -182,6 +250,15 @@ public partial class NetworkViewModel
                 if (p.InstantaneousMbps >= 0)
                 {
                     SpeedTestInstantMbps = p.InstantaneousMbps;
+                    if (p.InstantaneousMbps > SpeedTestPeakMbps)
+                    {
+                        SpeedTestPeakMbps = p.InstantaneousMbps;
+                    }
+                    double targetMax = ResolveAdaptiveGaugeMax(Math.Max(SpeedTestPeakMbps, p.InstantaneousMbps));
+                    if (targetMax > SpeedTestGaugeMaxMbps)
+                    {
+                        SpeedTestGaugeMaxMbps = targetMax;
+                    }
                     if (p.Phase is NetworkSpeedTestPhase.Download or NetworkSpeedTestPhase.Upload && p.InstantaneousMbps > 0)
                     {
                         SpeedTestLiveSamples.Add(p.InstantaneousMbps);
@@ -207,6 +284,7 @@ public partial class NetworkViewModel
             });
         });
 
+        bool shouldRetry = false;
         try
         {
             var result = await SpeedTestEngineInstance.RunSpeedTestAsync(progress, ct).ConfigureAwait(false);
@@ -215,15 +293,18 @@ public partial class NetworkViewModel
             {
                 RunOnUI(() =>
                 {
+                    SpeedTestCurrentPhase = NetworkSpeedTestPhase.Completed;
                     SpeedTestPingMs = result.Data.PingMs;
                     SpeedTestJitterMs = result.Data.JitterMs;
                     SpeedTestDownloadMbps = result.Data.DownloadMbps;
                     SpeedTestUploadMbps = result.Data.UploadMbps;
                     SpeedTestInstantMbps = result.Data.DownloadMbps;
+                    SpeedTestGaugeMaxMbps = ResolveAdaptiveGaugeMax(Math.Max(SpeedTestPeakMbps, Math.Max(result.Data.DownloadMbps, result.Data.UploadMbps)));
                     SpeedTestServerName = result.Data.ServerName;
                     SpeedTestIspName = result.Data.IspName;
                     SpeedTestProgressPercent = 100;
                     SpeedTestPhaseText = "SpeedTest_Completed".T();
+                    SpeedTestQualitySummary = EvaluateQualitySummary(result.Data.DownloadMbps, result.Data.PingMs);
                     SpeedTestLastRunText = $"{result.Data.ServerName} • {result.Data.Timestamp:HH:mm:ss}";
 
                     SpeedTestHistory.Insert(0, result.Data);
@@ -252,15 +333,18 @@ public partial class NetworkViewModel
             {
                 RunOnUI(() =>
                 {
+                    SpeedTestCurrentPhase = NetworkSpeedTestPhase.Cancelled;
                     SpeedTestPhaseText = "SpeedTest_Cancelled".T();
                     SpeedTestProgressPercent = 0;
                     SpeedTestInstantMbps = 0;
+                    SpeedTestQualitySummary = "SpeedTest_QualityIdle".T();
                 });
             }
             else
             {
                 RunOnUI(() =>
                 {
+                    SpeedTestCurrentPhase = NetworkSpeedTestPhase.Error;
                     IsSpeedTestError = true;
                     SpeedTestErrorMessage = string.IsNullOrWhiteSpace(result.Message)
                         ? "SpeedTest_Failed".T()
@@ -268,6 +352,7 @@ public partial class NetworkViewModel
                     SpeedTestPhaseText = SpeedTestErrorMessage;
                     SpeedTestProgressPercent = 0;
                     SpeedTestInstantMbps = 0;
+                    SpeedTestQualitySummary = "SpeedTest_Failed".T();
                 });
 
                 var dialogService = App.Services?.GetService<IDialogService>();
@@ -281,7 +366,7 @@ public partial class NetworkViewModel
 
                     if (alertRes == AlertModalResult.Retry)
                     {
-                        _ = StartSpeedTestAsync();
+                        shouldRetry = true;
                     }
                 }
             }
@@ -291,6 +376,7 @@ public partial class NetworkViewModel
             CrashLogger.LogException("NetworkViewModel.StartSpeedTestAsync", ex);
             RunOnUI(() =>
             {
+                SpeedTestCurrentPhase = NetworkSpeedTestPhase.Error;
                 IsSpeedTestError = true;
                 SpeedTestErrorMessage = string.IsNullOrWhiteSpace(ex.Message)
                     ? "SpeedTest_Failed".T()
@@ -302,6 +388,11 @@ public partial class NetworkViewModel
         finally
         {
             RunOnUI(() => IsSpeedTesting = false);
+        }
+
+        if (shouldRetry)
+        {
+            await StartSpeedTestAsync();
         }
     }
 

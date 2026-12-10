@@ -11,6 +11,7 @@ using Microsoft.Win32;
 using WinCarePro.Core.Concurrency;
 using WinCarePro.Core.Helpers;
 using WinCarePro.Core.Models;
+using WinCarePro.Infrastructure.Logging;
 
 namespace WinCarePro.Engines;
 
@@ -49,25 +50,16 @@ public class SystemEngine
                 ErrorCodes.ToI18nKey(ErrorCodes.ConflictMaintenanceBusy));
         }
 
-        bool ok = await RunSfcScanCoreAsync(repair, cancellationToken).ConfigureAwait(false);
-        return ok
-            ? OperationResult<bool>.Ok(true)
-            : OperationResult<bool>.Fail("SFC reported issues or failed.", ErrorCodes.InternalUnexpected);
+        return await RunSfcScanCoreAsync(repair, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<bool> RunSfcScanAsync(bool repair = false, CancellationToken cancellationToken = default)
     {
-        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync("SFC", cancellationToken).ConfigureAwait(false);
-        if (lease == null)
-        {
-            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
-            return false;
-        }
-
-        return await RunSfcScanCoreAsync(repair, cancellationToken).ConfigureAwait(false);
+        var res = await RunSfcScanWithResultAsync(repair, cancellationToken).ConfigureAwait(false);
+        return res.IsSuccess;
     }
 
-    private async Task<bool> RunSfcScanCoreAsync(bool repair = false, CancellationToken cancellationToken = default)
+    private async Task<OperationResult<bool>> RunSfcScanCoreAsync(bool repair = false, CancellationToken cancellationToken = default)
     {
         string arguments = repair ? "/scannow" : "/verifyonly";
         Log($"Starting SFC tool (sfc {arguments})...");
@@ -116,18 +108,21 @@ public class SystemEngine
             ProgressChanged?.Invoke(100);
 
             Log($"SFC finished with exit code {result.ExitCode}");
-            Database.DbManager.LogAction($"SFC {arguments}", "System Repair", result.ExitCode == 0 ? "Success" : "Issues Found");
-            return result.ExitCode == 0;
+            Database.DbManager.LogAction($"SFC {arguments}", "System Repair", result.Success ? "Success" : "Issues Found");
+            return result.Success
+                ? OperationResult<bool>.Ok(true)
+                : MapProcessFailure("SFC", result);
         }
         catch (OperationCanceledException)
         {
             Log("SFC operation was cancelled by user.");
-            return false;
+            return OperationResult<bool>.Fail("SFC operation was cancelled.", ErrorCodes.OpCancelled, ErrorCodes.ToI18nKey(ErrorCodes.OpCancelled));
         }
         catch (Exception ex)
         {
             Log($"Failed to run SFC: {ex.Message}");
-            return false;
+            CrashLogger.LogException("SystemEngine.RunSfcScanCoreAsync", ex);
+            return OperationResult<bool>.Fail(ex.Message, ErrorCodes.InternalUnexpected, ErrorCodes.ToI18nKey(ErrorCodes.InternalUnexpected));
         }
     }
 
@@ -143,25 +138,16 @@ public class SystemEngine
                 ErrorCodes.ToI18nKey(ErrorCodes.ConflictMaintenanceBusy));
         }
 
-        bool ok = await RunDismCoreAsync(mode, cancellationToken).ConfigureAwait(false);
-        return ok
-            ? OperationResult<bool>.Ok(true)
-            : OperationResult<bool>.Fail("DISM reported an error.", ErrorCodes.InternalUnexpected);
+        return await RunDismCoreAsync(mode, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<bool> RunDismAsync(string mode, CancellationToken cancellationToken = default)
     {
-        using var lease = await SystemMaintenanceMutex.Instance.TryAcquireAsync($"DISM:{mode}", cancellationToken).ConfigureAwait(false);
-        if (lease == null)
-        {
-            Log($"Maintenance conflict ({ErrorCodes.ConflictMaintenanceBusy}): {SystemMaintenanceMutex.Instance.ActiveOperation} is currently running.");
-            return false;
-        }
-
-        return await RunDismCoreAsync(mode, cancellationToken).ConfigureAwait(false);
+        var res = await RunDismWithResultAsync(mode, cancellationToken).ConfigureAwait(false);
+        return res.IsSuccess;
     }
 
-    private async Task<bool> RunDismCoreAsync(string mode, CancellationToken cancellationToken = default)
+    private async Task<OperationResult<bool>> RunDismCoreAsync(string mode, CancellationToken cancellationToken = default)
     {
         string modeClean = (mode ?? "").ToLowerInvariant().Trim();
         string arguments = modeClean switch
@@ -219,19 +205,52 @@ public class SystemEngine
             ProgressChanged?.Invoke(100);
 
             Log($"DISM finished with exit code {result.ExitCode}");
-            Database.DbManager.LogAction($"DISM {mode}", "System Repair", result.ExitCode == 0 ? "Success" : "Failed");
-            return result.ExitCode == 0;
+            Database.DbManager.LogAction($"DISM {mode}", "System Repair", result.Success ? "Success" : "Failed");
+            return result.Success
+                ? OperationResult<bool>.Ok(true)
+                : MapProcessFailure($"DISM {mode}", result);
         }
         catch (OperationCanceledException)
         {
             Log("DISM operation was cancelled by user.");
-            return false;
+            return OperationResult<bool>.Fail("DISM operation was cancelled.", ErrorCodes.OpCancelled, ErrorCodes.ToI18nKey(ErrorCodes.OpCancelled));
         }
         catch (Exception ex)
         {
             Log($"Failed to run DISM: {ex.Message}");
-            return false;
+            CrashLogger.LogException("SystemEngine.RunDismCoreAsync", ex);
+            return OperationResult<bool>.Fail(ex.Message, ErrorCodes.InternalUnexpected, ErrorCodes.ToI18nKey(ErrorCodes.InternalUnexpected));
         }
+    }
+
+    private static OperationResult<bool> MapProcessFailure(string opName, ProcessResult result)
+    {
+        if (result.TimedOut)
+        {
+            return OperationResult<bool>.Fail($"{opName} timed out.", ErrorCodes.NetTimeout, ErrorCodes.ToI18nKey(ErrorCodes.NetTimeout));
+        }
+
+        string combined = $"{result.Error}\n{result.Output}";
+        bool needsElevation = result.ExitCode == 740
+            || (!ProcessRunner.IsRunningAsAdministrator() &&
+                (combined.Contains("administrator", StringComparison.OrdinalIgnoreCase)
+                 || combined.Contains("elevated", StringComparison.OrdinalIgnoreCase)
+                 || combined.Contains("access is denied", StringComparison.OrdinalIgnoreCase)
+                 || combined.Contains("740", StringComparison.Ordinal)));
+
+        if (needsElevation)
+        {
+            return OperationResult<bool>.Fail(
+                $"{opName} requires Administrator privileges (ExitCode {result.ExitCode}).",
+                ErrorCodes.OsPermElevationRequired,
+                ErrorCodes.ToI18nKey(ErrorCodes.OsPermElevationRequired));
+        }
+
+        string detail = !string.IsNullOrWhiteSpace(result.Error) ? result.Error.Trim() : $"ExitCode {result.ExitCode}";
+        return OperationResult<bool>.Fail(
+            $"{opName} failed (ExitCode {result.ExitCode}): {detail}",
+            ErrorCodes.InternalUnexpected,
+            ErrorCodes.ToI18nKey(ErrorCodes.InternalUnexpected));
     }
 
     public async Task<bool> RepairWindowsUpdateAsync(CancellationToken cancellationToken = default)

@@ -571,47 +571,37 @@ public partial class DashboardViewModel
                     break;
 
                 case DashboardScanMode.StartupAndPerformance:
+                    await ExecuteStartupAndPerformanceScanAsync(ct).ConfigureAwait(false);
                     RunOnUI(() =>
                     {
-                        QuickFixResultMessage = "Startup items and background services optimized.".T();
-                        WarningCount = 0;
-                        SafeCount = ModeFindings.Count;
-                        foreach (var f in ModeFindings)
-                        {
-                            f.Severity = ScanFindingSeverity.Healthy;
-                        }
+                        QuickFixResultMessage = WarningCount == 0 && DangerCount == 0
+                            ? "Startup items and background services optimized.".T()
+                            : string.Format("Scan refreshed: {0} warning(s) require review in Startup & Services.".T(), WarningCount + DangerCount);
                     });
                     break;
 
                 case DashboardScanMode.SecurityCheck:
+                    await ExecuteSecurityScanAsync(ct).ConfigureAwait(false);
                     RunOnUI(() =>
                     {
-                        QuickFixResultMessage = "Security settings verified and enforced.".T();
-                        DangerCount = 0;
-                        WarningCount = 0;
-                        SafeCount = ModeFindings.Count;
-                        foreach (var f in ModeFindings)
-                        {
-                            f.Severity = ScanFindingSeverity.Healthy;
-                            f.Description = "Enforced & Protected".T();
-                        }
+                        QuickFixResultMessage = DangerCount == 0 && WarningCount == 0
+                            ? "Security settings verified and enforced.".T()
+                            : string.Format("Security check refreshed: {0} issue(s) detected.".T(), DangerCount + WarningCount);
                     });
                     break;
 
                 case DashboardScanMode.RegistryAndDiskHealth:
+                    await ExecuteRegistryAndDiskScanAsync(ct).ConfigureAwait(false);
                     RunOnUI(() =>
                     {
-                        QuickFixResultMessage = "Disk and system integrity verified.".T();
-                        WarningCount = 0;
-                        SafeCount = ModeFindings.Count;
-                        foreach (var f in ModeFindings)
-                        {
-                            f.Severity = ScanFindingSeverity.Healthy;
-                        }
+                        QuickFixResultMessage = DangerCount == 0 && WarningCount == 0
+                            ? "Disk and system integrity verified.".T()
+                            : string.Format("Disk health refreshed: {0} alert(s) detected.".T(), DangerCount + WarningCount);
                     });
                     break;
             }
 
+            RunOnUI(UpdateHealthScoreBreakdown);
             RefreshActionLogs();
         }
         catch (OperationCanceledException)

@@ -19,6 +19,7 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
     private readonly DispatcherQueue? _dispatcherQueue;
     private readonly SoftwareUpdaterEngine _updaterEngine;
     private readonly HardwareDriverEngine _driverEngine;
+    private readonly Services.Contracts.IDialogService? _dialogService;
     private readonly List<SoftwareUpdateInfo> _allUpdates = new();
     private readonly DispatcherQueueTimer? _searchDebounceTimer;
     private CancellationTokenSource? _operationCts;
@@ -261,15 +262,16 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<SoftwareUpdateInfo> Updates { get; } = new();
 
-    public UpdaterViewModel() : this(null, null, null)
+    public UpdaterViewModel() : this(null, null, null, null)
     {
     }
 
-    public UpdaterViewModel(SoftwareUpdaterEngine? updaterEngine = null, HardwareDriverEngine? driverEngine = null, DispatcherQueue? dispatcherQueue = null)
+    public UpdaterViewModel(SoftwareUpdaterEngine? updaterEngine = null, HardwareDriverEngine? driverEngine = null, DispatcherQueue? dispatcherQueue = null, Services.Contracts.IDialogService? dialogService = null)
     {
         _updaterEngine = updaterEngine ?? App.Services?.GetService<SoftwareUpdaterEngine>() ?? new();
         _driverEngine = driverEngine ?? App.Services?.GetService<HardwareDriverEngine>() ?? new();
         _dispatcherQueue = dispatcherQueue ?? SafeGetDispatcherQueue();
+        _dialogService = dialogService ?? App.Services?.GetService<Services.Contracts.IDialogService>();
         DispatcherQueueInstance = _dispatcherQueue;
         if (_dispatcherQueue != null)
         {
@@ -565,6 +567,24 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
         var selected = Updates.Where(x => x.IsSelected && x.UpdateStatus != SoftwareUpdateInfo.StatusCompleted).ToList();
         if (selected.Count == 0 || IsBusy) return;
 
+        await ExecuteBatchUpdateWithModalsAsync(selected);
+    }
+
+    private async Task ExecuteBatchUpdateWithModalsAsync(List<SoftwareUpdateInfo> targets)
+    {
+        if (targets.Count == 0 || IsBusy) return;
+
+        if (_dialogService != null)
+        {
+            bool confirmed = await _dialogService.ShowConfirmModalAsync(new Core.Models.ConfirmModalOptions(
+                Title: "Modal_BatchUpdate_Title".T(),
+                Message: string.Format("Modal_BatchUpdate_Message".T(), targets.Count),
+                ConfirmText: "Confirm".T(),
+                CancelText: "Cancel".T(),
+                IsDanger: false));
+            if (!confirmed) return;
+        }
+
         IsBusy = true;
         SetOperationState(OperationState.Running);
         try { _operationCts?.Dispose(); }
@@ -572,32 +592,62 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
         _operationCts = new CancellationTokenSource();
         var ct = _operationCts.Token;
         ProgressPercent = 0;
+        int succeeded = 0;
+        int failed = 0;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
 
         try
         {
-            double step = 100.0 / selected.Count;
-            double current = 0;
-
-            for (int i = 0; i < selected.Count; i++)
+            Func<IProgress<Core.Models.DialogProgressUpdate>?, CancellationToken, Task> runLoop = async (progress, runCt) =>
             {
-                ct.ThrowIfCancellationRequested();
+                double step = 100.0 / targets.Count;
+                double current = 0;
 
-                var app = selected[i];
-                app.UpdateStatus = SoftwareUpdateInfo.StatusUpdating;
-                app.DownloadProgress = 0;
-                app.IsIndeterminate = true;
-                app.ProgressText = "Preparing...".T();
-
-                ProgressMessage = string.Format("Silent updating {0} ({1}/{2})...".T(), app.Name, i + 1, selected.Count);
-
-                bool ok = await _updaterEngine.UpdateApplicationAsync(app.Id, app.AvailableVersion, UpdateEngine, ct);
-                _dispatcherQueue?.TryEnqueue(() =>
+                for (int i = 0; i < targets.Count; i++)
                 {
-                    app.UpdateStatus = ok ? SoftwareUpdateInfo.StatusCompleted : SoftwareUpdateInfo.StatusFailed;
-                });
+                    runCt.ThrowIfCancellationRequested();
 
-                current += step;
-                ProgressPercent = (int)current;
+                    var app = targets[i];
+                    app.UpdateStatus = SoftwareUpdateInfo.StatusUpdating;
+                    app.DownloadProgress = 0;
+                    app.IsIndeterminate = true;
+                    app.ProgressText = "Preparing...".T();
+
+                    string statusMsg = string.Format("Silent updating {0} ({1}/{2})...".T(), app.Name, i + 1, targets.Count);
+                    ProgressMessage = statusMsg;
+                    progress?.Report(new Core.Models.DialogProgressUpdate(current, statusMsg, app.Name));
+
+                    bool ok = await _updaterEngine.UpdateApplicationAsync(app.Id, app.AvailableVersion, UpdateEngine, runCt);
+                    if (ok) succeeded++; else failed++;
+
+                    _dispatcherQueue?.TryEnqueue(() =>
+                    {
+                        app.UpdateStatus = ok ? SoftwareUpdateInfo.StatusCompleted : SoftwareUpdateInfo.StatusFailed;
+                    });
+
+                    current += step;
+                    ProgressPercent = (int)current;
+                }
+            };
+
+            if (_dialogService != null)
+            {
+                await _dialogService.ShowProgressModalAsync(
+                    new Core.Models.ProgressModalOptions(
+                        "Modal_BatchUpdate_Title".T(),
+                        "Preparing...".T(),
+                        IsIndeterminate: false,
+                        AllowCancel: true,
+                        BlockLightDismiss: true),
+                    (progress, modalCt) =>
+                    {
+                        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, modalCt);
+                        return runLoop(progress, linked.Token);
+                    });
+            }
+            else
+            {
+                await runLoop(null, ct);
             }
 
             ProgressPercent = 100;
@@ -605,6 +655,27 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
             SummaryUpdaterText = "Selected software package installations complete. System applications are up to date.".T();
             IsSummaryCardVisible = true;
             SetOperationState(OperationState.Completed);
+            sw.Stop();
+
+            if (_dialogService != null)
+            {
+                if (succeeded > 0)
+                {
+                    await _dialogService.ShowSuccessModalAsync(new Core.Models.SuccessModalOptions(
+                        Title: "Modal_BatchUpdate_SuccessTitle".T(),
+                        Message: string.Format("Modal_BatchUpdate_Summary".T(), succeeded, failed),
+                        ItemsCount: succeeded,
+                        Duration: sw.Elapsed));
+                }
+                else if (failed > 0)
+                {
+                    await _dialogService.ShowAlertModalAsync(new Core.Models.AlertModalOptions(
+                        Title: "Modal_OperationFailed_Title".T(),
+                        Message: Core.Models.ErrorCodes.ToI18nKey(Core.Models.ErrorCodes.WingetExitNonZero).T(),
+                        ErrorCode: Core.Models.ErrorCodes.WingetExitNonZero,
+                        CorrelationId: CrashLogger.CurrentCorrelationId));
+                }
+            }
         }
         catch (OperationCanceledException)
         {
@@ -616,9 +687,18 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
             CrashLogger.LogException("UpdaterViewModel.UpdateSelectedApps", ex);
             ProgressMessage = string.Format("Updates failed: {0}".T(), ex.Message);
             SetOperationState(OperationState.Failed);
+            if (_dialogService != null)
+            {
+                await _dialogService.ShowAlertModalAsync(new Core.Models.AlertModalOptions(
+                    Title: "Modal_OperationFailed_Title".T(),
+                    Message: ex.Message,
+                    ErrorCode: Core.Models.ErrorCodes.WingetExitNonZero,
+                    CorrelationId: CrashLogger.CurrentCorrelationId));
+            }
         }
         finally
         {
+            sw.Stop();
             IsBusy = false;
             _dispatcherQueue?.TryEnqueue(UpdateStatistics);
         }
@@ -682,63 +762,7 @@ public class UpdaterViewModel : ViewModelBase, IDisposable
         var pending = Updates.Where(x => x.UpdateStatus != SoftwareUpdateInfo.StatusCompleted).ToList();
         if (pending.Count == 0) return;
 
-        IsBusy = true;
-        SetOperationState(OperationState.Running);
-        try { _operationCts?.Dispose(); }
-        catch (Exception ex) { CrashLogger.LogException("UpdaterViewModel.UpdateAllApps.Dispose", ex); }
-        _operationCts = new CancellationTokenSource();
-        var ct = _operationCts.Token;
-        ProgressPercent = 0;
-
-        try
-        {
-            double step = 100.0 / pending.Count;
-            double current = 0;
-
-            for (int i = 0; i < pending.Count; i++)
-            {
-                ct.ThrowIfCancellationRequested();
-
-                var app = pending[i];
-                app.UpdateStatus = SoftwareUpdateInfo.StatusUpdating;
-                app.DownloadProgress = 0;
-                app.IsIndeterminate = true;
-                app.ProgressText = "Preparing...".T();
-
-                ProgressMessage = string.Format("Silent updating {0} ({1}/{2})...".T(), app.Name, i + 1, pending.Count);
-
-                bool ok = await _updaterEngine.UpdateApplicationAsync(app.Id, app.AvailableVersion, UpdateEngine, ct);
-                _dispatcherQueue?.TryEnqueue(() =>
-                {
-                    app.UpdateStatus = ok ? SoftwareUpdateInfo.StatusCompleted : SoftwareUpdateInfo.StatusFailed;
-                });
-
-                current += step;
-                ProgressPercent = (int)current;
-            }
-
-            ProgressPercent = 100;
-            ProgressMessage = "All background installations complete.".T();
-            SummaryUpdaterText = "All software package installations complete. All installed programs are current.".T();
-            IsSummaryCardVisible = true;
-            SetOperationState(OperationState.Completed);
-        }
-        catch (OperationCanceledException)
-        {
-            ProgressMessage = "Update all cancelled.".T();
-            SetOperationState(OperationState.Idle);
-        }
-        catch (Exception ex)
-        {
-            CrashLogger.LogException("UpdaterViewModel.UpdateAllApps", ex);
-            ProgressMessage = string.Format("Updates failed: {0}".T(), ex.Message);
-            SetOperationState(OperationState.Failed);
-        }
-        finally
-        {
-            IsBusy = false;
-            _dispatcherQueue?.TryEnqueue(UpdateStatistics);
-        }
+        await ExecuteBatchUpdateWithModalsAsync(pending);
     }
 
     public async Task<DriverBackupResult> BackupDriversAsync(string? customPath = null)

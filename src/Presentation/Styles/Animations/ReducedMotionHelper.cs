@@ -13,6 +13,8 @@ public static class ReducedMotionHelper
     private static UISettings? _uiSettings;
     private static bool _animationsEnabled = true;
 
+    public static bool IsWindowActive { get; set; } = true;
+
     public static event EventHandler? SystemAnimationsEnabledChanged;
 
     static ReducedMotionHelper()
@@ -45,7 +47,7 @@ public static class ReducedMotionHelper
     {
         get
         {
-            if (!_animationsEnabled) return false;
+            if (!_animationsEnabled || !IsWindowActive) return false;
             try
             {
                 if (!WinCarePro.Services.Implementations.SettingsService.Instance.CurrentSettings.EnableAnimations)

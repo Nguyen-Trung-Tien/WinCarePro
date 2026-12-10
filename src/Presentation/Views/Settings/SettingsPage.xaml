@@ -1087,8 +1087,9 @@
                                 RetryCommand="{x:Bind ViewModel.RetryAuditLogsCommand}">
                                 <ListView ItemsSource="{x:Bind ViewModel.FilteredAuditLogs, Mode=OneWay}"
                                           SelectionMode="Single"
-                                          ScrollViewer.VerticalScrollMode="Disabled"
-                                          ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                          MaxHeight="480"
+                                          ScrollViewer.VerticalScrollMode="Enabled"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto">
                                     <ListView.ContextFlyout>
                                         <MenuFlyout>
                                             <MenuFlyoutItem Text="{Binding Source='Open Logs Folder', Converter={StaticResource TranslationConverter}}" Command="{x:Bind ViewModel.OpenLogsFolderCommand}">

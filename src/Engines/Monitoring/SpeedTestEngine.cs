@@ -20,29 +20,30 @@ namespace WinCarePro.Engines;
 /// </summary>
 public sealed class SpeedTestEngine : ISpeedTestEngine
 {
-    private const string UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) WinCarePro/7.0";
-    private const int DownloadStreams = 3;
+    private const string UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36";
+    private const int DownloadStreams = 4;
+    private const int UploadStreams = 2;
     private const int ReportIntervalMs = 100;
 
     private static readonly (string Name, string Url)[] PingEndpoints =
     {
-        ("Cloudflare Edge", "https://1.1.1.1/cdn-cgi/trace"),
-        ("Cloudflare Speed", "https://speed.cloudflare.com/__down?bytes=0"),
+        ("Cloudflare Edge", "https://speed.cloudflare.com/cdn-cgi/trace"),
+        ("Cloudflare Global", "https://cloudflare.com/cdn-cgi/trace"),
         ("Google Edge", "https://www.google.com/generate_204")
     };
 
     private static readonly (string Name, string Url)[] DownloadEndpoints =
     {
-        ("Cloudflare Speed", "https://speed.cloudflare.com/__down?bytes=12000000"),
+        ("Cloudflare Speed", "https://speed.cloudflare.com/__down?bytes=25000000"),
         ("OVH Proof", "https://proof.ovh.net/files/10Mb.dat"),
-        ("Hetzner Ashburn", "https://ash-speed.hetzner.com/10MB.bin")
+        ("CacheFly CDN", "https://cachefly.cachefly.net/10mb.test")
     };
 
     private static readonly (string Name, string Url)[] UploadEndpoints =
     {
         ("Cloudflare Speed", "https://speed.cloudflare.com/__up"),
-        ("HttpBin", "https://httpbin.org/post"),
-        ("Postman Echo", "https://postman-echo.com/post")
+        ("Postman Echo", "https://postman-echo.com/post"),
+        ("HttpBin", "https://httpbin.org/post")
     };
 
     private readonly HttpMessageHandler? _customHandler;
@@ -63,13 +64,29 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
             : new HttpClient(new SocketsHttpHandler
             {
                 PooledConnectionLifetime = TimeSpan.FromMinutes(2),
-                ConnectTimeout = TimeSpan.FromSeconds(6)
+                ConnectTimeout = TimeSpan.FromSeconds(5),
+                MaxConnectionsPerServer = 8,
+                AutomaticDecompression = System.Net.DecompressionMethods.None
             });
 
         client.Timeout = TimeSpan.FromSeconds(15);
         client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
         client.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "*/*");
         return client;
+    }
+
+    private static HttpRequestMessage CreateRequest(HttpMethod method, string url)
+    {
+        var req = new HttpRequestMessage(method, url);
+        req.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+        req.Headers.TryAddWithoutValidation("Accept", "*/*");
+        req.Headers.TryAddWithoutValidation("Cache-Control", "no-cache, no-store");
+        if (url.Contains("speed.cloudflare.com", StringComparison.OrdinalIgnoreCase))
+        {
+            req.Headers.TryAddWithoutValidation("Origin", "https://speed.cloudflare.com");
+            req.Headers.TryAddWithoutValidation("Referer", "https://speed.cloudflare.com/");
+        }
+        return req;
     }
 
     public static double CalculateMbps(long bytesTransferred, double elapsedSeconds)
@@ -138,6 +155,22 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
             var uploadSamples = new List<double>();
             double uploadMbps = await MeasureUploadAsync(client, pingMs, jitterMs, downloadMbps, serverName, ispName, uploadSamples, progress, ct).ConfigureAwait(false);
 
+            if (downloadMbps <= 0 && uploadMbps <= 0)
+            {
+                progress?.Report(new NetworkSpeedTestProgress
+                {
+                    Phase = NetworkSpeedTestPhase.Error,
+                    ProgressPercent = 0,
+                    CurrentPingMs = pingMs,
+                    CurrentJitterMs = jitterMs,
+                    ServerName = serverName,
+                    IspName = ispName
+                });
+                return OperationResult<NetworkSpeedTestResult>.Fail(
+                    "Unable to measure download or upload throughput from any speed test server.",
+                    errorCode: "NET_SPEEDTEST_NO_THROUGHPUT");
+            }
+
             var result = new NetworkSpeedTestResult
             {
                 PingMs = pingMs,
@@ -151,7 +184,14 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
                 UploadSamples = uploadSamples
             };
 
-            DbManager.SaveSpeedTestHistory(result);
+            try
+            {
+                DbManager.SaveSpeedTestHistory(result);
+            }
+            catch (Exception dbEx)
+            {
+                CrashLogger.LogException("SpeedTestEngine.SaveHistory", dbEx);
+            }
 
             progress?.Report(new NetworkSpeedTestProgress
             {
@@ -219,7 +259,7 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
                 try
                 {
                     var sw = Stopwatch.StartNew();
-                    using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                    using var req = CreateRequest(HttpMethod.Get, url);
                     using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
                     sw.Stop();
 
@@ -276,6 +316,9 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
         {
             ct.ThrowIfCancellationRequested();
             long totalBytes = 0;
+            long warmupBytes = 0;
+            double warmupElapsed = 0;
+            bool warmupCaptured = false;
             var sw = Stopwatch.StartNew();
 
             using var dlCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -296,7 +339,15 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
 
                     double elapsed = sw.Elapsed.TotalSeconds;
                     long bytesNow = Interlocked.Read(ref totalBytes);
-                    double mbps = CalculateMbps(bytesNow, elapsed);
+                    if (!warmupCaptured && elapsed >= 1.5)
+                    {
+                        warmupBytes = bytesNow;
+                        warmupElapsed = elapsed;
+                        warmupCaptured = true;
+                    }
+                    double mbps = warmupCaptured && elapsed > warmupElapsed + 0.1
+                        ? CalculateMbps(bytesNow - warmupBytes, elapsed - warmupElapsed)
+                        : CalculateMbps(bytesNow, elapsed);
                     if (mbps > 0)
                     {
                         lock (samples) samples.Add(mbps);
@@ -323,7 +374,7 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
                 streamTasks.Add(Task.Run(async () =>
                 {
                     var buffer = new byte[65536];
-                    using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                    using var req = CreateRequest(HttpMethod.Get, url);
                     using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, dlCts.Token).ConfigureAwait(false);
                     resp.EnsureSuccessStatusCode();
                     await using var stream = await resp.Content.ReadAsStreamAsync(dlCts.Token).ConfigureAwait(false);
@@ -358,7 +409,10 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
 
             if (totalBytes > 0)
             {
-                double finalMbps = CalculateMbps(totalBytes, Math.Max(0.005, sw.Elapsed.TotalSeconds));
+                double totalElapsed = Math.Max(0.005, sw.Elapsed.TotalSeconds);
+                double finalMbps = warmupCaptured && totalElapsed >= 2.0 && totalBytes > warmupBytes
+                    ? CalculateMbps(totalBytes - warmupBytes, totalElapsed - warmupElapsed)
+                    : CalculateMbps(totalBytes, totalElapsed);
                 return (finalMbps, epName);
             }
         }
@@ -377,13 +431,16 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
         IProgress<NetworkSpeedTestProgress>? progress,
         CancellationToken ct)
     {
-        var payload = new byte[2 * 1024 * 1024]; // 2 MB chunk
+        var payload = new byte[512 * 1024]; // 512 KB chunk for broad server compatibility
         Random.Shared.NextBytes(payload);
 
         foreach (var (epName, url) in UploadEndpoints)
         {
             ct.ThrowIfCancellationRequested();
             long totalSent = 0;
+            long warmupSent = 0;
+            double warmupElapsed = 0;
+            bool warmupCaptured = false;
             var sw = Stopwatch.StartNew();
             using var ulCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             ulCts.CancelAfter(TimeSpan.FromSeconds(7));
@@ -403,7 +460,15 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
 
                     double elapsed = sw.Elapsed.TotalSeconds;
                     long sentNow = Interlocked.Read(ref totalSent);
-                    double mbps = CalculateMbps(sentNow, elapsed);
+                    if (!warmupCaptured && elapsed >= 1.5)
+                    {
+                        warmupSent = sentNow;
+                        warmupElapsed = elapsed;
+                        warmupCaptured = true;
+                    }
+                    double mbps = warmupCaptured && elapsed > warmupElapsed + 0.1
+                        ? CalculateMbps(sentNow - warmupSent, elapsed - warmupElapsed)
+                        : CalculateMbps(sentNow, elapsed);
                     if (mbps > 0)
                     {
                         lock (samples) samples.Add(mbps);
@@ -425,15 +490,28 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
                 }
             }, CancellationToken.None);
 
+            var uploadTasks = new List<Task>(UploadStreams);
+            for (int s = 0; s < UploadStreams; s++)
+            {
+                uploadTasks.Add(Task.Run(async () =>
+                {
+                    for (int i = 0; i < 10 && !ulCts.IsCancellationRequested; i++)
+                    {
+                        using var content = new ProgressByteArrayContent(payload, bytes => Interlocked.Add(ref totalSent, bytes));
+                        using var req = CreateRequest(HttpMethod.Post, url);
+                        req.Content = content;
+                        using var resp = await client.SendAsync(req, ulCts.Token).ConfigureAwait(false);
+                        if (!resp.IsSuccessStatusCode)
+                        {
+                            throw new HttpRequestException($"Upload endpoint {epName} returned {(int)resp.StatusCode} ({resp.StatusCode}).");
+                        }
+                    }
+                }, ulCts.Token));
+            }
+
             try
             {
-                for (int i = 0; i < 3 && !ulCts.IsCancellationRequested; i++)
-                {
-                    using var content = new ProgressByteArrayContent(payload, bytes => Interlocked.Add(ref totalSent, bytes));
-                    using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = content };
-                    using var resp = await client.SendAsync(req, ulCts.Token).ConfigureAwait(false);
-                    if (!resp.IsSuccessStatusCode) break;
-                }
+                await Task.WhenAll(uploadTasks).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
@@ -454,7 +532,10 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
 
             if (totalSent > 0)
             {
-                return CalculateMbps(totalSent, Math.Max(0.005, sw.Elapsed.TotalSeconds));
+                double totalElapsed = Math.Max(0.005, sw.Elapsed.TotalSeconds);
+                return warmupCaptured && totalElapsed >= 2.0 && totalSent > warmupSent
+                    ? CalculateMbps(totalSent - warmupSent, totalElapsed - warmupElapsed)
+                    : CalculateMbps(totalSent, totalElapsed);
             }
         }
 
@@ -470,15 +551,20 @@ public sealed class SpeedTestEngine : ISpeedTestEngine
         {
             _data = data;
             _onChunkSent = onChunkSent;
+            Headers.TryAddWithoutValidation("Content-Type", "application/octet-stream");
         }
 
-        protected override async Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context)
+        protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context)
+            => SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override async Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context, CancellationToken cancellationToken)
         {
             const int chunkSize = 65536;
             for (int offset = 0; offset < _data.Length; offset += chunkSize)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 int count = Math.Min(chunkSize, _data.Length - offset);
-                await stream.WriteAsync(_data.AsMemory(offset, count)).ConfigureAwait(false);
+                await stream.WriteAsync(_data.AsMemory(offset, count), cancellationToken).ConfigureAwait(false);
                 _onChunkSent(count);
             }
         }

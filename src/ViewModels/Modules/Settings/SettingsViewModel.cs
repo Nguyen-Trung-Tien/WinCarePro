@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 using WinCarePro.Core;
 using WinCarePro.Core.Models;
 using WinCarePro.Database;
@@ -16,6 +17,7 @@ using WinCarePro.Infrastructure.Logging;
 using WinCarePro.Models;
 using WinCarePro.Presentation.Controls;
 using WinCarePro.Services;
+using WinCarePro.Services.Contracts;
 
 namespace WinCarePro.ViewModels;
 
@@ -25,11 +27,21 @@ namespace WinCarePro.ViewModels;
 /// </summary>
 public class SettingsViewModel : ViewModelBase, IDirtyStateGuard
 {
+    private readonly IDialogService? _dialogService;
     private bool _hasUnsavedChanges;
     public bool HasUnsavedChanges
     {
         get => _hasUnsavedChanges;
         private set => SetPropertyOnUI(() => _hasUnsavedChanges, v => _hasUnsavedChanges = v, value);
+    }
+
+    public SettingsViewModel() : this(null)
+    {
+    }
+
+    public SettingsViewModel(IDialogService? dialogService = null)
+    {
+        _dialogService = dialogService ?? App.Services?.GetService<IDialogService>();
     }
 
     public System.Func<System.Threading.Tasks.Task<bool>>? ConfirmLeaveHandler { get; set; }
@@ -40,16 +52,45 @@ public class SettingsViewModel : ViewModelBase, IDirtyStateGuard
     public async System.Threading.Tasks.Task<bool> ConfirmLeaveAsync()
     {
         if (!HasUnsavedChanges) return true;
+
+        bool allowLeave = true;
         if (ConfirmLeaveHandler != null)
         {
-            bool allowLeave = await ConfirmLeaveHandler();
-            if (allowLeave)
-            {
-                MarkSaved();
-            }
-            return allowLeave;
+            allowLeave = await ConfirmLeaveHandler();
         }
-        return true;
+        else if (_dialogService != null)
+        {
+            allowLeave = await _dialogService.ShowConfirmModalAsync(new ConfirmModalOptions(
+                Title: "Modal_DirtyGuard_Title".T(),
+                Message: "Modal_DirtyGuard_Message".T(),
+                ConfirmText: "Modal_DirtyGuard_Discard".T(),
+                CancelText: "Cancel".T(),
+                IsDanger: true));
+        }
+
+        if (allowLeave)
+        {
+            MarkSaved();
+        }
+        return allowLeave;
+    }
+
+    public async Task<bool> ConfirmResetDefaultsAsync()
+    {
+        if (_dialogService == null) return true;
+
+        bool confirmed = await _dialogService.ShowConfirmModalAsync(new ConfirmModalOptions(
+            Title: "Reset to Factory Defaults?".T(),
+            Message: "Are you sure you want to reset all configuration settings to factory defaults? This cannot be undone.".T(),
+            ConfirmText: "Reset All".T(),
+            CancelText: "Cancel".T(),
+            IsDanger: true));
+
+        if (confirmed)
+        {
+            MarkSaved();
+        }
+        return confirmed;
     }
 
     /// <summary>

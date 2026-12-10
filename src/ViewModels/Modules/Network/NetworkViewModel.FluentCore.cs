@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 using WinCarePro.Infrastructure.Logging;
 using WinCarePro.Models;
 using WinCarePro.Services;
@@ -395,32 +396,62 @@ public partial class NetworkViewModel
     {
         if (IsRepairing || IsBusy) return;
 
+        var dialogService = App.Services?.GetService<Services.Contracts.IDialogService>();
+        if (dialogService != null)
+        {
+            bool confirmed = await dialogService.ShowConfirmModalAsync(new Core.Models.ConfirmModalOptions(
+                Title: "Modal_NetReset_Title".T(),
+                Message: "Modal_NetReset_Confirm".T(),
+                ConfirmText: "Confirm".T(),
+                CancelText: "Cancel".T(),
+                IsDanger: true));
+            if (!confirmed) return;
+        }
+
         IsRepairing = true;
-        RepairStatusMessage = "Đang đặt lại Winsock Catalog và ngăn xếp TCP/IP...".T();
+        RepairStatusMessage = "Modal_NetReset_Running".T();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
 
         try
         {
             bool ok = await _engine.ResetWinsockAndTcpIpAsync(cancellationToken);
+            sw.Stop();
             RunOnUI(() =>
             {
-                RequiresRestart = true;
+                RequiresRestart = ok;
                 RepairStatusMessage = ok
-                    ? "Đã đặt lại Winsock Catalog & TCP/IP. BẮT BUỘC KHỞI ĐỘNG LẠI MÁY ĐỂ ÁP DỤNG.".T()
-                    : "Đặt lại Winsock/TCP thất bại. Cần quyền Quản trị viên.".T();
-
-                if (ok)
-                    _notificationService?.ShowWarning("Reset Network Stack".T(), RepairStatusMessage);
-                else
-                    _notificationService?.ShowError("Reset Network Stack".T(), RepairStatusMessage);
+                    ? "Modal_NetReset_Success".T()
+                    : "Modal_NetReset_Failed".T();
             });
+
+            if (dialogService != null)
+            {
+                if (ok)
+                {
+                    await dialogService.ShowSuccessModalAsync(new Core.Models.SuccessModalOptions(
+                        Title: "Modal_NetReset_Title".T(),
+                        Message: "Modal_NetReset_Success".T(),
+                        Duration: sw.Elapsed));
+                }
+                else
+                {
+                    await dialogService.ShowAlertModalAsync(new Core.Models.AlertModalOptions(
+                        Title: "Modal_OperationFailed_Title".T(),
+                        Message: "Modal_NetReset_Failed".T(),
+                        ErrorCode: Core.Models.ErrorCodes.OsPermElevationRequired,
+                        CorrelationId: CrashLogger.CurrentCorrelationId,
+                        ShowRunAsAdminButton: true));
+                }
+            }
         }
         catch (Exception ex)
         {
             CrashLogger.LogException("NetworkViewModel.ResetWinsockAndTcpIpQuickAsync", ex);
-            RepairStatusMessage = $"Lỗi: {ex.Message}";
+            RepairStatusMessage = ex.Message;
         }
         finally
         {
+            sw.Stop();
             IsRepairing = false;
         }
     }

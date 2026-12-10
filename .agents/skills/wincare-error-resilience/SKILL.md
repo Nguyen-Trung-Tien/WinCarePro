@@ -46,3 +46,5 @@ catch (Exception ex)
 ## 📦 2. Result Pattern Standards (`OperationResult<T>`)
 
 Methods across the Engine tier MUST return `OperationResult` or `OperationResult<T>`. This eliminates unhandled exception bubbling to the UI layer and guarantees deterministic state communication.
+
+- **ViewModel-First `IDialogService` & Toggle State Revert:** Inject `IDialogService?` (with `App.Services?.GetService<IDialogService>()` fallback) into ViewModels so modal flows are unit-testable. For any OS-backed toggle (Startup, Services, Privacy), always revert/re-sync the UI property to actual OS state and surface `AlertModal` if the user cancels confirmation or the engine returns failure.

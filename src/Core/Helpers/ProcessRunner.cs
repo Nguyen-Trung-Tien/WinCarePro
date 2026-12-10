@@ -365,7 +365,13 @@ public static class ProcessRunner
         }
 
         result.Output = outputBuilder.ToString();
-        result.Error = errorBuilder.ToString();
+        string capturedErr = errorBuilder.ToString();
+        if (!string.IsNullOrWhiteSpace(capturedErr))
+        {
+            result.Error = string.IsNullOrWhiteSpace(result.Error)
+                ? capturedErr
+                : $"{result.Error}{Environment.NewLine}{capturedErr}";
+        }
         return result;
     }
 

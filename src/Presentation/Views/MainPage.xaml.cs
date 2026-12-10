@@ -408,7 +408,7 @@ public sealed partial class MainPage : Page
             "repair" => (typeof(RepairPage), null),
             "networkprivacy" => (typeof(NetworkPrivacyPage), "network"),
             "network" => (typeof(NetworkPrivacyPage), "network"),
-            "privacy" or "defender" => (typeof(NetworkPrivacyPage), "privacy"),
+            "privacy" or "defender" or "security" => (typeof(NetworkPrivacyPage), "privacy"),
             "settings" => (typeof(SettingsPage), null),
             "notification" => (typeof(NotificationPage), null),
             _ => (null, null)
@@ -462,10 +462,14 @@ public sealed partial class MainPage : Page
 
         try
         {
-            if (_animationsEnabled)
+            var telemetryHub = App.Services?.GetService(typeof(Infrastructure.Services.TelemetryHubService)) as Infrastructure.Services.TelemetryHubService;
+            telemetryHub?.SetDashboardActive(pageType == typeof(DashboardPage));
+
+            if (_animationsEnabled && WinCarePro.Shared.Animations.ReducedMotionHelper.AreAnimationsEnabled)
             {
                 var transition = new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo();
                 ContentFrame.Navigate(pageType, parameter, transition);
+                WinCarePro.Shared.Animations.FluidAnimationHelper.AnimatePageEntrance(ContentFrame, offsetY: 16f, durationMs: 180);
             }
             else
             {

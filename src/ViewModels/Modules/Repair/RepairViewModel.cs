@@ -9,8 +9,10 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.Extensions.DependencyInjection;
+using WinCarePro.Core.Models;
 using WinCarePro.Engines;
 using WinCarePro.Services;
+using WinCarePro.Services.Contracts;
 using WinCarePro.Infrastructure.Logging;
 
 namespace WinCarePro.ViewModels;
@@ -306,15 +308,17 @@ public class RepairViewModel : ViewModelBase, IDisposable
     public ObservableCollection<DiagnosticIssueItem> FilteredDiscoveredIssues { get; } = new();
 
     private readonly Action<int> _progressChangedHandler;
+    private readonly IDialogService? _dialogService;
 
-    public RepairViewModel() : this(null, null)
+    public RepairViewModel() : this(null, null, null)
     {
     }
 
-    public RepairViewModel(SystemEngine? repairEngine = null, DispatcherQueue? dispatcherQueue = null)
+    public RepairViewModel(SystemEngine? repairEngine = null, DispatcherQueue? dispatcherQueue = null, IDialogService? dialogService = null)
     {
         _repairEngine = repairEngine ?? App.Services?.GetService<SystemEngine>() ?? new();
         _dispatcherQueue = dispatcherQueue ?? SafeGetDispatcherQueue();
+        _dialogService = dialogService ?? App.Services?.GetService<IDialogService>();
         DispatcherQueueInstance = _dispatcherQueue;
 
         _repairEngine.OutputReceived += LogText;
@@ -1021,82 +1025,65 @@ public class RepairViewModel : ViewModelBase, IDisposable
 
     public async Task RunSfcScanAsync(bool repair)
     {
-        if (IsBusy) return;
-        IsBusy = true;
-        RepairProgressPercent = 0;
-        _cts = new CancellationTokenSource();
-
-        try
-        {
-            var preflight = Core.Helpers.SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
-            if (!preflight.CanProceed && !string.IsNullOrWhiteSpace(preflight.WarningMessage))
-            {
-                LogText($"[Preflight] {preflight.WarningMessage}");
-            }
-
-            CurrentScanStepText = repair ? "Running SFC Repair...".T() : "Running SFC Verification Scan...".T();
-            LogText(CurrentScanStepText);
-            await _repairEngine.RunSfcScanAsync(repair, _cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            LogText("SFC operation was cancelled by user.".T());
-            CurrentScanStepText = "SFC operation cancelled.".T();
-        }
-        catch (Exception ex)
-        {
-            LogText(string.Format("SFC command execution failed: {0}".T(), ex.Message));
-        }
-        finally
-        {
-            IsBusy = false;
-            _cts?.Dispose();
-            _cts = null;
-        }
+        string title = repair ? "Modal_SfcRepair_Title".T() : "Modal_SfcScan_Title".T();
+        string confirmMsg = repair ? "Modal_SfcRepair_Confirm".T() : "Modal_SfcScan_Confirm".T();
+        await ExecuteRepairWithModalsAsync(
+            title,
+            confirmMsg,
+            ct => _repairEngine.RunSfcScanWithResultAsync(repair, ct),
+            suggestRestart: repair);
     }
 
     public async Task RunDismOperationAsync(string mode)
     {
-        if (IsBusy) return;
-        IsBusy = true;
-        RepairProgressPercent = 0;
-        _cts = new CancellationTokenSource();
-
-        try
-        {
-            var preflight = Core.Helpers.SafePreflightGuard.VerifyPrerequisites(requireAdmin: true);
-            if (!preflight.CanProceed && !string.IsNullOrWhiteSpace(preflight.WarningMessage))
-            {
-                LogText($"[Preflight] {preflight.WarningMessage}");
-            }
-
-            CurrentScanStepText = string.Format("Running DISM operation: {0}...".T(), mode);
-            LogText(CurrentScanStepText);
-            await _repairEngine.RunDismAsync(mode, _cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            LogText("DISM operation was cancelled by user.".T());
-            CurrentScanStepText = "DISM operation cancelled.".T();
-        }
-        catch (Exception ex)
-        {
-            LogText(string.Format("DISM execution failed: {0}".T(), ex.Message));
-        }
-        finally
-        {
-            IsBusy = false;
-            _cts?.Dispose();
-            _cts = null;
-        }
+        string title = string.Format("Modal_Dism_Title".T(), mode);
+        string confirmMsg = string.Format("Modal_Dism_Confirm".T(), mode);
+        await ExecuteRepairWithModalsAsync(
+            title,
+            confirmMsg,
+            ct => _repairEngine.RunDismWithResultAsync(mode, ct),
+            suggestRestart: mode.Equals("RestoreHealth", StringComparison.OrdinalIgnoreCase) || mode.Equals("StartComponentCleanup", StringComparison.OrdinalIgnoreCase));
     }
 
     public async Task RepairWindowsUpdateAsync()
     {
+        await ExecuteRepairWithModalsAsync(
+            "Modal_WuReset_Title".T(),
+            "Modal_WuReset_Confirm".T(),
+            async ct =>
+            {
+                bool ok = await _repairEngine.RepairWindowsUpdateAsync(ct);
+                return ok
+                    ? OperationResult<bool>.Ok(true)
+                    : OperationResult<bool>.Fail("Windows Update reset failed.", ErrorCodes.OsPermElevationRequired);
+            },
+            suggestRestart: true);
+    }
+
+    private async Task ExecuteRepairWithModalsAsync(
+        string title,
+        string confirmMessage,
+        Func<CancellationToken, Task<OperationResult<bool>>> operation,
+        bool suggestRestart)
+    {
         if (IsBusy) return;
+
+        if (_dialogService != null)
+        {
+            bool confirmed = await _dialogService.ShowConfirmModalAsync(new ConfirmModalOptions(
+                Title: title,
+                Message: confirmMessage,
+                ConfirmText: "Confirm".T(),
+                CancelText: "Cancel".T(),
+                IsDanger: false));
+            if (!confirmed) return;
+        }
+
         IsBusy = true;
         RepairProgressPercent = 0;
         _cts = new CancellationTokenSource();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        OperationResult<bool>? opResult = null;
 
         try
         {
@@ -1106,18 +1093,77 @@ public class RepairViewModel : ViewModelBase, IDisposable
                 LogText($"[Preflight] {preflight.WarningMessage}");
             }
 
-            CurrentScanStepText = "Resetting Windows Update components...".T();
-            await _repairEngine.RepairWindowsUpdateAsync(_cts.Token);
+            CurrentScanStepText = title;
+            LogText(CurrentScanStepText);
+
+            if (_dialogService != null)
+            {
+                bool completed = await _dialogService.ShowProgressModalAsync(
+                    new ProgressModalOptions(title, title, IsIndeterminate: false, AllowCancel: true, BlockLightDismiss: true),
+                    async (progress, modalCt) =>
+                    {
+                        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, modalCt);
+                        Action<int> handler = pct => progress.Report(new DialogProgressUpdate(pct, title));
+                        _repairEngine.ProgressChanged += handler;
+                        try
+                        {
+                            opResult = await operation(linkedCts.Token);
+                        }
+                        finally
+                        {
+                            _repairEngine.ProgressChanged -= handler;
+                        }
+                    });
+
+                if (!completed && opResult == null)
+                {
+                    opResult = OperationResult<bool>.Fail("Operation cancelled.", ErrorCodes.OpCancelled);
+                }
+            }
+            else
+            {
+                opResult = await operation(_cts.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            LogText("Operation was cancelled by user.".T());
+            CurrentScanStepText = "Operation cancelled.".T();
+            opResult = OperationResult<bool>.Fail("Operation cancelled.", ErrorCodes.OpCancelled);
         }
         catch (Exception ex)
         {
-            LogText(string.Format("Windows Update repair execution failed: {0}".T(), ex.Message));
+            CrashLogger.LogException("RepairViewModel.ExecuteRepairWithModalsAsync", ex);
+            LogText(ex.Message);
+            opResult = OperationResult<bool>.Fail(ex.Message, ErrorCodes.InternalUnexpected);
         }
         finally
         {
+            sw.Stop();
             IsBusy = false;
             _cts?.Dispose();
             _cts = null;
+        }
+
+        if (_dialogService == null || opResult == null) return;
+        if (opResult.ErrorCode == ErrorCodes.OpCancelled) return;
+
+        if (opResult.IsSuccess)
+        {
+            string msg = suggestRestart ? "Modal_RepairSuccess_Restart".T() : "Modal_RepairSuccess_Done".T();
+            await _dialogService.ShowSuccessModalAsync(new SuccessModalOptions(
+                Title: title,
+                Message: msg,
+                Duration: sw.Elapsed));
+        }
+        else
+        {
+            await _dialogService.ShowAlertModalAsync(new AlertModalOptions(
+                Title: "Modal_OperationFailed_Title".T(),
+                Message: opResult.Message ?? "Modal_OperationFailed_Generic".T(),
+                ErrorCode: opResult.ErrorCode ?? ErrorCodes.InternalUnexpected,
+                CorrelationId: CrashLogger.CurrentCorrelationId,
+                ShowRunAsAdminButton: opResult.ErrorCode == ErrorCodes.OsPermElevationRequired));
         }
     }
 

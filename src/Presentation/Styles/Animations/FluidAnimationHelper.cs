@@ -247,9 +247,9 @@ namespace WinCarePro.Shared.Animations
         private static readonly ConditionalWeakTable<FrameworkElement, object> _hoverAttached = new();
         private static readonly ConditionalWeakTable<FrameworkElement, object> _pressAttached = new();
 
-        public static void ApplyCardHoverElevation(FrameworkElement element, float elevationOffset = -3f)
+        public static void ApplyCardHoverElevation(FrameworkElement element, float elevationOffset = -2f)
         {
-            if (element == null || !ReducedMotionHelper.AreAnimationsEnabled) return;
+            if (element == null) return;
             if (_hoverAttached.TryGetValue(element, out _)) return;
             _hoverAttached.Add(element, new object());
 
@@ -260,6 +260,7 @@ namespace WinCarePro.Shared.Animations
                 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetIsTranslationEnabled(element, true);
                 Microsoft.UI.Xaml.Media.Brush? originalBorderBrush = element is Border b0 ? b0.BorderBrush : null;
                 var easing = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f));
+                float targetOffsetY = elevationOffset <= -0.1f ? elevationOffset : -2f;
 
                 Microsoft.UI.Xaml.Input.PointerEventHandler? onEntered = null;
                 Microsoft.UI.Xaml.Input.PointerEventHandler? onExited = null;
@@ -274,6 +275,12 @@ namespace WinCarePro.Shared.Animations
                             originalBorderBrush ??= border.BorderBrush;
                             border.BorderBrush = b;
                         }
+
+                        if (!ReducedMotionHelper.AreAnimationsEnabled) return;
+                        var liftAnim = compositor.CreateScalarKeyFrameAnimation();
+                        liftAnim.InsertKeyFrame(1.0f, targetOffsetY, easing);
+                        liftAnim.Duration = TimeSpan.FromMilliseconds(150);
+                        visual.StartAnimation("Translation.Y", liftAnim);
                     }
                     catch (Exception ex)
                     {
@@ -289,6 +296,16 @@ namespace WinCarePro.Shared.Animations
                         {
                             border.BorderBrush = originalBorderBrush;
                         }
+
+                        if (!ReducedMotionHelper.AreAnimationsEnabled)
+                        {
+                            visual.StopAnimation("Translation.Y");
+                            return;
+                        }
+                        var dropAnim = compositor.CreateScalarKeyFrameAnimation();
+                        dropAnim.InsertKeyFrame(1.0f, 0.0f, easing);
+                        dropAnim.Duration = TimeSpan.FromMilliseconds(150);
+                        visual.StartAnimation("Translation.Y", dropAnim);
                     }
                     catch (Exception ex)
                     {
@@ -302,6 +319,7 @@ namespace WinCarePro.Shared.Animations
                     element.PointerExited -= onExited;
                     element.PointerCanceled -= onExited;
                     element.Unloaded -= onUnloaded;
+                    try { visual.StopAnimation("Translation.Y"); } catch { /* ignore */ }
                     _hoverAttached.Remove(element);
                 };
 
@@ -319,7 +337,148 @@ namespace WinCarePro.Shared.Animations
 
         public static void ApplyButtonPressPhysics(FrameworkElement element)
         {
-            // Handled cleanly by VisualStateManager in ControlTemplate (zero scale oscillation/jitter)
+            if (element == null) return;
+            if (_pressAttached.TryGetValue(element, out _)) return;
+            _pressAttached.Add(element, new object());
+
+            try
+            {
+                var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
+                var compositor = visual.Compositor;
+
+                void AnimateScale(Vector3 target)
+                {
+                    if (!ReducedMotionHelper.AreAnimationsEnabled)
+                    {
+                        visual.StopAnimation("Scale");
+                        visual.Scale = Vector3.One;
+                        return;
+                    }
+                    SafeSetCenterPoint(element, visual);
+                    var spring = compositor.CreateSpringVector3Animation();
+                    spring.FinalValue = target;
+                    spring.DampingRatio = 0.75f;
+                    spring.Period = TimeSpan.FromMilliseconds(90);
+                    visual.StartAnimation("Scale", spring);
+                }
+
+                Microsoft.UI.Xaml.Input.PointerEventHandler onPressed = (s, e) => AnimateScale(new Vector3(0.98f, 0.98f, 1.0f));
+                Microsoft.UI.Xaml.Input.PointerEventHandler onReleased = (s, e) => AnimateScale(Vector3.One);
+                RoutedEventHandler? onUnloaded = null;
+                onUnloaded = (s, e) =>
+                {
+                    element.PointerPressed -= onPressed;
+                    element.PointerReleased -= onReleased;
+                    element.PointerExited -= onReleased;
+                    element.PointerCanceled -= onReleased;
+                    element.Unloaded -= onUnloaded;
+                    try { visual.StopAnimation("Scale"); visual.Scale = Vector3.One; } catch { /* ignore */ }
+                    _pressAttached.Remove(element);
+                };
+
+                element.PointerPressed += onPressed;
+                element.PointerReleased += onReleased;
+                element.PointerExited += onReleased;
+                element.PointerCanceled += onReleased;
+                element.Unloaded += onUnloaded;
+            }
+            catch (Exception ex)
+            {
+                _pressAttached.Remove(element);
+                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.ApplyButtonPressPhysics", ex);
+            }
+        }
+
+        /// <summary>
+        /// Fluent 2.0 page entrance (180ms, 16px vertical slide + opacity fade).
+        /// </summary>
+        public static void AnimatePageEntrance(UIElement element, float offsetY = 16f, int durationMs = 180)
+        {
+            AnimateVerticalEntranceCore(element, offsetY, durationMs);
+        }
+
+        /// <summary>
+        /// Fluent 2.0 tab switch (150ms, 8px vertical slide + opacity fade).
+        /// </summary>
+        public static void AnimateTabSwitch(UIElement element, float offsetY = 8f, int durationMs = 150)
+        {
+            AnimateVerticalEntranceCore(element, offsetY, durationMs);
+        }
+
+        /// <summary>
+        /// Fluent 2.0 modal &amp; toast entrance (160ms, Scale 0.97 -> 1.0 + Opacity 0 -> 1).
+        /// </summary>
+        public static void AnimateModalOrToastEntrance(UIElement element, float startScale = 0.97f, int durationMs = 160)
+        {
+            if (element == null) return;
+            try
+            {
+                var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
+                if (!ReducedMotionHelper.AreAnimationsEnabled)
+                {
+                    visual.Opacity = 1.0f;
+                    visual.Scale = Vector3.One;
+                    return;
+                }
+
+                var compositor = visual.Compositor;
+                SafeSetCenterPoint(element, visual);
+                var easing = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f));
+                var dur = TimeSpan.FromMilliseconds(Math.Max(60, durationMs));
+
+                var scaleAnim = compositor.CreateVector3KeyFrameAnimation();
+                scaleAnim.InsertKeyFrame(0.0f, new Vector3(startScale, startScale, 1.0f));
+                scaleAnim.InsertKeyFrame(1.0f, Vector3.One, easing);
+                scaleAnim.Duration = dur;
+
+                var fadeAnim = compositor.CreateScalarKeyFrameAnimation();
+                fadeAnim.InsertKeyFrame(0.0f, 0.0f);
+                fadeAnim.InsertKeyFrame(1.0f, 1.0f, easing);
+                fadeAnim.Duration = dur;
+
+                visual.StartAnimation("Scale", scaleAnim);
+                visual.StartAnimation("Opacity", fadeAnim);
+            }
+            catch (Exception ex)
+            {
+                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.AnimateModalOrToastEntrance", ex);
+            }
+        }
+
+        private static void AnimateVerticalEntranceCore(UIElement element, float offsetY, int durationMs)
+        {
+            if (element == null) return;
+            try
+            {
+                var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(element);
+                Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetIsTranslationEnabled(element, true);
+                if (!ReducedMotionHelper.AreAnimationsEnabled)
+                {
+                    visual.Opacity = 1.0f;
+                    return;
+                }
+
+                var compositor = visual.Compositor;
+                var easing = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f));
+                var dur = TimeSpan.FromMilliseconds(Math.Max(60, durationMs));
+
+                var slideAnim = compositor.CreateScalarKeyFrameAnimation();
+                slideAnim.InsertKeyFrame(0.0f, offsetY);
+                slideAnim.InsertKeyFrame(1.0f, 0.0f, easing);
+                slideAnim.Duration = dur;
+
+                var fadeAnim = compositor.CreateScalarKeyFrameAnimation();
+                fadeAnim.InsertKeyFrame(0.0f, 0.0f);
+                fadeAnim.InsertKeyFrame(1.0f, 1.0f, easing);
+                fadeAnim.Duration = dur;
+
+                visual.StartAnimation("Translation.Y", slideAnim);
+                visual.StartAnimation("Opacity", fadeAnim);
+            }
+            catch (Exception ex)
+            {
+                WinCarePro.Infrastructure.Logging.CrashLogger.LogException("FluidAnimationHelper.AnimateVerticalEntranceCore", ex);
+            }
         }
     }
 }

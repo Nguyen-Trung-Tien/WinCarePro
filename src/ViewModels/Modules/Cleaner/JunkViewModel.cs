@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Dispatching;
 using WinCarePro.Core.Helpers;
+using WinCarePro.Infrastructure.Logging;
 using WinCarePro.Services.Contracts;
 using WinCarePro.Services.Implementations;
 using WinCarePro.Models;
@@ -15,6 +16,7 @@ namespace WinCarePro.ViewModels;
 public class JunkViewModel : ViewModelBase, IDisposable
 {
     private readonly DispatcherQueue? _dispatcherQueue;
+    private readonly ProgressThrottle _progressThrottle = new(120);
     private readonly IJunkCleanerService _junkEngine;
     private readonly ILockingAppService _lockingAppService;
     private readonly IDialogService _dialogService;
@@ -344,7 +346,10 @@ public class JunkViewModel : ViewModelBase, IDisposable
 
     private void OnProgressChanged(int pct)
     {
-        _dispatcherQueue?.TryEnqueue(() => ProgressPercent = pct);
+        if (_progressThrottle.ShouldDispatch(pct))
+        {
+            _dispatcherQueue?.TryEnqueue(() => ProgressPercent = pct);
+        }
     }
 
     public async Task ScanAsync()
@@ -476,16 +481,61 @@ public class JunkViewModel : ViewModelBase, IDisposable
     {
         if (IsScanning || IsCleaning || Categories.Count == 0) return;
 
+        var selected = Categories.Where(c => c.IsSelected).ToList();
+        if (selected.Count == 0) return;
+
+        bool isDanger = selected.Any(c =>
+            c.Type == JunkType.RecycleBin ||
+            c.Name.Contains("Recycle", StringComparison.OrdinalIgnoreCase) ||
+            c.Name.Contains("Update", StringComparison.OrdinalIgnoreCase));
+
+        bool confirmed = await _dialogService.ShowConfirmModalAsync(new ConfirmModalOptions(
+            Title: "Modal_JunkClean_Title".T(),
+            Message: isDanger ? "Modal_JunkClean_DangerMessage".T() : "Modal_JunkClean_Message".T(),
+            ConfirmText: "Clean".T(),
+            CancelText: "Cancel".T(),
+            IsDanger: isDanger));
+        if (!confirmed) return;
+
         IsCleaning = true;
         ProgressPercent = 0;
         lock (_logBuffer) { _logBuffer.Clear(); }
         LiveLogs = "";
+        var sw = System.Diagnostics.Stopwatch.StartNew();
 
         try
         {
-            long cleanedBytes = await _junkEngine.CleanJunkAsync(Categories.ToList());
-            
+            long cleanedBytes = 0;
+            bool completed = await _dialogService.ShowProgressModalAsync(
+                new ProgressModalOptions(
+                    "Modal_JunkClean_Title".T(),
+                    "Cleaning junk files...".T(),
+                    IsIndeterminate: false,
+                    AllowCancel: true,
+                    BlockLightDismiss: true),
+                async (progress, modalCt) =>
+                {
+                    Action<int> pctHandler = pct => progress.Report(new DialogProgressUpdate(pct, ProgressMessage));
+                    _junkEngine.ProgressChanged += pctHandler;
+                    try
+                    {
+                        modalCt.ThrowIfCancellationRequested();
+                        cleanedBytes = await _junkEngine.CleanJunkAsync(Categories.ToList());
+                    }
+                    finally
+                    {
+                        _junkEngine.ProgressChanged -= pctHandler;
+                    }
+                });
+
+            if (!completed)
+            {
+                await RunOnUIActionAsync(() => ProgressMessage = "Cleanup cancelled.".T());
+                return;
+            }
+
             long lockedBytes = Categories.Where(x => x.IsSelected).Sum(x => x.LockedBytes);
+            int cleanedItems = selected.Sum(x => x.FileCount > 0 ? x.FileCount : 1);
 
             // Capture values before dispatching to avoid async void lambda in TryEnqueue
             string cleanedFormatted = FormatHelper.FormatBytes(cleanedBytes);
@@ -497,8 +547,6 @@ public class JunkViewModel : ViewModelBase, IDisposable
                 ProgressPercent = 100;
                 ProgressMessage = string.Format("Cleanup complete! Reclaimed {0}.".T(), cleanedFormatted);
             });
-
-            await Task.Delay(800);
 
             await RunOnUIActionAsync(() =>
             {
@@ -515,26 +563,36 @@ public class JunkViewModel : ViewModelBase, IDisposable
                 _audit.LogAction("Junk", "Clean", cleanedFormatted, "Success", $"Locked remaining: {lockedFormatted}");
             });
 
-            // Show dialog on UI thread separately to avoid async void lambda
-            if (hasLockedFiles)
-            {
-                await RunOnUIAsync(async () =>
-                    await _dialogService.ShowMessageAsync(
-                        "Cleanup Result".T(),
-                        string.Format("Cleaning completed.\n\nCleaned: {0}\nCould not clean: {1} (files in use)".T(), cleanedFormatted, lockedFormatted)
-                    )
-                );
-            }
+            sw.Stop();
+            await _dialogService.ShowSuccessModalAsync(new SuccessModalOptions(
+                Title: "Modal_JunkClean_SuccessTitle".T(),
+                Message: hasLockedFiles
+                    ? string.Format("Cleaning completed.\n\nCleaned: {0}\nCould not clean: {1} (files in use)".T(), cleanedFormatted, lockedFormatted)
+                    : string.Format("Cleanup complete! Reclaimed {0}.".T(), cleanedFormatted),
+                ItemsCount: cleanedItems,
+                ReclaimedBytes: cleanedBytes,
+                Duration: sw.Elapsed));
+        }
+        catch (OperationCanceledException)
+        {
+            await RunOnUIActionAsync(() => ProgressMessage = "Cleanup cancelled.".T());
         }
         catch (Exception ex)
         {
+            CrashLogger.LogException("JunkViewModel.CleanAsync", ex);
             await RunOnUIActionAsync(() =>
             {
                 ProgressMessage = "Cleanup failed:".T() + " " + ex.Message;
             });
+            await _dialogService.ShowAlertModalAsync(new AlertModalOptions(
+                Title: "Modal_OperationFailed_Title".T(),
+                Message: ex.Message,
+                ErrorCode: Core.Models.ErrorCodes.IoFileLocked,
+                CorrelationId: CrashLogger.CurrentCorrelationId));
         }
         finally
         {
+            sw.Stop();
             IsCleaning = false;
         }
     }
@@ -792,19 +850,20 @@ public class JunkViewModel : ViewModelBase, IDisposable
                 }
             });
 
-            // Use RunOnUIAsync instead of async void lambda in TryEnqueue to prevent unobserved exceptions
-            await RunOnUIAsync(async () =>
-                await _dialogService.ShowMessageAsync(
-                    "Clean After Restart".T(),
-                    "Cleanup scheduled successfully for next startup.".T()
-                )
-            );
+            _dialogService.ShowToast(
+                "Clean After Restart".T(),
+                "Cleanup scheduled successfully for next startup.".T(),
+                Core.Models.ToastSeverity.Success);
         }
         catch (Exception ex)
         {
-            await RunOnUIAsync(async () =>
-                await _dialogService.ShowMessageAsync("Error".T(), ex.Message)
-            );
+            CrashLogger.LogException("JunkViewModel.ScheduleRestartCleanAsync", ex);
+            await _dialogService.ShowAlertModalAsync(new AlertModalOptions(
+                Title: "Modal_OperationFailed_Title".T(),
+                Message: ex.Message,
+                ErrorCode: Core.Models.ErrorCodes.OsPermElevationRequired,
+                CorrelationId: CrashLogger.CurrentCorrelationId,
+                ShowRunAsAdminButton: true));
         }
     }
 

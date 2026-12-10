@@ -637,5 +637,19 @@ public partial class TranslationManager
         if (en != null) en["SpeedTest_LiveThroughput"] = "Real-time Throughput";
         vi["SpeedTest_EmptyHistory"] = "Chưa có lịch sử đo tốc độ. Hãy bấm Bắt đầu đo để kiểm tra.";
         if (en != null) en["SpeedTest_EmptyHistory"] = "No speed test history yet. Click Start Speed Test to begin.";
+        vi["SpeedTest_QualityLabel"] = "Chất lượng kết nối";
+        if (en != null) en["SpeedTest_QualityLabel"] = "Connection Quality";
+        vi["SpeedTest_QualityIdle"] = "Nhấn Bắt đầu đo để kiểm tra";
+        if (en != null) en["SpeedTest_QualityIdle"] = "Click Start to run benchmark";
+        vi["SpeedTest_QualityExcellent"] = "Xuất sắc • 4K & Gaming mượt mà";
+        if (en != null) en["SpeedTest_QualityExcellent"] = "Excellent • 4K & Low-Latency Gaming";
+        vi["SpeedTest_QualityGood"] = "Tốt • HD Streaming & Làm việc";
+        if (en != null) en["SpeedTest_QualityGood"] = "Good • HD Streaming & Remote Work";
+        vi["SpeedTest_QualityFair"] = "Trung bình • Lướt web cơ bản";
+        if (en != null) en["SpeedTest_QualityFair"] = "Fair • Basic Browsing";
+        vi["SpeedTest_PeakLabel"] = "Đỉnh";
+        if (en != null) en["SpeedTest_PeakLabel"] = "Peak";
+        vi["SpeedTest_ScaleLabel"] = "Thang đo";
+        if (en != null) en["SpeedTest_ScaleLabel"] = "Scale";
     }
 }

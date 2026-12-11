@@ -1363,7 +1363,7 @@
                             <!-- SECTION 2: INTERACTIVE DIAGNOSTIC SUITE & CONSOLE -->
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="340" />
+                                    <ColumnDefinition Width="380" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
@@ -1373,41 +1373,49 @@
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1"
                                         CornerRadius="8"
-                                        Padding="14">
-                                    <StackPanel Spacing="10">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                        Padding="16"
+                                        VerticalAlignment="Stretch">
+                                    <Grid RowSpacing="12">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
                                             <FontIcon Glyph="&#xE9D9;" FontSize="14" Foreground="{ThemeResource SystemAccentColor}" />
-                                            <TextBlock Text="{Binding Source='Deep Diagnostic Tools', Converter={StaticResource TranslationConverter}}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Source='Deep Diagnostic Tools', Converter={StaticResource TranslationConverter}}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
 
                                         <!-- Target Host & Port Scanner Side-by-Side -->
-                                        <Grid ColumnSpacing="8">
+                                        <Grid Grid.Row="1" ColumnSpacing="10">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0" Spacing="4">
+                                            <StackPanel Grid.Column="0" Spacing="5">
                                                 <TextBlock Text="{Binding Source='Target Host Address:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 <TextBox Text="{x:Bind ViewModel.TestHost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                          KeyDown="OnHostKeyDown"
                                                          PlaceholderText="{Binding Source='Enter host (e.g. 8.8.8.8, google.com)...', Converter={StaticResource TranslationConverter}}"
-                                                         Height="32"
+                                                         Height="34"
                                                          FontSize="12"
                                                          CornerRadius="{StaticResource ControlCornerRadius}" />
                                             </StackPanel>
 
-                                            <StackPanel Grid.Column="1" Spacing="4">
+                                            <StackPanel Grid.Column="1" Spacing="5">
                                                 <TextBlock Text="{Binding Source='Port Scanner List:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 <TextBox Text="{x:Bind ViewModel.PortScannerPorts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                          PlaceholderText="80,443,3389,8080"
-                                                         Height="32"
+                                                         Height="34"
                                                          FontSize="12"
                                                          CornerRadius="{StaticResource ControlCornerRadius}" />
                                             </StackPanel>
                                         </Grid>
 
                                         <!-- 4 Utility Buttons Grid -->
-                                        <Grid ColumnSpacing="8" RowSpacing="8">
+                                        <Grid Grid.Row="2" ColumnSpacing="8" RowSpacing="8" VerticalAlignment="Center">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
@@ -1417,28 +1425,28 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
 
-                                            <Button Grid.Row="0" Grid.Column="0" Click="OnPingClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
+                                            <Button Grid.Row="0" Grid.Column="0" Click="OnPingClick" Style="{StaticResource DefaultButtonStyle}" Height="36" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xE8B7;" FontSize="11.5" Foreground="{ThemeResource AppStatusGoodBrush}" />
                                                     <TextBlock Text="{Binding Source='Ping Test', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </Button>
 
-                                            <Button Grid.Row="0" Grid.Column="1" Click="OnTraceClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
+                                            <Button Grid.Row="0" Grid.Column="1" Click="OnTraceClick" Style="{StaticResource DefaultButtonStyle}" Height="36" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xE756;" FontSize="11.5" Foreground="{ThemeResource AppStatusPurpleBrush}" />
                                                     <TextBlock Text="Traceroute" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </Button>
 
-                                            <Button Grid.Row="1" Grid.Column="0" Click="OnDnsLookupClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
+                                            <Button Grid.Row="1" Grid.Column="0" Click="OnDnsLookupClick" Style="{StaticResource DefaultButtonStyle}" Height="36" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xEC1B;" FontSize="11.5" Foreground="{ThemeResource AppStatusCyanBrush}" />
                                                     <TextBlock Text="DNS Lookup" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </Button>
 
-                                            <Button Grid.Row="1" Grid.Column="1" Click="OnPortScanClick" Style="{StaticResource DefaultButtonStyle}" Height="34" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
+                                            <Button Grid.Row="1" Grid.Column="1" Click="OnPortScanClick" Style="{StaticResource DefaultButtonStyle}" Height="36" HorizontalAlignment="Stretch" CornerRadius="{StaticResource ControlCornerRadius}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <FontIcon Glyph="&#xE71E;" FontSize="11.5" Foreground="{ThemeResource AppStatusWarningBrush}" />
                                                     <TextBlock Text="{Binding Source='Port Scan', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -1447,17 +1455,18 @@
                                         </Grid>
 
                                         <!-- Smart Auto-Heal Button -->
-                                        <Button Click="OnRepairTileClick" Tag="smartrepair"
+                                        <Button Grid.Row="3"
+                                                Click="OnRepairTileClick" Tag="smartrepair"
                                                 Style="{StaticResource AccentButtonStyle}"
                                                 HorizontalAlignment="Stretch"
-                                                Height="38"
+                                                Height="40"
                                                 CornerRadius="{StaticResource ControlCornerRadius}">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <FontIcon Glyph="&#xE945;" FontSize="13" />
                                                 <TextBlock Text="{Binding Source='Smart Auto-Repair (5 Steps)', Converter={StaticResource TranslationConverter}}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                         </Button>
-                                    </StackPanel>
+                                    </Grid>
                                 </Border>
 
                                 <!-- Right: Live Terminal Console Output -->
@@ -1465,7 +1474,7 @@
                                         Style="{StaticResource AuraGlassCardStyle}"
                                         CornerRadius="10"
                                         Padding="14"
-                                        Height="244">
+                                        Height="305">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />

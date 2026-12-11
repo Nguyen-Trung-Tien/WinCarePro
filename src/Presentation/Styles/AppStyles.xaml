@@ -929,5 +929,240 @@
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 
+    <!-- Refined Compact CheckBox Style (16x16, CornerRadius=5, Thin 1.25px Rim) -->
+    <Style TargetType="CheckBox">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid x:Name="RootGrid" Background="Transparent" MinHeight="{TemplateBinding MinHeight}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="CheckBoxBorder"
+                                Grid.Column="0"
+                                Width="16"
+                                Height="16"
+                                CornerRadius="5"
+                                BorderThickness="1.25"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                VerticalAlignment="Center">
+                            <Border.BackgroundTransition>
+                                <BrushTransition Duration="0:0:0.12" />
+                            </Border.BackgroundTransition>
+                            <Grid>
+                                <FontIcon x:Name="CheckGlyph"
+                                          Glyph="&#xE73E;"
+                                          FontSize="10"
+                                          FontWeight="Bold"
+                                          Foreground="{ThemeResource AuraHeroOnAccentBrush}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Opacity="0" />
+                                <Border x:Name="IndeterminateDash"
+                                        Width="8"
+                                        Height="2"
+                                        CornerRadius="1"
+                                        Background="{ThemeResource AuraHeroOnAccentBrush}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Opacity="0" />
+                            </Grid>
+                        </Border>
+                        <ContentPresenter x:Name="ContentPresenter"
+                                          Grid.Column="1"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentTransitions="{TemplateBinding ContentTransitions}"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextWrapping="Wrap" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CombinedStates">
+                                <VisualState x:Name="UncheckedNormal" />
+                                <VisualState x:Name="UncheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource ButtonTranslucentHoverOverlayBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="UncheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource ButtonTranslucentPressedOverlayBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="UncheckedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootGrid.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedNormal">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckGlyph.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.BorderBrush" Value="{ThemeResource SpecularGlassBorderHoverBrush}" />
+                                        <Setter Target="CheckGlyph.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.Opacity" Value="0.85" />
+                                        <Setter Target="CheckGlyph.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckGlyph.Opacity" Value="1" />
+                                        <Setter Target="RootGrid.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminateNormal">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="IndeterminateDash.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminatePointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.BorderBrush" Value="{ThemeResource SpecularGlassBorderHoverBrush}" />
+                                        <Setter Target="IndeterminateDash.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminatePressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.Opacity" Value="0.85" />
+                                        <Setter Target="IndeterminateDash.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminateDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="CheckBoxBorder.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="CheckBoxBorder.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="IndeterminateDash.Opacity" Value="1" />
+                                        <Setter Target="RootGrid.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Refined Compact RadioButton Style (16x16 Circle, 7px Inner Dot, Thin 1.25px Rim) -->
+    <Style TargetType="RadioButton">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="RootGrid" Background="Transparent" MinHeight="{TemplateBinding MinHeight}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="OuterRing"
+                                Grid.Column="0"
+                                Width="16"
+                                Height="16"
+                                CornerRadius="8"
+                                BorderThickness="1.25"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                VerticalAlignment="Center">
+                            <Border.BackgroundTransition>
+                                <BrushTransition Duration="0:0:0.12" />
+                            </Border.BackgroundTransition>
+                            <Border x:Name="InnerDot"
+                                    Width="7"
+                                    Height="7"
+                                    CornerRadius="4"
+                                    Background="{ThemeResource AuraHeroOnAccentBrush}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Opacity="0" />
+                        </Border>
+                        <ContentPresenter x:Name="ContentPresenter"
+                                          Grid.Column="1"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentTransitions="{TemplateBinding ContentTransitions}"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextWrapping="Wrap" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="OuterRing.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="OuterRing.Background" Value="{ThemeResource ButtonTranslucentHoverOverlayBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="OuterRing.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="OuterRing.Background" Value="{ThemeResource ButtonTranslucentPressedOverlayBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootGrid.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="OuterRing.Background" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="OuterRing.BorderBrush" Value="{ThemeResource PrimaryAccentBrush}" />
+                                        <Setter Target="InnerDot.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>
 

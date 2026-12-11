@@ -18,7 +18,7 @@
         <controls:AuraPageHeader
             Grid.Row="0"
             Title="{Binding Source='Apps &amp; Updates', Converter={StaticResource TranslationConverter}}"
-            Subtitle="{Binding Source='App Uninstaller &amp; Software Updater (winget)', Converter={StaticResource TranslationConverter}}"
+            Subtitle="{Binding Source='App Uninstaller &amp; Software Updater', Converter={StaticResource TranslationConverter}}"
             IconGlyph="&#xE71D;" />
 
         <Border Grid.Row="1" HorizontalAlignment="Left" Background="{ThemeResource SurfaceCardBrush}" CornerRadius="{StaticResource ControlCornerRadius}" Padding="4" BorderThickness="{StaticResource HairlineBorderThickness}" BorderBrush="{ThemeResource SurfaceHairlineBorderBrush}">
@@ -27,7 +27,7 @@
                     <TextBlock Text="{Binding Source='App Uninstaller', Converter={StaticResource TranslationConverter}}" FontWeight="Bold" FontSize="12"/>
                 </Button>
                 <Button x:Name="BtnTabUpdater" Click="OnTabUpdaterClick" Style="{StaticResource DefaultButtonStyle}" MinHeight="32" Height="32" MinWidth="150" CornerRadius="{StaticResource ControlCornerRadius}" Padding="14,0">
-                    <TextBlock Text="{Binding Source='Software Updater (winget)', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
+                    <TextBlock Text="{Binding Source='Software Updater', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12"/>
                 </Button>
             </StackPanel>
         </Border>

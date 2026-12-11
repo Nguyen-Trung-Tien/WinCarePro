@@ -769,8 +769,8 @@ public partial class TranslationManager
         if (en != null) en["Registry Backup & Undo Rollback"] = "Registry Backup & Undo Rollback";
         vi["Restore previous registry and repair snapshots"] = "Khôi phục bản sao lưu registry và sửa chữa trước đó";
         if (en != null) en["Restore previous registry and repair snapshots"] = "Restore previous registry and repair snapshots";
-        vi["Software Updater (winget)"] = "Cập nhật Phần mềm (winget)";
-        if (en != null) en["Software Updater (winget)"] = "Software Updater (winget)";
+        vi["Software Updater"] = "Cập nhật Phần mềm";
+        if (en != null) en["Software Updater"] = "Software Updater";
         vi["Scan and update installed packages"] = "Quét và cập nhật các gói phần mềm đã cài";
         if (en != null) en["Scan and update installed packages"] = "Scan and update installed packages";
         vi["Notifications & Audit Center"] = "Trung tâm Thông báo & Kiểm toán";
@@ -799,8 +799,8 @@ public partial class TranslationManager
         if (en != null) en["Refresh S.M.A.R.T"] = "Refresh S.M.A.R.T";
         vi["Apps & Updates"] = "Ứng dụng & Cập nhật";
         if (en != null) en["Apps & Updates"] = "Apps & Updates";
-        vi["App Uninstaller & Software Updater (winget)"] = "Gỡ cài đặt ứng dụng & Cập nhật phần mềm (winget)";
-        if (en != null) en["App Uninstaller & Software Updater (winget)"] = "App Uninstaller & Software Updater (winget)";
+        vi["App Uninstaller & Software Updater"] = "Gỡ cài đặt ứng dụng & Cập nhật phần mềm (winget)";
+        if (en != null) en["App Uninstaller & Software Updater"] = "App Uninstaller & Software Updater";
         vi["App Uninstaller"] = "Gỡ cài đặt";
         if (en != null) en["App Uninstaller"] = "App Uninstaller";
         vi["Startup & Services"] = "Khởi động & Dịch vụ";

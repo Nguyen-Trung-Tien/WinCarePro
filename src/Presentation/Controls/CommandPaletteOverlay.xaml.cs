@@ -43,7 +43,7 @@ public sealed partial class CommandPaletteOverlay : UserControl
             new CommandPaletteEntry("nav_disk", "Cleanup & Disk: Disk Analyzer".T(), "Analyze drive space and largest top-level folders".T(), "\uEDA2", "Tab", "cleanupdisk:disk"),
             new CommandPaletteEntry("nav_smart", "Cleanup & Disk: S.M.A.R.T Health".T(), "Inspect physical drive status and S.M.A.R.T health".T(), "\uE9CA", "Tab", "cleanupdisk:smart"),
             new CommandPaletteEntry("nav_uninstall", "Apps & Updates: App Uninstaller".T(), "Uninstall applications cleanly with leftover sweep".T(), "\uE71D", "Ctrl+3", "appsupdates:uninstall"),
-            new CommandPaletteEntry("nav_updater", "Apps & Updates: Software Updater (winget)".T(), "Scan and update installed packages".T(), "\uE895", "Tab", "appsupdates:updater"),
+            new CommandPaletteEntry("nav_updater", "Apps & Updates: Software Updater".T(), "Scan and update installed packages".T(), "\uE895", "Tab", "appsupdates:updater"),
             new CommandPaletteEntry("nav_startup", "Startup & Services: Startup Impact".T(), "Manage Windows startup programs and impact".T(), "\uE7E8", "Ctrl+4", "startupservices:startup"),
             new CommandPaletteEntry("nav_services", "Startup & Services: Services".T(), "Inspect and manage non-protected Windows services".T(), "\uE912", "Tab", "startupservices:services"),
             new CommandPaletteEntry("nav_repair", "System Repair: SFC / DISM / WinSxS".T(), "Verify and repair Windows system file integrity".T(), "\uE90F", "Ctrl+5", "repair"),

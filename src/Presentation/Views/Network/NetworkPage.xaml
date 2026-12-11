@@ -29,64 +29,21 @@
     <Grid Background="Transparent">
         <Grid Padding="0,2,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" /> <!-- 0. Header & Action Bar -->
-            <RowDefinition Height="Auto" /> <!-- 1. Contextual Status Banners -->
-            <RowDefinition Height="*" />    <!-- 2. Pivot Workspace -->
+            <RowDefinition Height="Auto" /> <!-- 0. Contextual Status Banners & Thin Progress -->
+            <RowDefinition Height="*" />    <!-- 1. Pivot Workspace -->
         </Grid.RowDefinitions>
 
-        <!-- ==================== 0. COMPACT SUB-PAGE ACTION BAR ==================== -->
-        <Grid Grid.Row="0" Margin="0,0,0,6" ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <controls:AuraPageHeader Visibility="Collapsed" />
+        <controls:AuraPageHeader Visibility="Collapsed" />
 
-            <Border Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"
-                    Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="10,5">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE774;" FontSize="12" Foreground="{ThemeResource PrimaryAccentBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{x:Bind ViewModel.InternetStatus, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="•" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Source='Health Score:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{x:Bind ViewModel.NetworkHealthScore, Mode=OneWay}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryAccentBrush}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
-                    <TextBlock Text="/100" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Border>
-
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <!-- Refresh Button (Contextual to Bandwidth & Radar tab) -->
-                <Button x:Name="NetworkRefreshBtn"
-                        Click="OnRefreshClick"
-                        IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"
-                        Style="{StaticResource PrimaryGradientButtonStyle}"
-                        Foreground="{ThemeResource AuraHeroOnAccentBrush}"
-                        Height="34"
-                        CornerRadius="8"
-                        Padding="14,0"
-                        FontSize="12">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE72C;" FontSize="12" />
-                        <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-
+        <!-- ==================== 0. CONTEXTUAL STATUS BANNERS ==================== -->
+        <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,4">
             <!-- Top Edge Thin Progress Bar (Visible during Ping measurement, DNS switch, Winsock reset) -->
-            <ProgressBar Grid.ColumnSpan="2" VerticalAlignment="Bottom"
-                         Margin="0,0,0,4"
-                         IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+            <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
                          Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
                          Height="2.5"
                          CornerRadius="1.25"
                          Foreground="{StaticResource PrimaryAccentBrush}"
                          HorizontalAlignment="Stretch"/>
-        </Grid>
-
-        <!-- ==================== 1. CONTEXTUAL STATUS BANNERS ==================== -->
-        <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,12">
             <!-- Phase 4 5-State UI: Loading Skeleton -->
             <controls:SkeletonCardControl Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
@@ -114,16 +71,48 @@
                 Visibility="{x:Bind ViewModel.IsSummaryCardVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
         </StackPanel>
 
-        <!-- ==================== 2. MAIN TABBED WORKSPACE ==================== -->
+        <!-- ==================== 1. MAIN TABBED WORKSPACE ==================== -->
         <Pivot x:Name="MainPivot"
-               Grid.Row="2"
-               Margin="0,-4,0,0"
+               Grid.Row="1"
                SelectionChanged="OnPivotSelectionChanged">
             <Pivot.HeaderTemplate>
                 <DataTemplate>
                     <TextBlock Text="{Binding}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,10,0" />
                 </DataTemplate>
             </Pivot.HeaderTemplate>
+            <Pivot.RightHeader>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,0,2">
+                    <Border VerticalAlignment="Center"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="10,5">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE774;" FontSize="12" Foreground="{ThemeResource PrimaryAccentBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Bind ViewModel.InternetStatus, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="•" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Source='Health Score:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind ViewModel.NetworkHealthScore, Mode=OneWay}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryAccentBrush}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
+                                <TextBlock Text="/100" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="NetworkRefreshBtn"
+                            Click="OnRefreshClick"
+                            IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"
+                            Style="{StaticResource PrimaryGradientButtonStyle}"
+                            Foreground="{ThemeResource AuraHeroOnAccentBrush}"
+                            Height="34"
+                            CornerRadius="8"
+                            Padding="14,0"
+                            FontSize="12">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                            <TextBlock Text="{Binding Source='Refresh', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Pivot.RightHeader>
 
             <!-- ==================== TAB 1: BANDWIDTH & RADAR ==================== -->
             <PivotItem Header="Bandwidth &amp; Radar" Margin="0" Padding="0">
@@ -1192,17 +1181,17 @@
 
             <!-- ==================== TAB 4: SELF-HEALING & TOOLS ==================== -->
             <PivotItem Header="Self-Healing &amp; Tools" Margin="0" Padding="0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,10,0,20">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,8,0,16">
                     <Grid HorizontalAlignment="Stretch">
-                        <StackPanel Spacing="16" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="12" HorizontalAlignment="Stretch">
 
                             <!-- SECTION 1: 1-CLICK RESCUE SUITE -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8"
-                                    Padding="20">
-                                <StackPanel Spacing="16">
+                                    Padding="16">
+                                <StackPanel Spacing="12">
                                     <StackPanel Spacing="2">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon Glyph="&#xE90F;" FontSize="15" Foreground="{ThemeResource SystemAccentColor}" />

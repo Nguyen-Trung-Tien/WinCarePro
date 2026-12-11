@@ -232,11 +232,6 @@ public sealed partial class NetworkPage : Page
         ViewModel.RefreshTelemetryOnDemand();
     }
 
-    private async void OnExportReportClick(object sender, RoutedEventArgs e)
-    {
-        await ViewModel.ExportNetworkReportAsync();
-    }
-
     private void OnCopyPublicIpClick(object sender, RoutedEventArgs e)
     {
         if (!string.IsNullOrWhiteSpace(ViewModel.PublicIpAddress))

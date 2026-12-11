@@ -35,23 +35,28 @@
         </Grid.RowDefinitions>
 
         <!-- ==================== 0. COMPACT SUB-PAGE ACTION BAR ==================== -->
-        <Grid Grid.Row="0" Margin="0,0,0,6">
+        <Grid Grid.Row="0" Margin="0,0,0,6" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <controls:AuraPageHeader Visibility="Collapsed" />
-            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <!-- Export Audit Report -->
-                <Button Click="OnExportReportClick"
-                        IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"
-                        Style="{StaticResource SecondaryGlassButtonStyle}"
-                        Height="34"
-                        CornerRadius="8"
-                        Padding="14,0"
-                        FontSize="12">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xEDE1;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                        <TextBlock Text="{Binding Source='Export Report', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" />
-                    </StackPanel>
-                </Button>
 
+            <Border Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}" Padding="10,5">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE774;" FontSize="12" Foreground="{ThemeResource PrimaryAccentBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Bind ViewModel.InternetStatus, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="•" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Source='Health Score:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Bind ViewModel.NetworkHealthScore, Mode=OneWay}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource PrimaryAccentBrush}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
+                    <TextBlock Text="/100" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <!-- Refresh Button (Contextual to Bandwidth & Radar tab) -->
                 <Button x:Name="NetworkRefreshBtn"
                         Click="OnRefreshClick"
@@ -70,7 +75,7 @@
             </StackPanel>
 
             <!-- Top Edge Thin Progress Bar (Visible during Ping measurement, DNS switch, Winsock reset) -->
-            <ProgressBar VerticalAlignment="Bottom"
+            <ProgressBar Grid.ColumnSpan="2" VerticalAlignment="Bottom"
                          Margin="0,0,0,4"
                          IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
                          Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"

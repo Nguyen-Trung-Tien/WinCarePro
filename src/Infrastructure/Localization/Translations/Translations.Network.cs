@@ -651,5 +651,7 @@ public partial class TranslationManager
         if (en != null) en["SpeedTest_PeakLabel"] = "Peak";
         vi["SpeedTest_ScaleLabel"] = "Thang đo";
         if (en != null) en["SpeedTest_ScaleLabel"] = "Scale";
+        vi["Health Score:"] = "Điểm mạng:";
+        if (en != null) en["Health Score:"] = "Health Score:";
     }
 }

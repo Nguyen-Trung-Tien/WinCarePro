@@ -1211,7 +1211,7 @@
                                                               Message="{Binding Source='Please restart your computer to complete the Winsock and TCP/IP stack reset.', Converter={StaticResource TranslationConverter}}" />
 
                                     <!-- 8 Action Buttons Grid (2 rows x 4 columns) -->
-                                    <Grid ColumnSpacing="12" RowSpacing="12">
+                                    <Grid ColumnSpacing="8" RowSpacing="8">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
@@ -1227,13 +1227,13 @@
                                         <Button Grid.Row="0" Grid.Column="0"
                                                 Click="OnRepairTileClick" Tag="flushdns"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE749;" FontSize="14" Foreground="{ThemeResource AppStatusCyanBrush}" />
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE749;" FontSize="13" Foreground="{ThemeResource AppStatusCyanBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Source='Flush DNS Cache', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Source='Flush DNS Cache', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="ipconfig /flushdns" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -1243,13 +1243,13 @@
                                         <Button Grid.Row="0" Grid.Column="1"
                                                 Click="OnRepairTileClick" Tag="renewdhcp"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE72C;" FontSize="14" Foreground="{ThemeResource AppStatusGoodBrush}" />
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE72C;" FontSize="13" Foreground="{ThemeResource AppStatusGoodBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Source='Renew IP Address', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Source='Renew IP Address', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="release &amp; renew" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -1259,13 +1259,13 @@
                                         <Button Grid.Row="0" Grid.Column="2"
                                                 Click="OnRepairTileClick" Tag="resetwinsock"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusWarningBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="{ThemeResource AppStatusWarningBrush}" />
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Background="{ThemeResource AppStatusWarningBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="{ThemeResource AppStatusWarningBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Source='Reset Winsock', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Source='Reset Winsock', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="netsh winsock reset" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -1275,13 +1275,13 @@
                                         <Button Grid.Row="0" Grid.Column="3"
                                                 Click="OnRepairTileClick" Tag="resettcpip"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusDangerBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE9D9;" FontSize="14" Foreground="{ThemeResource AppStatusDangerBrush}" />
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Background="{ThemeResource AppStatusDangerBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE9D9;" FontSize="13" Foreground="{ThemeResource AppStatusDangerBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Source='Reset TCP/IP', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Source='Reset TCP/IP', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="netsh int ip reset" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -1291,13 +1291,13 @@
                                         <Button Grid.Row="1" Grid.Column="0"
                                                 Click="OnRepairTileClick" Tag="resetfirewall"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusPurpleBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE727;" FontSize="14" Foreground="{ThemeResource AppStatusPurpleBrush}" />
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Background="{ThemeResource AppStatusPurpleBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE727;" FontSize="13" Foreground="{ThemeResource AppStatusPurpleBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Source='Reset Firewall', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Source='Reset Firewall', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="advfirewall reset" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -1307,13 +1307,13 @@
                                         <Button Grid.Row="1" Grid.Column="1"
                                                 Click="OnRepairTileClick" Tag="resethosts"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusInfoBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE8A5;" FontSize="14" Foreground="{ThemeResource AppStatusInfoBrush}" />
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Background="{ThemeResource AppStatusInfoBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE8A5;" FontSize="13" Foreground="{ThemeResource AppStatusInfoBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Source='Restore Hosts', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Source='Restore Hosts', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding Source='Default localhost', Converter={StaticResource TranslationConverter}}" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -1323,13 +1323,13 @@
                                         <Button Grid.Row="1" Grid.Column="2"
                                                 Click="OnRepairTileClick" Tag="restartadapter"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE839;" FontSize="14" Foreground="{ThemeResource AppStatusGoodBrush}" />
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE839;" FontSize="13" Foreground="{ThemeResource AppStatusGoodBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Source='Restart Adapter', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Source='Restart Adapter', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="Restart-NetAdapter" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -1339,13 +1339,13 @@
                                         <Button Grid.Row="1" Grid.Column="3"
                                                 Click="OnRepairTileClick" Tag="optimizetcp"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="12,10">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="{StaticResource CardCornerRadius}" Width="32" Height="32" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource AppStatusCyanBrush}" />
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="{ThemeResource AppStatusCyanBrush}" />
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Source='Optimize TCP Window', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Source='Optimize TCP Window', Converter={StaticResource TranslationConverter}}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="autotuning=normal" FontSize="10.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -1361,7 +1361,7 @@
                             </Border>
 
                             <!-- SECTION 2: INTERACTIVE DIAGNOSTIC SUITE & CONSOLE -->
-                            <Grid ColumnSpacing="16">
+                            <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="340" />
                                     <ColumnDefinition Width="*" />
@@ -1373,33 +1373,38 @@
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1"
                                         CornerRadius="8"
-                                        Padding="16">
-                                    <StackPanel Spacing="12">
+                                        Padding="14">
+                                    <StackPanel Spacing="10">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon Glyph="&#xE9D9;" FontSize="14" Foreground="{ThemeResource SystemAccentColor}" />
                                             <TextBlock Text="{Binding Source='Deep Diagnostic Tools', Converter={StaticResource TranslationConverter}}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
 
-                                        <!-- Target Host Input -->
-                                        <StackPanel Spacing="4">
-                                            <TextBlock Text="{Binding Source='Target Host Address:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                            <TextBox Text="{x:Bind ViewModel.TestHost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     KeyDown="OnHostKeyDown"
-                                                     PlaceholderText="{Binding Source='Enter host (e.g. 8.8.8.8, google.com)...', Converter={StaticResource TranslationConverter}}"
-                                                     Height="34"
-                                                     FontSize="12"
-                                                     CornerRadius="{StaticResource ControlCornerRadius}" />
-                                        </StackPanel>
+                                        <!-- Target Host & Port Scanner Side-by-Side -->
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Spacing="4">
+                                                <TextBlock Text="{Binding Source='Target Host Address:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBox Text="{x:Bind ViewModel.TestHost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                         KeyDown="OnHostKeyDown"
+                                                         PlaceholderText="{Binding Source='Enter host (e.g. 8.8.8.8, google.com)...', Converter={StaticResource TranslationConverter}}"
+                                                         Height="32"
+                                                         FontSize="12"
+                                                         CornerRadius="{StaticResource ControlCornerRadius}" />
+                                            </StackPanel>
 
-                                        <!-- Port Scanner Ports Input -->
-                                        <StackPanel Spacing="4">
-                                            <TextBlock Text="{Binding Source='Port Scanner List:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                            <TextBox Text="{x:Bind ViewModel.PortScannerPorts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     PlaceholderText="80,443,3389,8080"
-                                                     Height="34"
-                                                     FontSize="12"
-                                                     CornerRadius="{StaticResource ControlCornerRadius}" />
-                                        </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="4">
+                                                <TextBlock Text="{Binding Source='Port Scanner List:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBox Text="{x:Bind ViewModel.PortScannerPorts, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                         PlaceholderText="80,443,3389,8080"
+                                                         Height="32"
+                                                         FontSize="12"
+                                                         CornerRadius="{StaticResource ControlCornerRadius}" />
+                                            </StackPanel>
+                                        </Grid>
 
                                         <!-- 4 Utility Buttons Grid -->
                                         <Grid ColumnSpacing="8" RowSpacing="8">
@@ -1460,7 +1465,7 @@
                                         Style="{StaticResource AuraGlassCardStyle}"
                                         CornerRadius="10"
                                         Padding="14"
-                                        Height="360">
+                                        Height="244">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />

@@ -112,10 +112,12 @@ public class JunkViewModel : ViewModelBase, IDisposable
         {
             SetPropertyOnUI(() => _totalCleanableBytes, v => _totalCleanableBytes = v, value);
             OnPropertyChanged(nameof(HasCleanableJunk));
+            OnPropertyChanged(nameof(TotalCleanableFormatted));
         }
     }
 
     public bool HasCleanableJunk => TotalCleanableBytes > 0 && Categories.Count > 0;
+    public string TotalCleanableFormatted => FormatHelper.FormatBytes(TotalCleanableBytes);
 
     private string _totalLockedSize = "0.0 B";
     public string TotalLockedSize

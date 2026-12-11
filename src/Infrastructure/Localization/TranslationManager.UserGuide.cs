@@ -189,7 +189,7 @@ public partial class TranslationManager
 
         // --- Active 8 Modules & Updated Titles ---
         _translations["2. System Cleaner & Junk Debris"] = "2. Dọn Dẹp Hệ Thống & Tệp Rác";
-        _translations["Temp Cache • Browser Cache • Locking App Guard • CSV Export"] = "Bộ nhớ tạm • Cache trình duyệt • Bảo vệ app đang chạy • Xuất CSV";
+        _translations["Temp Cache • Browser Cache • Locking App Guard"] = "Bộ nhớ tạm • Cache trình duyệt • Bảo vệ app đang chạy";
         _translations["Deeply scans storage drives protected by SafePathGuard to locate and clean temporary files, browser caches, and Windows Update debris with locking-app detection."] = "Quét sâu ổ đĩa dưới sự bảo vệ của SafePathGuard để tìm và dọn tệp tạm, cache trình duyệt, rác Windows Update kèm phát hiện ứng dụng đang khóa file.";
         _translations["3. App Manager & Leftovers Purge"] = "3. Quản Lý Ứng Dụng & Dọn Tàn Dư";
         _translations["Uninstalls desktop and Windows Store applications cleanly, followed by deep residual file and registry leftover scanning."] = "Gỡ bỏ ứng dụng desktop và Windows Store sạch sẽ, tiếp theo là quét sâu tàn dư thư mục và Registry còn sót lại.";

@@ -127,3 +127,6 @@ WinCare Pro features a premium Fluent 2.0 design system codenamed **Aura Glass**
    - Do NOT set `FromVerticalOffset` on `<EntranceNavigationTransitionInfo />` in XAML (`WMC0011`); use `FluidAnimationHelper.AnimatePageEntrance` / `AnimateTabSwitch` instead.
    - Always bound `ListView`s nested inside outer `ScrollViewer`s with an explicit `MaxHeight` and `ScrollViewer.VerticalScrollMode="Enabled"` so UI virtualization stays active.
    - Wrap high-frequency `ProgressChanged` callbacks in `ProgressThrottle` (`120ms`) before calling `DispatcherQueue.TryEnqueue`.
+8. **Toolbar & Export Action Restraint (No Redundant Export CSV Buttons):**
+   - Do NOT add "Export CSV" buttons to utility, cleaner, or list toolbars (`JunkPage`, `UninstallPage`, etc.) unless explicitly requested by the user.
+   - Reserve data/log export actions strictly for dedicated audit/log or backup/diagnostics views where exporting is a core workflow (e.g., `NotificationPage` audit logs, `SettingsPage` JSON backup/diagnostics).

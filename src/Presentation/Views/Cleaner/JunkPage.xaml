@@ -80,14 +80,16 @@
                 </Border>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <!-- Export Report -->
-                    <Button Click="OnExportReportClick" Style="{StaticResource DefaultButtonStyle}" CornerRadius="8" Height="34" Padding="14,0" ToolTipService.ToolTip="Export Junk &amp; Storage Report (CSV)">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xEDE1;" FontSize="12.5"/>
-                            <TextBlock Text="{Binding Source='Export CSV', Converter={StaticResource TranslationConverter}}" FontSize="12"/>
+                    <Border Visibility="{x:Bind GetCleanButtonVisibility(ViewModel.HasCleanableJunk), Mode=OneWay}"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource AuraBadgeGoodBorder}"
+                            BorderThickness="1" CornerRadius="8" Height="34" Padding="10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE74D;" FontSize="11.5" Foreground="{ThemeResource AuraBadgeGoodFg}"/>
+                            <TextBlock Text="{Binding Source='Cleanable:', Converter={StaticResource TranslationConverter}}" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock Text="{x:Bind ViewModel.TotalCleanableFormatted, Mode=OneWay}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource AuraBadgeGoodFg}" Typography.NumeralAlignment="Tabular"/>
                         </StackPanel>
-                    </Button>
-
+                    </Border>
                     <Button x:Name="ScanJunkBtn" Style="{x:Bind GetScanButtonStyle(ViewModel.HasCleanableJunk), Mode=OneWay}" Click="OnScanJunkClick" IsEnabled="{x:Bind IsNot(ViewModel.IsScanning), Mode=OneWay}" Height="34" MinWidth="120" Padding="14,0" CornerRadius="8"
                             AutomationProperties.Name="Scan Junk and System Cache"
                             AutomationProperties.HelpText="Evaluates safe-to-clean junk files and system caching logs.">

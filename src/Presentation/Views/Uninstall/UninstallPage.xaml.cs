@@ -350,27 +350,6 @@ public sealed partial class UninstallPage : Page
         AppSearch?.Focus(FocusState.Programmatic);
     }
 
-    private void OnExportAppsClick(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            string csv = ViewModel.ExportAppsListToCsv();
-            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            package.SetText(csv);
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-
-            var notif = App.Services.GetService<INotificationService>();
-            string msg = string.Format("Exported {0} applications to CSV report.".T(), ViewModel.TotalAppsCount);
-            notif?.ShowSuccess(msg);
-            ViewModel.ProgressMessage = msg;
-            if (sender is Button btn) FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.08f, 320);
-        }
-        catch (Exception ex)
-        {
-            WinCarePro.Infrastructure.Logging.CrashLogger.LogException("UninstallPage.ExportApps", ex);
-        }
-    }
-
     private void OnCopyAppDetailsClick(object sender, RoutedEventArgs e)
     {
         try

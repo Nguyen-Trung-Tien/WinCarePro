@@ -264,12 +264,6 @@ public sealed partial class JunkPage : Page
         ViewModel.OpenSelectedFolder();
     }
 
-    private async void OnExportReportClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn) FluidAnimationHelper.ApplyGlowSparkBurst(btn, 1.05f, 250);
-        await ViewModel.ExportReportAsync();
-    }
-
     private void OnSortSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (sender is ComboBox cb && cb.SelectedIndex >= 0)

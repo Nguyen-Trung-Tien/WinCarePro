@@ -322,5 +322,7 @@ public partial class TranslationManager
         if (en != null) en["Selected temporary and junk files will be permanently removed using SafePathGuard."] = "Selected temporary and junk files will be permanently removed using SafePathGuard.";
         vi["Total Cleanable Space"] = "Tổng dung lượng có thể dọn";
         if (en != null) en["Total Cleanable Space"] = "Total Cleanable Space";
+        vi["Cleanable:"] = "Có thể dọn:";
+        if (en != null) en["Cleanable:"] = "Cleanable:";
     }
 }

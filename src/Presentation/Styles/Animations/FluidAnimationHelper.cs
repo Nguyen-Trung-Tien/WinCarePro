@@ -277,33 +277,52 @@ namespace WinCarePro.Shared.Animations
                 var compositor = visual.Compositor;
                 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetIsTranslationEnabled(element, true);
                 Microsoft.UI.Xaml.Media.Brush? originalBorderBrush = element is Border b0 ? b0.BorderBrush : null;
-                var easing = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f));
+                Microsoft.UI.Xaml.Media.Brush? cachedHoverBrush = element is Border
+                    ? WinCarePro.Services.ThemeManager.ResolveThemeResource<Microsoft.UI.Xaml.Media.Brush>(
+                        "SpecularGlassBorderHoverBrush",
+                        element.ActualTheme)
+                    : null;
+
+                var easing = compositor.CreateCubicBezierEasingFunction(new Vector2(0.16f, 1.0f), new Vector2(0.3f, 1.0f));
                 float targetOffsetY = elevationOffset <= -0.1f ? elevationOffset : -2f;
 
+                var liftAnim = compositor.CreateScalarKeyFrameAnimation();
+                liftAnim.InsertKeyFrame(1.0f, targetOffsetY, easing);
+                liftAnim.Duration = TimeSpan.FromMilliseconds(160);
+
+                var dropAnim = compositor.CreateScalarKeyFrameAnimation();
+                dropAnim.InsertKeyFrame(1.0f, 0.0f, easing);
+                dropAnim.Duration = TimeSpan.FromMilliseconds(160);
+
+                bool isHovered = false;
                 Microsoft.UI.Xaml.Input.PointerEventHandler? onEntered = null;
                 Microsoft.UI.Xaml.Input.PointerEventHandler? onExited = null;
+                Windows.Foundation.TypedEventHandler<FrameworkElement, object>? onThemeChanged = null;
                 RoutedEventHandler? onUnloaded = null;
+
+                onThemeChanged = (s, e) =>
+                {
+                    if (element is Border)
+                    {
+                        cachedHoverBrush = WinCarePro.Services.ThemeManager.ResolveThemeResource<Microsoft.UI.Xaml.Media.Brush>(
+                            "SpecularGlassBorderHoverBrush",
+                            element.ActualTheme);
+                    }
+                };
 
                 onEntered = (s, e) =>
                 {
+                    if (isHovered) return;
+                    isHovered = true;
                     try
                     {
-                        if (element is Border border)
+                        if (element is Border border && cachedHoverBrush != null)
                         {
-                            var hoverBrush = WinCarePro.Services.ThemeManager.ResolveThemeResource<Microsoft.UI.Xaml.Media.Brush>(
-                                "SpecularGlassBorderHoverBrush",
-                                element.ActualTheme);
-                            if (hoverBrush != null)
-                            {
-                                originalBorderBrush ??= border.BorderBrush;
-                                border.BorderBrush = hoverBrush;
-                            }
+                            originalBorderBrush ??= border.BorderBrush;
+                            border.BorderBrush = cachedHoverBrush;
                         }
 
                         if (!ReducedMotionHelper.AreAnimationsEnabled) return;
-                        var liftAnim = compositor.CreateScalarKeyFrameAnimation();
-                        liftAnim.InsertKeyFrame(1.0f, targetOffsetY, easing);
-                        liftAnim.Duration = TimeSpan.FromMilliseconds(150);
                         visual.StartAnimation("Translation.Y", liftAnim);
                     }
                     catch (Exception ex)
@@ -314,6 +333,8 @@ namespace WinCarePro.Shared.Animations
 
                 onExited = (s, e) =>
                 {
+                    if (!isHovered) return;
+                    isHovered = false;
                     try
                     {
                         if (element is Border border && originalBorderBrush != null)
@@ -326,9 +347,6 @@ namespace WinCarePro.Shared.Animations
                             visual.StopAnimation("Translation.Y");
                             return;
                         }
-                        var dropAnim = compositor.CreateScalarKeyFrameAnimation();
-                        dropAnim.InsertKeyFrame(1.0f, 0.0f, easing);
-                        dropAnim.Duration = TimeSpan.FromMilliseconds(150);
                         visual.StartAnimation("Translation.Y", dropAnim);
                     }
                     catch (Exception ex)
@@ -342,6 +360,7 @@ namespace WinCarePro.Shared.Animations
                     element.PointerEntered -= onEntered;
                     element.PointerExited -= onExited;
                     element.PointerCanceled -= onExited;
+                    element.ActualThemeChanged -= onThemeChanged;
                     element.Unloaded -= onUnloaded;
                     try { visual.StopAnimation("Translation.Y"); } catch { /* ignore */ }
                     _hoverAttached.Remove(element);
@@ -350,6 +369,7 @@ namespace WinCarePro.Shared.Animations
                 element.PointerEntered += onEntered;
                 element.PointerExited += onExited;
                 element.PointerCanceled += onExited;
+                element.ActualThemeChanged += onThemeChanged;
                 element.Unloaded += onUnloaded;
             }
             catch (Exception ex)

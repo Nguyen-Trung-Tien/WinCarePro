@@ -283,17 +283,22 @@
                     RetryCommand="{x:Bind ViewModel.ScanDiagnosticsCommand}">
                 <StackPanel Spacing="16">
                     <!-- Initial Prompt (when not yet scanned) -->
-                    <Border Visibility="{x:Bind ViewModel.HasDiagnosticsRun, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" Style="{StaticResource AuraGlassCardStyle}" Padding="28">
-                        <StackPanel Spacing="16" HorizontalAlignment="Center" Padding="0,20">
-                            <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource PrimaryAccentGradient}" HorizontalAlignment="Center">
-                                <FontIcon Glyph="&#xE721;" FontSize="28" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Border Visibility="{x:Bind ViewModel.HasDiagnosticsRun, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" Style="{StaticResource AuraGlassCardStyle}" Padding="16,12">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20" Background="{StaticResource PrimaryAccentGradient}" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE721;" FontSize="18" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                             </Border>
-                            <StackPanel Spacing="6" HorizontalAlignment="Center">
-                                <TextBlock Text="{Binding Source='Run Deep System Diagnostics Scan', Converter={StaticResource TranslationConverter}}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                <TextBlock Text="{Binding Source='Scan Windows configuration databases, registry policy locks, network health, and core background service states.', Converter={StaticResource TranslationConverter}}" FontSize="12.5" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="500"/>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Source='Run Deep System Diagnostics Scan', Converter={StaticResource TranslationConverter}}" FontSize="15" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <TextBlock Text="{Binding Source='Scan Windows configuration databases, registry policy locks, network health, and core background service states.', Converter={StaticResource TranslationConverter}}" FontSize="12" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <Button Content="{Binding Source='Scan Diagnostics Now', Converter={StaticResource TranslationConverter}}" Click="OnScanDiagnosticsClick" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" Padding="24,10" CornerRadius="8" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"/>
-                        </StackPanel>
+                            <Button Grid.Column="2" Content="{Binding Source='Scan Diagnostics Now', Converter={StaticResource TranslationConverter}}" Click="OnScanDiagnosticsClick" Style="{StaticResource AccentButtonStyle}" Background="{StaticResource PrimaryAccentGradient}" Foreground="White" FontWeight="Bold" VerticalAlignment="Center" Padding="18,9" CornerRadius="8" IsEnabled="{x:Bind IsNot(ViewModel.IsBusy), Mode=OneWay}"/>
+                        </Grid>
                     </Border>
 
                     <!-- Smart Auto-Heal & Remediations Pipeline Card -->
@@ -552,8 +557,8 @@
                     </Border>
 
                     <!-- Background Services Checklist Card -->
-                    <Border Style="{StaticResource AuraGlassCardStyle}" Padding="18">
-                        <StackPanel Spacing="12">
+                    <Border Style="{StaticResource AuraGlassCardStyle}" Padding="14,12">
+                        <StackPanel Spacing="8">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="Services Restoration Registry" FontSize="14.5" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
@@ -562,7 +567,7 @@
                             <ItemsControl ItemsSource="{x:Bind ViewModel.Services, Mode=OneWay}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:RepairServiceItem">
-                                        <Grid Padding="0,6" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                                        <Grid Padding="0,4" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
@@ -570,7 +575,7 @@
                                             </Grid.ColumnDefinitions>
                                             <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,8,0" MinWidth="20" />
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="{x:Bind DisplayName}" FontWeight="SemiBold" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="320"/>
+                                                <TextBlock Text="{x:Bind DisplayName}" FontWeight="SemiBold" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" />
                                                 <TextBlock Text="{x:Bind Name}" FontSize="10" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
                                             </StackPanel>
                                             <TextBlock Grid.Column="2" Text="{x:Bind Status}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" />

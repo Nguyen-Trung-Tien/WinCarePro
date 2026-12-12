@@ -728,123 +728,137 @@
 
             <!-- ==================== TAB 2: DNS INTELLIGENCE ==================== -->
             <PivotItem Header="DNS Intelligence" Margin="0" Padding="0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,10,0,20">
-                    <Grid HorizontalAlignment="Stretch">
-                        <StackPanel Spacing="16" HorizontalAlignment="Stretch">
+                <Grid RowSpacing="10" Margin="0,8,0,10" HorizontalAlignment="Stretch">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /> <!-- Section 1: Secure DNS Switcher -->
+                        <RowDefinition Height="*" />    <!-- Section 2: DNS Benchmark Matrix + DoH -->
+                    </Grid.RowDefinitions>
 
-                            <!-- SECTION 1: SECURE DNS SWITCHER -->
-                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Padding="20">
-                                <StackPanel Spacing="16">
-                                    <StackPanel Spacing="2">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE774;" FontSize="15" Foreground="{ThemeResource SystemAccentColor}" />
-                                            <TextBlock Text="Secure DNS Switcher" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <TextBlock Text="Fast and secure DNS switching for optimal speed and privacy."
-                                                   FontSize="12.5"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                   TextTrimming="CharacterEllipsis" />
+                    <!-- SECTION 1: SECURE DNS SWITCHER -->
+                    <Border Grid.Row="0"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE774;" FontSize="15" Foreground="{ThemeResource SystemAccentColor}" />
+                                        <TextBlock Text="Secure DNS Switcher" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-
-                                    <!-- DNS Controls Row -->
-                                    <Grid ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" MaxWidth="440" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <!-- DNS Selector ComboBox -->
-                                        <ComboBox Grid.Column="0"
-                                                  ItemsSource="{x:Bind ViewModel.DnsProfiles}"
-                                                  SelectedItem="{x:Bind ViewModel.SelectedDnsProfile, Mode=TwoWay}"
-                                                  HorizontalAlignment="Stretch"
-                                                  CornerRadius="8"
-                                                  Height="38">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="models:DnsProfileOption">
-                                                    <StackPanel Orientation="Horizontal" Spacing="10" Padding="0,2">
-                                                        <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="13" />
-                                                        <TextBlock Text="{x:Bind Description}"
-                                                                   FontSize="11.5"
-                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                                   VerticalAlignment="Center"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   MaxWidth="260" />
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-
-                                        <!-- Apply Button -->
-                                        <Button Grid.Column="1"
-                                                Command="{x:Bind ViewModel.ApplySelectedDnsCommand}"
-                                                Style="{StaticResource AccentButtonStyle}"
-                                                Height="38"
-                                                Padding="16,0"
-                                                CornerRadius="8">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <ProgressRing IsActive="{x:Bind ViewModel.IsApplyingDns, Mode=OneWay}"
-                                                              Visibility="{x:Bind ViewModel.IsApplyingDns, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                              Width="14"
-                                                              Height="14"
-                                                              Foreground="White" />
-                                                <FontIcon Glyph="&#xE73E;"
-                                                          FontSize="13"
-                                                          Visibility="{x:Bind ViewModel.IsApplyingDns, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
-                                                <TextBlock Text="{Binding Source='Apply', Converter={StaticResource TranslationConverter}}" FontSize="13" FontWeight="SemiBold" />
-                                            </StackPanel>
-                                        </Button>
-
-                                        <!-- Restore DHCP Button -->
-                                        <Button Grid.Column="2"
-                                                Command="{x:Bind ViewModel.RestoreDhcpDnsCommand}"
-                                                Style="{StaticResource DefaultButtonStyle}"
-                                                Height="38"
-                                                Padding="14,0"
-                                                CornerRadius="8">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <FontIcon Glyph="&#xE72C;" FontSize="13" />
-                                                <TextBlock Text="{Binding Source='Restore DHCP', Converter={StaticResource TranslationConverter}}" FontSize="13" FontWeight="SemiBold" />
-                                            </StackPanel>
-                                        </Button>
-
-                                        <!-- Revert Backup Button -->
-                                        <Button Grid.Column="3"
-                                                Command="{x:Bind ViewModel.RestoreDnsBackupCommand}"
-                                                Style="{StaticResource DefaultButtonStyle}"
-                                                Height="38"
-                                                Padding="14,0"
-                                                CornerRadius="8"
-                                                Visibility="{x:Bind ViewModel.HasDnsBackup, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <FontIcon Glyph="&#xE7A7;" FontSize="13" />
-                                                <TextBlock Text="Restore Default DNS" FontSize="13" FontWeight="SemiBold" />
-                                            </StackPanel>
-                                        </Button>
-                                    </Grid>
-
-                                    <!-- DNS Status Message -->
-                                    <TextBlock Text="{x:Bind ViewModel.DnsStatusMessage, Mode=OneWay}"
+                                    <TextBlock Text="Fast and secure DNS switching for optimal speed and privacy."
                                                FontSize="12"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                               Visibility="{x:Bind ViewModel.DnsStatusMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+                                               TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                            </Border>
 
-                            <!-- SECTION 2: DNS BENCHMARK MATRIX -->
-                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Padding="20">
-                                <StackPanel Spacing="16">
-                                    <Grid>
+                                <!-- DNS Controls Row -->
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <!-- DNS Selector ComboBox -->
+                                    <ComboBox ItemsSource="{x:Bind ViewModel.DnsProfiles}"
+                                              SelectedItem="{x:Bind ViewModel.SelectedDnsProfile, Mode=TwoWay}"
+                                              Width="270"
+                                              CornerRadius="8"
+                                              Height="36">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:DnsProfileOption">
+                                                <StackPanel Orientation="Horizontal" Spacing="10" Padding="0,2">
+                                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="13" />
+                                                    <TextBlock Text="{x:Bind Description}"
+                                                               FontSize="11.5"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               MaxWidth="200" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <!-- Apply Button -->
+                                    <Button Command="{x:Bind ViewModel.ApplySelectedDnsCommand}"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            Height="36"
+                                            Padding="14,0"
+                                            CornerRadius="8">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <ProgressRing IsActive="{x:Bind ViewModel.IsApplyingDns, Mode=OneWay}"
+                                                          Visibility="{x:Bind ViewModel.IsApplyingDns, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                          Width="14"
+                                                          Height="14"
+                                                          Foreground="White" />
+                                            <FontIcon Glyph="&#xE73E;"
+                                                      FontSize="13"
+                                                      Visibility="{x:Bind ViewModel.IsApplyingDns, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                                            <TextBlock Text="{Binding Source='Apply', Converter={StaticResource TranslationConverter}}" FontSize="13" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Restore DHCP Button -->
+                                    <Button Command="{x:Bind ViewModel.RestoreDhcpDnsCommand}"
+                                            Style="{StaticResource DefaultButtonStyle}"
+                                            Height="36"
+                                            Padding="12,0"
+                                            CornerRadius="8">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                                            <TextBlock Text="{Binding Source='Restore DHCP', Converter={StaticResource TranslationConverter}}" FontSize="13" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Revert Backup Button -->
+                                    <Button Command="{x:Bind ViewModel.RestoreDnsBackupCommand}"
+                                            Style="{StaticResource DefaultButtonStyle}"
+                                            Height="36"
+                                            Padding="12,0"
+                                            CornerRadius="8"
+                                            Visibility="{x:Bind ViewModel.HasDnsBackup, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE7A7;" FontSize="13" />
+                                            <TextBlock Text="Restore Default DNS" FontSize="13" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- DNS Status Message -->
+                            <TextBlock Grid.Row="1"
+                                       Margin="0,6,0,0"
+                                       Text="{x:Bind ViewModel.DnsStatusMessage, Mode=OneWay}"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind ViewModel.DnsStatusMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- SECTION 2: DNS BENCHMARK MATRIX -->
+                    <Border Grid.Row="1"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,12">
+                        <Grid RowSpacing="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
@@ -892,12 +906,13 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <!-- Fastest DNS Badge -->
-                                    <Border Background="{ThemeResource AppStatusGoodBackground}"
-                                            BorderBrush="{ThemeResource AppStatusGoodBorder}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource CardCornerRadius}"
-                                            Padding="14,8">
+                            <!-- Fastest DNS Badge -->
+                            <Border Grid.Row="1"
+                                    Background="{ThemeResource AppStatusGoodBackground}"
+                                    BorderBrush="{ThemeResource AppStatusGoodBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource CardCornerRadius}"
+                                    Padding="12,7">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -911,20 +926,21 @@
                                         </Grid>
                                     </Border>
 
-                                    <!-- DNS Servers List -->
-                                    <ListView ItemsSource="{x:Bind ViewModel.DnsServers, Mode=OneWay}"
-                                              MaxHeight="420"
-                                              ScrollViewer.VerticalScrollMode="Enabled"
-                                              ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                              SelectionMode="None">
-                                        <ListView.ItemTemplate>
-                                            <DataTemplate x:DataType="models:DnsServerInfo">
-                                                <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                                                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                                        BorderThickness="1"
-                                                        CornerRadius="8"
-                                                        Padding="14,10"
-                                                        Margin="0,0,0,8">
+                            <!-- DNS Servers List -->
+                            <ListView Grid.Row="2"
+                                      ItemsSource="{x:Bind ViewModel.DnsServers, Mode=OneWay}"
+                                      VerticalAlignment="Stretch"
+                                      ScrollViewer.VerticalScrollMode="Enabled"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      SelectionMode="None">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:DnsServerInfo">
+                                        <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="12,8"
+                                                Margin="0,0,0,6">
                                                     <Grid ColumnSpacing="16">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="2*" />
@@ -973,18 +989,22 @@
                                         </ListView.ItemTemplate>
                                     </ListView>
 
-                                    <controls:EmptyStateCard
-                                        Visibility="{x:Bind EmptyStateVisibility(ViewModel.DnsServers.Count, ViewModel.IsBusy), Mode=OneWay}"
-                                        IconGlyph="&#xE774;"
-                                        Title="{Binding Source='No Benchmark Results Yet', Converter={StaticResource TranslationConverter}}"
-                                        Description="{Binding Source='Run the DNS benchmark to test latency across popular public DNS resolvers.', Converter={StaticResource TranslationConverter}}" />
+                            <controls:EmptyStateCard
+                                Grid.Row="2"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{x:Bind EmptyStateVisibility(ViewModel.DnsServers.Count, ViewModel.IsBusy), Mode=OneWay}"
+                                IconGlyph="&#xE774;"
+                                Title="{Binding Source='No Benchmark Results Yet', Converter={StaticResource TranslationConverter}}"
+                                Description="{Binding Source='Run the DNS benchmark to test latency across popular public DNS resolvers.', Converter={StaticResource TranslationConverter}}" />
 
-                                    <!-- SECTION 3: DOH SETTINGS STRIP -->
-                                    <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="8"
-                                            Padding="14,10">
+                            <!-- SECTION 3: DOH SETTINGS STRIP -->
+                            <Border Grid.Row="3"
+                                    Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12,8">
                                         <Grid ColumnSpacing="16">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -1017,12 +1037,9 @@
                                         </Grid>
                                     </Border>
 
-                                </StackPanel>
+                                </Grid>
                             </Border>
-
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
+                </Grid>
             </PivotItem>
 
             <!-- ==================== TAB 3: APP SOCKETS & TRAFFIC ==================== -->

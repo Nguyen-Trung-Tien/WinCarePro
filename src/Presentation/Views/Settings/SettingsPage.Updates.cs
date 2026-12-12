@@ -157,6 +157,7 @@ public sealed partial class SettingsPage
             SetUpdateBadgeState("CDN Connected".T(), "Online");
             _ = RefreshNetworkBadgeStateAsync();
             CancelUpdatesBtn.Visibility = Visibility.Collapsed;
+            if (UpdateProgressContainer != null) UpdateProgressContainer.Visibility = Visibility.Collapsed;
             CheckUpdatesBtn.IsEnabled = true;
             UpdateProgressRing.IsActive = false;
             UpdateProgressRing.Visibility = Visibility.Collapsed;
@@ -179,6 +180,7 @@ public sealed partial class SettingsPage
 
         CancelUpdatesBtn.Visibility = Visibility.Visible;
         ManualDownloadWebBtn.Visibility = Visibility.Collapsed;
+        if (UpdateProgressContainer != null) UpdateProgressContainer.Visibility = Visibility.Visible;
         UpdateProgressBar.Value = 10;
         UpdatePercentText.Text = "10%";
         UpdateProgressStepLabel.Text = "Connecting to CDN Repository...".T();
@@ -317,6 +319,7 @@ public sealed partial class SettingsPage
                 UpdateStatusLabel.Text = string.Format("WinCare Pro is up to date (v{0})".T(), currentVerStr);
                 UpdateDetailsText.Text = "You are running the latest official version. All security patches and performance definitions are current.".T();
                 SetUpdateBadgeState("CDN Connected".T(), "Online");
+                if (UpdateProgressContainer != null) UpdateProgressContainer.Visibility = Visibility.Collapsed;
             });
 
             App.MainWindowInstance?.ShowToastNotification("No Updates Needed".T(), string.Format("You are running the latest version (v{0}).".T(), currentVerStr), "Success");
@@ -358,6 +361,7 @@ public sealed partial class SettingsPage
 
         ManualDownloadWebBtn.Visibility = Visibility.Collapsed;
         CancelUpdatesBtn.Visibility = Visibility.Visible;
+        if (UpdateProgressContainer != null) UpdateProgressContainer.Visibility = Visibility.Visible;
         CheckUpdatesBtn.IsEnabled = false;
 
         string version = manifest.VersionString;

@@ -1181,37 +1181,41 @@
 
             <!-- ==================== TAB 4: SELF-HEALING & TOOLS ==================== -->
             <PivotItem Header="Self-Healing &amp; Tools" Margin="0" Padding="0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,8,0,16">
-                    <Grid HorizontalAlignment="Stretch">
-                        <StackPanel Spacing="12" HorizontalAlignment="Stretch">
+                <Grid RowSpacing="10" Margin="0,8,0,10" HorizontalAlignment="Stretch">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /> <!-- Section 1: 1-Click Rescue Suite -->
+                        <RowDefinition Height="*" />    <!-- Section 2: Interactive Diagnostic Suite & Console -->
+                    </Grid.RowDefinitions>
 
-                            <!-- SECTION 1: 1-CLICK RESCUE SUITE -->
-                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Padding="16">
-                                <StackPanel Spacing="12">
-                                    <StackPanel Spacing="2">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE90F;" FontSize="15" Foreground="{ThemeResource SystemAccentColor}" />
-                                            <TextBlock Text="Network Rescue &amp; Reset" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <TextBlock Text="1-Click tools to fix socket stalls, corrupted resolver cache, and IP lease failures."
-                                                   FontSize="12.5"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
+                    <!-- SECTION 1: 1-CLICK RESCUE SUITE -->
+                    <Border Grid.Row="0"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10">
+                        <StackPanel Spacing="8">
+                            <StackPanel Spacing="2">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE90F;" FontSize="15" Foreground="{ThemeResource SystemAccentColor}" />
+                                    <TextBlock Text="Network Rescue &amp; Reset" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <TextBlock Text="1-Click tools to fix socket stalls, corrupted resolver cache, and IP lease failures."
+                                           FontSize="12.5"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
 
-                                    <!-- Restart Warning Banner (Shared AuraAlertBanner, Rule 09 Localized) -->
-                                    <controls:AuraAlertBanner IsOpen="{x:Bind ViewModel.RequiresRestart, Mode=OneWay}"
-                                                              Severity="Warning"
-                                                              IsClosable="False"
-                                                              Title="{Binding Source='Restart Required', Converter={StaticResource TranslationConverter}}"
-                                                              Message="{Binding Source='Please restart your computer to complete the Winsock and TCP/IP stack reset.', Converter={StaticResource TranslationConverter}}" />
+                            <!-- Restart Warning Banner (Shared AuraAlertBanner, Rule 09 Localized) -->
+                            <controls:AuraAlertBanner IsOpen="{x:Bind ViewModel.RequiresRestart, Mode=OneWay}"
+                                                      Visibility="{x:Bind ViewModel.RequiresRestart, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                      Severity="Warning"
+                                                      IsClosable="False"
+                                                      Title="{Binding Source='Restart Required', Converter={StaticResource TranslationConverter}}"
+                                                      Message="{Binding Source='Please restart your computer to complete the Winsock and TCP/IP stack reset.', Converter={StaticResource TranslationConverter}}" />
 
-                                    <!-- 8 Action Buttons Grid (2 rows x 4 columns) -->
-                                    <Grid ColumnSpacing="8" RowSpacing="8">
+                            <!-- 8 Action Buttons Grid (2 rows x 4 columns) -->
+                            <Grid ColumnSpacing="8" RowSpacing="6">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
@@ -1227,7 +1231,7 @@
                                         <Button Grid.Row="0" Grid.Column="0"
                                                 Click="OnRepairTileClick" Tag="flushdns"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,6">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE749;" FontSize="13" Foreground="{ThemeResource AppStatusCyanBrush}" />
@@ -1243,7 +1247,7 @@
                                         <Button Grid.Row="0" Grid.Column="1"
                                                 Click="OnRepairTileClick" Tag="renewdhcp"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,6">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE72C;" FontSize="13" Foreground="{ThemeResource AppStatusGoodBrush}" />
@@ -1259,7 +1263,7 @@
                                         <Button Grid.Row="0" Grid.Column="2"
                                                 Click="OnRepairTileClick" Tag="resetwinsock"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,6">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Border Background="{ThemeResource AppStatusWarningBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE7BA;" FontSize="13" Foreground="{ThemeResource AppStatusWarningBrush}" />
@@ -1275,7 +1279,7 @@
                                         <Button Grid.Row="0" Grid.Column="3"
                                                 Click="OnRepairTileClick" Tag="resettcpip"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,6">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Border Background="{ThemeResource AppStatusDangerBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE9D9;" FontSize="13" Foreground="{ThemeResource AppStatusDangerBrush}" />
@@ -1291,7 +1295,7 @@
                                         <Button Grid.Row="1" Grid.Column="0"
                                                 Click="OnRepairTileClick" Tag="resetfirewall"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,6">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Border Background="{ThemeResource AppStatusPurpleBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE727;" FontSize="13" Foreground="{ThemeResource AppStatusPurpleBrush}" />
@@ -1307,7 +1311,7 @@
                                         <Button Grid.Row="1" Grid.Column="1"
                                                 Click="OnRepairTileClick" Tag="resethosts"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,6">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Border Background="{ThemeResource AppStatusInfoBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE8A5;" FontSize="13" Foreground="{ThemeResource AppStatusInfoBrush}" />
@@ -1323,7 +1327,7 @@
                                         <Button Grid.Row="1" Grid.Column="2"
                                                 Click="OnRepairTileClick" Tag="restartadapter"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,6">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Border Background="{ThemeResource AppStatusGoodBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE839;" FontSize="13" Foreground="{ThemeResource AppStatusGoodBrush}" />
@@ -1339,7 +1343,7 @@
                                         <Button Grid.Row="1" Grid.Column="3"
                                                 Click="OnRepairTileClick" Tag="optimizetcp"
                                                 Style="{StaticResource DefaultButtonStyle}"
-                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,7">
+                                                HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,6">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Border Background="{ThemeResource AppStatusCyanBackground}" CornerRadius="8" Width="28" Height="28" VerticalAlignment="Center">
                                                     <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="{ThemeResource AppStatusCyanBrush}" />
@@ -1361,9 +1365,9 @@
                             </Border>
 
                             <!-- SECTION 2: INTERACTIVE DIAGNOSTIC SUITE & CONSOLE -->
-                            <Grid ColumnSpacing="12">
+                            <Grid Grid.Row="1" ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="380" />
+                                    <ColumnDefinition Width="340" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
@@ -1373,9 +1377,9 @@
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1"
                                         CornerRadius="8"
-                                        Padding="16"
+                                        Padding="14,12"
                                         VerticalAlignment="Stretch">
-                                    <Grid RowSpacing="12">
+                                    <Grid RowSpacing="10">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
@@ -1415,7 +1419,7 @@
                                         </Grid>
 
                                         <!-- 4 Utility Buttons Grid -->
-                                        <Grid Grid.Row="2" ColumnSpacing="8" RowSpacing="8" VerticalAlignment="Center">
+                                        <Grid Grid.Row="2" ColumnSpacing="8" RowSpacing="8" VerticalAlignment="Top">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
                                                 <RowDefinition Height="Auto" />
@@ -1473,8 +1477,8 @@
                                 <Border Grid.Column="1"
                                         Style="{StaticResource AuraGlassCardStyle}"
                                         CornerRadius="10"
-                                        Padding="14"
-                                        Height="305">
+                                        Padding="12"
+                                        VerticalAlignment="Stretch">
                                     <Grid>
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
@@ -1482,7 +1486,7 @@
                                         </Grid.RowDefinitions>
 
                                         <!-- Console Header -->
-                                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                                        <Grid Grid.Row="0" Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
@@ -1527,9 +1531,7 @@
                                 </Border>
                             </Grid>
 
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
+                </Grid>
             </PivotItem>
         </Pivot>
     </Grid>
